@@ -108,7 +108,7 @@ export default function Lobby(props) {
                           <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
                         </span>
                         <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
-                          {perfilUsuario.patente || 'Prata'}
+                          {perfilUsuario.patente || 'Bronze'}
                         </span>
                       </div>
                     </div>
