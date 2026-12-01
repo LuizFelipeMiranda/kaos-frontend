@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { io } from 'socket.io-client';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, loginComGoogle, logoutGoogle } from './firebase';
 import { dic } from './utils/dictionary';
 import { gerarSeedAleatoria } from './utils/gameUtils';
 import { DeviceMobile, Skull } from '@phosphor-icons/react';
@@ -22,6 +24,11 @@ function App() {
 
   const [nome, setNome] = useState('');
   const [meuAvatarSeed, setMeuAvatarSeed] = useState(() => gerarSeedAleatoria());
+
+  // ESTADOS DE CONTA E PROGRESSÃO (FIREBASE)
+  const [perfilUsuario, setPerfilUsuario] = useState(null);
+  const [carregandoAuth, setCarregandoAuth] = useState(true);
+  const [xpGanhoPartida, setXpGanhoPartida] = useState(null);
   
   const [codigoSalaInput, setCodigoSalaInput] = useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -100,6 +107,74 @@ function App() {
   const audioAlarmeRef = useRef(null);
   const audioVitoriaRef = useRef(null);
   const audioKaosAleatorioRef = useRef(null);
+
+  // Sincronização automática de login com o Firebase Auth + Socket.IO
+  useEffect(() => {
+    const autenticarNoServidor = async (user) => {
+      if (!user) {
+        setPerfilUsuario(null);
+        setCarregandoAuth(false);
+        return;
+      }
+      try {
+        const idToken = await user.getIdToken();
+        socket.emit('autenticar_usuario', {
+          idToken,
+          nomeFallback: (user.displayName || 'Jogador').slice(0, 12),
+          avatarFallback: meuAvatarSeed
+        });
+      } catch {
+        setCarregandoAuth(false);
+      }
+    };
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      autenticarNoServidor(user);
+    });
+
+    const handleReconnectAuth = () => {
+      if (auth.currentUser) {
+        autenticarNoServidor(auth.currentUser);
+      }
+    };
+
+    socket.on('connect', handleReconnectAuth);
+
+    return () => {
+      unsubscribe();
+      socket.off('connect', handleReconnectAuth);
+    };
+  }, [meuAvatarSeed]);
+
+  const handleLoginGoogle = async () => {
+    try {
+      setCarregandoAuth(true);
+      const { user, token } = await loginComGoogle();
+      socket.emit('autenticar_usuario', {
+        idToken: token,
+        nomeFallback: (user.displayName || nome || 'Jogador').slice(0, 12),
+        avatarFallback: meuAvatarSeed
+      });
+    } catch (err) {
+      setCarregandoAuth(false);
+      if (err?.code !== 'auth/popup-closed-by-user') {
+        setErro('Não foi possível entrar com o Google.');
+        setTimeout(() => setErro(''), 4000);
+      }
+    }
+  };
+
+  const handleLogoutGoogle = async () => {
+    try {
+      await logoutGoogle();
+      socket.emit('deslogar_usuario');
+      setPerfilUsuario(null);
+      setXpGanhoPartida(null);
+    } catch {
+      setErro('Erro ao sair da conta.');
+      setTimeout(() => setErro(''), 3000);
+    }
+  };
 
   useEffect(() => {
     let interval;
@@ -182,10 +257,30 @@ function App() {
   }, [mostrandoSorteio, jogadorSorteado, jogadores]);
 
   useEffect(() => {
+    socket.on('perfil_atualizado', (perfil) => {
+      setPerfilUsuario(perfil);
+      setCarregandoAuth(false);
+      setNome((nomeAtual) => nomeAtual || perfil?.nome || '');
+    });
+
+    socket.on('xp_ganho', (dadosXp) => {
+      setXpGanhoPartida(dadosXp);
+    });
+
     socket.on('sala_criada', (dados) => { 
       const codigo = typeof dados === 'string' ? dados : dados.codigo;
       setMinhaSala(codigo); 
-      setJogadores([{ id: socket.id, nome: nome, avatar: meuAvatarSeed, vitorias: 0, pontos: 0, posicaoPodio: null }]); 
+      setJogadores([{
+        id: socket.id,
+        nome: nome,
+        avatar: meuAvatarSeed,
+        vitorias: 0,
+        pontos: 0,
+        posicaoPodio: null,
+        nivel: perfilUsuario?.nivel || null,
+        patente: perfilUsuario?.patente || null,
+        logado: Boolean(perfilUsuario)
+      }]); 
       setRegrasSelecionadas('kaos');
       setFormatoSelecionado('pvp');
       if (typeof dados === 'object') {
@@ -203,6 +298,7 @@ function App() {
       }
       setNomesEmpatados([]);
       setCampeoesLiga(null);
+      setXpGanhoPartida(null);
       localStorage.setItem('kaos_sala_ativa', codigo); 
     });
     
@@ -251,6 +347,7 @@ function App() {
       setMaoEspiadaPrevia(null);
       setVencedor(null); 
       setCampeoesLiga(null);
+      setXpGanhoPartida(null);
       setLigaFinalizada(false);
       setTempoPartida(0);
       setEventoAleatorioAtivo(null);
@@ -346,7 +443,7 @@ function App() {
       
       socket.emit('sair_sala', minhaSala);
       setMinhaSala(null); setJogadores([]); setInfoJogadores([]);
-      setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
+      setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
       setTempoPartida(0); setMostrandoSorteio(false);
       localStorage.removeItem('kaos_sala_ativa');
     });
@@ -359,6 +456,7 @@ function App() {
     });
 
     return () => {
+      socket.off('perfil_atualizado'); socket.off('xp_ganho');
       socket.off('sala_criada'); socket.off('entrou_na_sala'); socket.off('config_sala_atualizada'); socket.off('atualizar_jogadores'); 
       socket.off('sorteando_primeiro_jogador'); socket.off('partida_iniciada'); socket.off('estado_atualizado'); socket.off('cancelar_modal_efeito');
       socket.off('mao_espiao_previa'); socket.off('emote_recebido'); socket.off('erro'); 
@@ -366,7 +464,7 @@ function App() {
       socket.off('evento_aleatorio_iniciado'); socket.off('evento_aleatorio_concluido'); socket.off('olhar_cartas_lado');
       socket.off('voce_foi_removido'); socket.off('disconnect');
     };
-  }, [nome, meuAvatarSeed, tocarEfeito, idioma, minhaSala]);
+  }, [nome, meuAvatarSeed, tocarEfeito, idioma, minhaSala, perfilUsuario]);
 
   const roletarAvatar = () => { setMeuAvatarSeed(gerarSeedAleatoria()); };
   const criarSala = () => { if (!nome) return setErro('Digite o seu nome!'); socket.emit('criar_sala', { nomeJogador: nome, avatar: meuAvatarSeed, modoLiga: false }); };
@@ -463,7 +561,7 @@ function App() {
   
   const sairDaSala = () => { 
     socket.emit('sair_sala', minhaSala); setMinhaSala(null); setJogadores([]); setInfoJogadores([]); 
-    setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
+    setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
     setTempoPartida(0); setMostrandoSorteio(false); localStorage.removeItem('kaos_sala_ativa'); 
   };
   
@@ -523,7 +621,8 @@ function App() {
     handleReconectar, jogadores, socket, regrasSelecionadas, setRegrasSelecionadas: alterarRegras, formatoSelecionado, setFormatoSelecionado: alterarFormato, iniciarPartida,
     adicionarBot, sairDaSala, expulsarJogador, handleSort, dragItem, dragOverItem, modalRegrasAberto, setModalRegrasAberto, modalConfigAberto,
     setModalConfigAberto, musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos, setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
-    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro
+    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle
   };
 
   const tableProps = {
@@ -531,7 +630,8 @@ function App() {
     setMenuEmoteAberto, enviarEmote, minhaSala, baterNaMesa, euJaBati, posicaoNove, minhaMao, cartasSelecionadas, toggleSelecao, tentarJogarSelecionadas,
     comprasAcumuladas, comprarCarta, jaComprou, passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia, setMaoEspiadaPrevia,
     setPayloadJogada, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
-    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga
+    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
+    perfilUsuario, xpGanhoPartida, setXpGanhoPartida
   };
 
   return (
@@ -553,7 +653,7 @@ function App() {
 
       <div className="aviso-rotacao">
         <DeviceMobile size={100} color="#f1c40f" />
-        <h1 style={{ fontFamily: 'Fredoka', marginTop: '20px' }}>{idioma === 'pt' ? 'Rode o seu telemóvel!' : 'Rotate your phone!'}</h1>
+        <h1 style={{ fontFamily: 'Fredoka', marginTop: '20px' }}>{idioma === 'pt' ? 'Gire seu Telefone!' : 'Rotate your phone!'}</h1>
       </div>
 
       <audio ref={audioMusicaRef} src={musicaTema} loop />
