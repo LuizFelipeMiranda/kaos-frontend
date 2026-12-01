@@ -61,6 +61,20 @@ export default function Lobby(props) {
   const porcentagemXp = perfilUsuario?.xpNecessario
     ? Math.min(100, Math.round(((perfilUsuario.xpAtualNoNivel || 0) / perfilUsuario.xpNecessario) * 100))
     : 0;
+  
+  const getEstiloPatente = (patente) => {
+    const estilos = {
+      Bronze: { backgroundColor: '#a0522d', color: '#fff' },
+      Prata: { backgroundColor: '#bdc3c7', color: '#000' },
+      Ouro: { backgroundColor: '#f1c40f', color: '#000' },
+      Platina: { backgroundColor: '#3498db', color: '#fff' },
+      Diamante: { backgroundColor: '#2ecc71', color: '#fff' },
+      Mestre: { backgroundColor: '#e74c3c', color: '#fff' },
+      Kaotico: { backgroundColor: '#8e44ad', color: '#fff' },
+      'Kaótico': { backgroundColor: '#8e44ad', color: '#fff' }
+    };
+    return estilos[patente] || estilos.Bronze;
+  };
 
   return (
     <div className="container" style={{ position: 'relative', maxWidth: '650px', padding: '30px' }}>
@@ -107,7 +121,7 @@ export default function Lobby(props) {
                         <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                           <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
                         </span>
-                        <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                        <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
                           {perfilUsuario.patente || 'Bronze'}
                         </span>
                       </div>
