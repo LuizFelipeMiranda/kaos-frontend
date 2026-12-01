@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { HandPalm, ArrowsClockwise, ArrowsCounterClockwise, Hourglass, Timer, Eye, Scales, Hash, Smiley, Skull, Medal, Trophy } from '@phosphor-icons/react';
+import { HandPalm, ArrowsClockwise, ArrowsCounterClockwise, Hourglass, Timer, Eye, Scales, Hash, Smiley, Skull, Medal, Trophy, Star } from '@phosphor-icons/react';
 import { getCorCss, renderValorCarta, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
 
 export default function Table(props) {
@@ -11,7 +11,8 @@ export default function Table(props) {
     passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia,
     setMaoEspiadaPrevia, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, 
     jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
-    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga
+    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
+    perfilUsuario, xpGanhoPartida, setXpGanhoPartida
   } = props;
 
   const cartasOrdenadas = useMemo(() => {
@@ -21,6 +22,51 @@ export default function Table(props) {
       return a.valor.toString().localeCompare(b.valor.toString());
     });
   }, [minhaMao]);
+
+  const renderResumoXp = () => {
+    if (!perfilUsuario || !xpGanhoPartida) return null;
+
+    const nivelExibir = xpGanhoPartida.nivel || perfilUsuario.nivel || 1;
+    const xpAtual = xpGanhoPartida.xpAtualNoNivel ?? perfilUsuario.xpAtualNoNivel ?? 0;
+    const xpNec = xpGanhoPartida.xpNecessario || perfilUsuario.xpNecessario || 100;
+    const porcentagem = Math.min(100, Math.round((xpAtual / xpNec) * 100));
+
+    return (
+      <div style={{ margin: '20px auto', maxWidth: '420px', padding: '14px 18px', borderRadius: '18px', border: '4px solid #000', backgroundColor: '#f4f9ff', boxShadow: '4px 4px 0 #000', textAlign: 'left' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+          <span style={{ fontWeight: '900', fontSize: '18px', color: xpGanhoPartida.xpGanho > 0 ? '#27ae60' : '#7f8c8d', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Star size={20} weight="fill" color="#f1c40f" />
+            {xpGanhoPartida.xpGanho > 0 ? `+${xpGanhoPartida.xpGanho} XP` : '+0 XP'}
+          </span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {xpGanhoPartida.subiuDeNivel && (
+              <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '3px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                🎉 SUBIU DE NÍVEL!
+              </span>
+            )}
+            <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '13px', fontWeight: '900', padding: '3px 10px', borderRadius: '8px', border: '2px solid #000' }}>
+              Nv. {nivelExibir}
+            </span>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '4px' }}>
+          <span>Progresso de Nível</span>
+          <span>{xpAtual} / {xpNec} XP</span>
+        </div>
+        <div style={{ width: '100%', height: '14px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
+          <div style={{ width: `${porcentagem}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.5s ease' }} />
+        </div>
+
+        {xpGanhoPartida.aviso && (
+          <p style={{ margin: '8px 0 0 0', fontSize: '12px', fontWeight: 'bold', color: '#e67e22', textAlign: 'center' }}>
+            ⚠️ {xpGanhoPartida.aviso}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   const renderMedalhaPodio = (posicao) => {
     if (!posicao) return null;
@@ -69,7 +115,7 @@ export default function Table(props) {
           {textoParabens}
         </h2>
 
-        <div style={{ backgroundColor: '#fff', border: '4px solid #000', borderRadius: '18px', padding: '15px', marginBottom: '25px', textAlign: 'left', boxShadow: '4px 4px 0 #000' }}>
+        <div style={{ backgroundColor: '#fff', border: '4px solid #000', borderRadius: '18px', padding: '15px', marginBottom: '20px', textAlign: 'left', boxShadow: '4px 4px 0 #000' }}>
           <h3 style={{ margin: '0 0 12px 0', textAlign: 'center', fontSize: '18px' }}>Classificação Final — {campeoesLiga.nomeLiga}</h3>
           {campeoesLiga.ranking.map((item) => (
             <div key={item.pos} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderBottom: '2px dashed #ecf0f1', fontWeight: item.pos === 1 ? '900' : 'bold', fontSize: item.pos === 1 ? '18px' : '15px', color: item.pos === 1 ? '#d35400' : '#2c3e50' }}>
@@ -79,12 +125,15 @@ export default function Table(props) {
           ))}
         </div>
 
+        {renderResumoXp()}
+
         <button
           className="btn btn-azul"
           style={{ fontSize: '18px', padding: '12px 28px' }}
           onClick={() => {
             setCampeoesLiga(null);
             setVencedor(null);
+            setXpGanhoPartida(null);
             setJogoIniciado(false);
             setTempoPartida(0);
           }}
@@ -97,13 +146,26 @@ export default function Table(props) {
 
   if (vencedor) {
     return (
-      <div className="container" style={{ marginTop: '100px' }}>
+      <div className="container" style={{ marginTop: '60px' }}>
         <h1 className="logo-kaos"><div className="carta-k-logo">K</div>AOS</h1>
         <h1 style={{ fontSize: '40px', color: '#f1c40f' }}>
           🏆 {modoLiga ? (emDesempate ? 'EMPATE NA LIGA!' : `FIM DA PARTIDA ${partidaAtual - 1}/${totalPartidas}`) : 'VENCEDOR'} 🏆
         </h1>
         <h2 style={{ fontSize: '26px', lineHeight: '1.3' }}>{vencedor}</h2>
-        <button className="btn btn-azul" onClick={() => { setVencedor(null); setJogoIniciado(false); setTempoPartida(0); }}>{t.voltarLobby}</button>
+
+        {renderResumoXp()}
+
+        <button
+          className="btn btn-azul"
+          onClick={() => {
+            setVencedor(null);
+            setXpGanhoPartida(null);
+            setJogoIniciado(false);
+            setTempoPartida(0);
+          }}
+        >
+          {t.voltarLobby}
+        </button>
       </div>
     );
   }
@@ -219,7 +281,14 @@ export default function Table(props) {
                 ))}
                 {op.qtdCartas > 15 && <span style={{color: 'white', fontWeight: 'bold', marginLeft: '5px'}}>+{op.qtdCartas - 15}</span>}
               </div>
-              <div className="oponente-nome" style={{ color: ehVezDele ? '#2ecc71' : '#000', opacity: jaBateu ? 0.65 : 1 }}>{op.nome}</div>
+              <div className="oponente-nome" style={{ color: ehVezDele ? '#2ecc71' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                {op.logado && op.nivel && (
+                  <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
+                    Nv.{op.nivel}
+                  </span>
+                )}
+                {op.nome}
+              </div>
             </div>
           );
         })}
