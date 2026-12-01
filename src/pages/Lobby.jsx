@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash, Copy, Check, Crown, UserPlus, Skull, Trophy, Lock } from '@phosphor-icons/react';
+import { BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash, Copy, Check, Crown, UserPlus, Skull, Trophy, Lock, GoogleLogo, SignOut, Star } from '@phosphor-icons/react';
 import livePixQRCode from '../assets/livepix.png';
 
 export default function Lobby(props) {
@@ -12,7 +12,8 @@ export default function Lobby(props) {
     modalRegrasAberto, setModalRegrasAberto, modalConfigAberto, setModalConfigAberto,
     musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos,
     setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
-    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro
+    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle
   } = props;
 
   const [linkCopiado, setLinkCopiado] = useState(false);
@@ -57,6 +58,10 @@ export default function Lobby(props) {
 
   const podeEditarConfig = jogadores[0]?.id === socket.id && !ligaEmAndamento;
 
+  const porcentagemXp = perfilUsuario?.xpNecessario
+    ? Math.min(100, Math.round(((perfilUsuario.xpAtualNoNivel || 0) / perfilUsuario.xpNecessario) * 100))
+    : 0;
+
   return (
     <div className="container" style={{ position: 'relative', maxWidth: '650px', padding: '30px' }}>
       
@@ -78,6 +83,74 @@ export default function Lobby(props) {
       
       {!minhaSala ? (
         <>
+          {/* PAINEL DE CONTA GOOGLE E PROGRESSÃO */}
+          <div style={{ margin: '0 auto 22px auto', maxWidth: '430px', padding: '14px 16px', borderRadius: '18px', border: '4px solid #000', backgroundColor: perfilUsuario ? '#f4f9ff' : '#f9f9f9', boxShadow: '4px 4px 0 #000' }}>
+            {carregandoAuth ? (
+              <p style={{ margin: 0, fontWeight: 'bold', color: '#7f8c8d', fontSize: '14px' }}>Verificando conta...</p>
+            ) : perfilUsuario ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
+                    {perfilUsuario.foto && (
+                      <img
+                        src={perfilUsuario.foto}
+                        alt="Foto Google"
+                        referrerPolicy="no-referrer"
+                        style={{ width: '44px', height: '44px', borderRadius: '50%', border: '3px solid #000', objectFit: 'cover' }}
+                      />
+                    )}
+                    <div>
+                      <div style={{ fontWeight: '900', fontSize: '16px', color: '#2c3e50', lineHeight: '1.1' }}>
+                        {perfilUsuario.nome}
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
+                        <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                          <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
+                        </span>
+                        <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                          {perfilUsuario.patente || 'Prata'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleLogoutGoogle}
+                    className="btn btn-vermelho btn-pequeno"
+                    style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 10px' }}
+                    title="Sair da conta Google"
+                  >
+                    <SignOut size={16} weight="bold" /> Sair
+                  </button>
+                </div>
+
+                {/* Barra de XP */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '4px' }}>
+                    <span>Progresso de Nível</span>
+                    <span>{perfilUsuario.xpAtualNoNivel || 0} / {perfilUsuario.xpNecessario || 100} XP</span>
+                  </div>
+                  <div style={{ width: '100%', height: '14px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
+                    <div style={{ width: `${porcentagemXp}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.4s ease' }} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <button
+                  onClick={handleLoginGoogle}
+                  className="btn"
+                  style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '16px', padding: '8px 20px', margin: 0 }}
+                >
+                  <GoogleLogo size={22} weight="bold" color="#e74c3c" /> Entrar com Google
+                </button>
+                <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#7f8c8d' }}>
+                  Salve seu XP e Nível — ou jogue abaixo como Convidado
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="avatar-seletor-container">
             <h3 style={{ margin: '0 0 10px 0' }}>{t.seuAvatar}</h3>
             <div className="avatar-display" onClick={roletarAvatar} style={{ border: '4px solid #000', boxShadow: '4px 4px 0 #000', cursor: 'pointer' }}>
@@ -308,6 +381,30 @@ export default function Lobby(props) {
                     backgroundColor: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? `${corEquipeLobby}22` : '#fff'
                   }}
                 >
+                  {jogador.logado && jogador.nivel && (
+                    <div
+                      title={`Nível ${jogador.nivel}${jogador.patente ? ` • ${jogador.patente}` : ''}`}
+                      style={{
+                        position: 'absolute',
+                        top: '-12px',
+                        left: '-10px',
+                        backgroundColor: '#9b59b6',
+                        color: '#fff',
+                        border: '3px solid #000',
+                        borderRadius: '10px',
+                        padding: '2px 8px',
+                        fontSize: '12px',
+                        fontWeight: '900',
+                        boxShadow: '2px 2px 0 #000',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '3px'
+                      }}
+                    >
+                      <Star size={12} weight="fill" /> Nv.{jogador.nivel}
+                    </div>
+                  )}
+
                   {ehHost && (
                     <div className="host-badge" title="Host da Sala">
                       <Crown size={24} weight="fill" color="#fff" />
