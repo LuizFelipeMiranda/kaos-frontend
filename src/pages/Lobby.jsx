@@ -602,13 +602,20 @@ export default function Lobby(props) {
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
                 <button
                   className={`btn btn-modo ${formatoRanKaos === 'pvp' ? 'btn-amarelo' : 'btn-cinza'}`}
-                  style={{ color: formatoRanKaos === 'pvp' ? '#000' : '#fff' }}
+                  style={{
+                    backgroundColor: formatoRanKaos === 'pvp' ? '#f1c40f' : '',
+                    color: formatoRanKaos === 'pvp' ? '#000' : '#fff'
+                  }}
                   onClick={() => setFormatoRanKaos('pvp')}
-                >
+                  >
                   Solo (4 Jog.)
                 </button>
                 <button
                   className={`btn btn-modo ${formatoRanKaos === 'duplas' ? 'btn-azul' : 'btn-cinza'}`}
+                  style={{
+                    backgroundColor: formatoRanKaos === 'duplas' ? '#3498db' : '',
+                    color: formatoRanKaos === 'duplas' ? '#000' : '#fff'
+                  }}    
                   onClick={() => setFormatoRanKaos('duplas')}
                 >
                   Duplas (2 vs 2)
