@@ -654,3 +654,354 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
   justify-content: center;
   align-items: center;
 }
+
+/* =========================================
+   NOVO DESIGN POP ART DAS CARTAS (KAOS)
+========================================= */
+
+.carta-kaos {
+  position: relative;
+  width: clamp(72px, 9.5vw, 96px);
+  height: clamp(102px, 13.5vw, 136px);
+  background-color: #fdfbf7;
+  border: 3.5px solid #000;
+  border-radius: 13px;
+  padding: 5px;
+  box-sizing: border-box;
+  box-shadow: 4px 5px 0 #000;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  font-family: 'Fredoka', sans-serif;
+}
+
+.carta-kaos-mesa {
+  cursor: default;
+  width: clamp(76px, 10vw, 100px);
+  height: clamp(108px, 14.2vw, 142px);
+}
+
+.carta-kaos-mini {
+  width: 66px;
+  height: 94px;
+  padding: 4px;
+  border-width: 3px;
+  border-radius: 10px;
+  cursor: default;
+}
+
+.carta-kaos.selecionada {
+  box-shadow: 0 0 0 4px #2ecc71, 6px 8px 0 #000;
+  z-index: 50 !important;
+}
+
+.carta-kaos.desabilitada {
+  cursor: not-allowed;
+  filter: brightness(0.72) saturate(0.85);
+}
+
+.carta-kaos-miolo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid #000;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.carta-kaos-halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--cor-halftone) 1.4px, transparent 1.5px);
+  background-size: 6px 6px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.carta-kaos-explosao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.carta-kaos-canto {
+  position: absolute;
+  z-index: 3;
+  font-size: clamp(13px, 1.8vw, 17px);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-text-stroke: 2.5px #000;
+  paint-order: stroke fill;
+  filter: drop-shadow(1.5px 1.5px 0 #000);
+}
+
+.carta-kaos-canto.topo-esquerdo {
+  top: 4px;
+  left: 5px;
+}
+
+.carta-kaos-canto.baixo-direito {
+  bottom: 4px;
+  right: 5px;
+  transform: rotate(180deg);
+}
+
+.carta-kaos-centro {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(32px, 4.6vw, 46px);
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-text-stroke: 4px #000;
+  paint-order: stroke fill;
+  filter: drop-shadow(2.5px 3px 0 #000);
+}
+
+.carta-kaos-centro.texto-duplo {
+  font-size: clamp(26px, 3.8vw, 38px);
+  letter-spacing: -1px;
+}
+
+.carta-kaos-centro svg {
+  filter: drop-shadow(0 0 1.2px #000) drop-shadow(1.5px 2px 0 #000);
+}
+
+.carta-sublinhado {
+  display: inline-block;
+  border-bottom: 3.5px solid #000;
+  line-height: 0.88;
+  padding-bottom: 1px;
+}
+
+.carta-kaos-mini .carta-kaos-canto {
+  font-size: 11px;
+  -webkit-text-stroke: 2px #000;
+}
+
+.carta-kaos-mini .carta-kaos-centro {
+  font-size: 28px;
+  -webkit-text-stroke: 3px #000;
+}
+
+.carta-kaos-mini .carta-kaos-centro.texto-duplo {
+  font-size: 23px;
+}
+
+/* Responsividade das novas cartas no celular na horizontal */
+@media (max-height: 500px) and (orientation: landscape) {
+  .carta-kaos,
+  .carta-kaos-mesa {
+    width: 48px !important;
+    height: 68px !important;
+    padding: 3px !important;
+    border-width: 2px !important;
+    border-radius: 8px !important;
+    box-shadow: 2px 2px 0 #000 !important;
+  }
+
+  .carta-kaos-miolo {
+    border-width: 1.5px !important;
+    border-radius: 5px !important;
+  }
+
+  .carta-kaos-canto {
+    font-size: 9px !important;
+    -webkit-text-stroke: 1.5px #000 !important;
+    filter: drop-shadow(1px 1px 0 #000) !important;
+  }
+
+  .carta-kaos-canto.topo-esquerdo {
+    top: 2px;
+    left: 3px;
+  }
+
+  .carta-kaos-canto.baixo-direito {
+    bottom: 2px;
+    right: 3px;
+  }
+
+  .carta-kaos-centro {
+    font-size: 22px !important;
+    -webkit-text-stroke: 2.5px #000 !important;
+    filter: drop-shadow(1.5px 1.5px 0 #000) !important;
+  }
+
+  .carta-kaos-centro.texto-duplo {
+    font-size: 17px !important;
+  }
+
+  .carta-sublinhado {
+    border-bottom-width: 2px;
+  }
+}
+
+/* =========================================
+   NOVA MESA POP ART, ANEL DE DIREÇÃO E LEQUE
+========================================= */
+
+.mesa-popart {
+  background: radial-gradient(
+    circle at center,
+    var(--cor-glow-mesa, rgba(46, 204, 113, 0.28)) 0%,
+    #1b7a43 38%,
+    #114d2a 100%
+  );
+  box-shadow:
+    inset 0 0 35px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.12),
+    8px 10px 0 #000;
+  transition: background 0.4s ease;
+  transform-origin: center center;
+}
+
+.centro-mesa-popart {
+  gap: clamp(28px, 5.5vw, 62px);
+}
+
+.centro-carta-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(148px, 19vw, 195px);
+  height: clamp(148px, 19vw, 195px);
+}
+
+.direcao-anel-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.direcao-anel-svg {
+  width: 100%;
+  height: 100%;
+  animation: spinRight 10s linear infinite;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+}
+
+.pilha-descarte-slot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Contador Pop Art de compras acumuladas (+2, +4, +6...) */
+.contador-compra-mesa {
+  position: absolute;
+  right: -54px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  background-color: #e63946;
+  color: #f7ca18;
+  border: 4px solid #000;
+  border-radius: 16px;
+  padding: 6px 12px;
+  box-shadow: 4px 4px 0 #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.contador-compra-numero {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 900;
+  -webkit-text-stroke: 2.5px #000;
+  paint-order: stroke fill;
+}
+
+.contador-compra-label {
+  font-size: 9px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.6px;
+  margin-top: 2px;
+}
+
+/* Mão em leque responsiva */
+.mao-leque {
+  --largura-carta-leque: clamp(72px, 9.5vw, 96px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  padding: 26px 24px 12px 24px;
+  max-width: 96vw;
+  margin: 4px auto 0 auto;
+  min-height: clamp(120px, 16vw, 165px);
+  overflow: visible;
+}
+
+.mao-leque .carta-kaos {
+  margin-left: calc(var(--largura-carta-leque) * var(--fator-sobreposicao, 0.15) * -1);
+}
+
+.mao-leque .carta-kaos:first-child {
+  margin-left: 0;
+}
+
+/* Verso mini dos oponentes combinando com o novo baralho */
+.carta-verso {
+  background-color: #22262e;
+  color: #f7ca18;
+}
+
+/* Responsividade no celular na horizontal (Landscape) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .centro-mesa-popart {
+    gap: 24px !important;
+  }
+
+  .centro-carta-wrapper {
+    width: 96px !important;
+    height: 96px !important;
+  }
+
+  .contador-compra-mesa {
+    right: -40px !important;
+    padding: 3px 7px !important;
+    border-width: 2.5px !important;
+    border-radius: 10px !important;
+    box-shadow: 2px 2px 0 #000 !important;
+  }
+
+  .contador-compra-numero {
+    font-size: 16px !important;
+    -webkit-text-stroke: 1.5px #000 !important;
+  }
+
+  .contador-compra-label {
+    display: none;
+  }
+
+  .mao-leque {
+    --largura-carta-leque: 48px;
+    padding: 14px 12px 6px 12px !important;
+    min-height: 82px !important;
+    margin: 2px auto 0 auto !important;
+  }
+}

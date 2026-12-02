@@ -83,6 +83,8 @@ function App() {
 
   const [eventoAleatorioAtivo, setEventoAleatorioAtivo] = useState(null);
 
+  const [balanco67, setBalanco67] = useState(0);
+
   const [tempoEventoRestante, setTempoEventoRestante] = useState(50);
   const [tempoRefEvento, setTempoRefEvento] = useState(() => Date.now());
 
@@ -184,7 +186,7 @@ function App() {
       setTimeout(() => setErro(''), 3000);
     }
   };
-
+  
   useEffect(() => {
     let interval;
     if (jogoIniciado && !vencedor && !campeoesLiga) {
@@ -430,7 +432,6 @@ function App() {
       setLigaFinalizada(false);
       setTempoPartida(0);
       setEventoAleatorioAtivo(null);
-
       setTempoReferencia(Date.now());
       setTempoTurnoRestante(25);
       setTempoRefEvento(Date.now());
@@ -479,6 +480,10 @@ function App() {
       setEventoAleatorioAtivo(null);
       setTempoRefEvento(Date.now());
       setTempoEventoRestante(50);
+    });
+
+    socket.on('efeito_67', () => {
+      setBalanco67(prev => prev + 1);
     });
 
     socket.on('olhar_cartas_lado', (dados) => {
@@ -544,6 +549,7 @@ function App() {
       socket.off('mao_espiao_previa'); socket.off('emote_recebido'); socket.off('erro');
       socket.off('iniciar_evento_nove'); socket.off('fim_evento_nove'); socket.off('fim_de_jogo'); socket.off('fim_da_liga');
       socket.off('evento_aleatorio_iniciado'); socket.off('evento_aleatorio_concluido'); socket.off('olhar_cartas_lado');
+      socket.off('efeito_67');
       socket.off('voce_foi_removido'); socket.off('disconnect');
     };
   }, [nome, meuAvatarSeed, tocarEfeito, idioma, minhaSala, perfilUsuario]);
@@ -755,7 +761,7 @@ function App() {
     setPayloadJogada, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
     modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
     perfilUsuario, xpGanhoPartida, setXpGanhoPartida,
-    modoRanqueada, eloResultadoPartida, setEloResultadoPartida, voltarAoLobbyPosPartida
+    modoRanqueada, eloResultadoPartida, setEloResultadoPartida, voltarAoLobbyPosPartida, balanco67
   };
 
   return (
