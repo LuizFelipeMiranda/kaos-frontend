@@ -4,13 +4,13 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth, loginComGoogle, logoutGoogle } from './firebase';
 import { dic } from './utils/dictionary';
 import { gerarSeedAleatoria } from './utils/gameUtils';
-import { DeviceMobile, Skull } from '@phosphor-icons/react';
+import { DeviceMobile, Skull, Trophy } from '@phosphor-icons/react';
 
 import Lobby from './pages/Lobby';
 import Table from './pages/Table';
 
 import musicaTema from './assets/tema.mp3';
-import musicaJogo from './assets/jogo.mp3'; 
+import musicaJogo from './assets/jogo.mp3';
 import somCarta from './assets/carta.mp3';
 import somAlarme from './assets/alarme.mp3';
 import somVitoria from './assets/vitoria.mp3';
@@ -29,19 +29,20 @@ function App() {
   const [perfilUsuario, setPerfilUsuario] = useState(null);
   const [carregandoAuth, setCarregandoAuth] = useState(true);
   const [xpGanhoPartida, setXpGanhoPartida] = useState(null);
-  
+  const [eloResultadoPartida, setEloResultadoPartida] = useState(null);
+
   const [codigoSalaInput, setCodigoSalaInput] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('sala') || '';
   });
-  
+
   const [minhaSala, setMinhaSala] = useState(null);
-  
+
   const [jogadores, setJogadores] = useState([]);
-  const [infoJogadores, setInfoJogadores] = useState([]); 
-  
-  const [regrasSelecionadas, setRegrasSelecionadas] = useState('kaos'); 
-  const [formatoSelecionado, setFormatoSelecionado] = useState('pvp'); 
+  const [infoJogadores, setInfoJogadores] = useState([]);
+
+  const [regrasSelecionadas, setRegrasSelecionadas] = useState('kaos');
+  const [formatoSelecionado, setFormatoSelecionado] = useState('pvp');
 
   // ESTADOS DA LIGA DO KAOS
   const [modoLiga, setModoLiga] = useState(false);
@@ -52,6 +53,12 @@ function App() {
   const [nomesEmpatados, setNomesEmpatados] = useState([]);
   const [ligaFinalizada, setLigaFinalizada] = useState(false);
   const [campeoesLiga, setCampeoesLiga] = useState(null);
+
+  // ESTADOS DO RANKAOS (RANQUEADA)
+  const [modoRanqueada, setModoRanqueada] = useState(false);
+  const [emFilaRanqueada, setEmFilaRanqueada] = useState(false);
+  const [statusFilaRanqueada, setStatusFilaRanqueada] = useState({ naFila: 0, necessario: 4 });
+  const [partidaEncontrada, setPartidaEncontrada] = useState(null);
 
   const dragItem = useRef(null);
   const dragOverItem = useRef(null);
@@ -65,17 +72,17 @@ function App() {
   const [minhaMao, setMinhaMao] = useState([]);
   const [cartaMesa, setCartaMesa] = useState(null);
   const [turnoAtual, setTurnoAtual] = useState('');
-  const [sentido, setSentido] = useState(1); 
+  const [sentido, setSentido] = useState(1);
   const [jaComprou, setJaComprou] = useState(false);
   const [comprasAcumuladas, setComprasAcumuladas] = useState(0);
   const [cartasSelecionadas, setCartasSelecionadas] = useState([]);
-  
+
   const [eventoNoveAtivo, setEventoNoveAtivo] = useState(false);
   const [euJaBati, setEuJaBati] = useState(false);
-  const [posicaoNove, setPosicaoNove] = useState({ top: '50%', left: '50%' }); 
-  
-  const [eventoAleatorioAtivo, setEventoAleatorioAtivo] = useState(null); 
-  
+  const [posicaoNove, setPosicaoNove] = useState({ top: '50%', left: '50%' });
+
+  const [eventoAleatorioAtivo, setEventoAleatorioAtivo] = useState(null);
+
   const [tempoEventoRestante, setTempoEventoRestante] = useState(50);
   const [tempoRefEvento, setTempoRefEvento] = useState(() => Date.now());
 
@@ -91,7 +98,7 @@ function App() {
   const [jogadaBossAtiva, setJogadaBossAtiva] = useState(1);
 
   const [modalConfigAberto, setModalConfigAberto] = useState(false);
-  const [modalRegrasAberto, setModalRegrasAberto] = useState(false); 
+  const [modalRegrasAberto, setModalRegrasAberto] = useState(false);
   const [musicaAtiva, setMusicaAtiva] = useState(true);
   const [volumeMusica, setVolumeMusica] = useState(0.4);
   const [efeitosAtivos, setEfeitosAtivos] = useState(true);
@@ -102,7 +109,7 @@ function App() {
   const [tempoReferencia, setTempoReferencia] = useState(() => Date.now());
 
   const audioMusicaRef = useRef(null);
-  const audioJogoRef = useRef(null); 
+  const audioJogoRef = useRef(null);
   const audioEfeitoRef = useRef(null);
   const audioAlarmeRef = useRef(null);
   const audioVitoriaRef = useRef(null);
@@ -156,6 +163,7 @@ function App() {
         avatarFallback: meuAvatarSeed
       });
     } catch (err) {
+      console.error('Erro no login Google:', err?.code, err?.message);
       setCarregandoAuth(false);
       if (err?.code !== 'auth/popup-closed-by-user') {
         setErro('Não foi possível entrar com o Google.');
@@ -170,6 +178,7 @@ function App() {
       socket.emit('deslogar_usuario');
       setPerfilUsuario(null);
       setXpGanhoPartida(null);
+      setEloResultadoPartida(null);
     } catch {
       setErro('Erro ao sair da conta.');
       setTimeout(() => setErro(''), 3000);
@@ -213,11 +222,11 @@ function App() {
       }
     } else {
       const audioAtivo = jogoIniciado ? audioJogoRef.current : audioMusicaRef.current;
-      
+
       if (audioAtivo) {
         audioAtivo.volume = volumeMusica;
         if (musicaAtiva) {
-          audioAtivo.play().catch(() => {}); 
+          audioAtivo.play().catch(() => {});
         }
       }
     }
@@ -246,7 +255,7 @@ function App() {
       const interval = setInterval(() => {
         setRoletaIndex(Math.floor(Math.random() * jogadores.length));
         tick++;
-        if (tick > 25) { 
+        if (tick > 25) {
           clearInterval(interval);
           const finalIndex = jogadores.findIndex(j => j.id === jogadorSorteado);
           setRoletaIndex(finalIndex !== -1 ? finalIndex : 0);
@@ -267,44 +276,109 @@ function App() {
       setXpGanhoPartida(dadosXp);
     });
 
-    socket.on('sala_criada', (dados) => { 
+    socket.on('elo_atualizado', (dadosElo) => {
+      setEloResultadoPartida(dadosElo);
+    });
+
+    socket.on('status_fila_ranqueada', (dados) => {
+      setEmFilaRanqueada(Boolean(dados.emFila));
+      setStatusFilaRanqueada({
+        naFila: dados.naFila || 0,
+        necessario: dados.necessario || 4
+      });
+    });
+
+    socket.on('partida_ranqueada_encontrada', (dados) => {
+      setPartidaEncontrada(dados);
+      setMinhaSala(dados.codigoSala);
+      setEmFilaRanqueada(false);
+      setStatusFilaRanqueada({ naFila: 0, necessario: 4 });
+      setJogadores(dados.jogadores || []);
+      setInfoJogadores(dados.jogadores || []);
+      setRegrasSelecionadas(dados.regras || 'kaos');
+      setFormatoSelecionado(dados.formato || 'pvp');
+      setModoRanqueada(true);
+      localStorage.setItem('kaos_sala_ativa', dados.codigoSala);
+      tocarEfeito('alarme');
+    });
+
+    socket.on('retornou_pre_lobby_ranqueada', (dados) => {
+      setVencedor(null);
+      setCampeoesLiga(null);
+      setXpGanhoPartida(null);
+      setEloResultadoPartida(null);
+      setJogoIniciado(false);
+      setTempoPartida(0);
+      setPartidaEncontrada(null);
+      setEmFilaRanqueada(false);
+      setStatusFilaRanqueada({ naFila: 0, necessario: 4 });
+
+      if (dados && dados.codigo) {
+        setMinhaSala(dados.codigo);
+        setModoRanqueada(true);
+        setRegrasSelecionadas(dados.regras || 'kaos');
+        setFormatoSelecionado(dados.formato || 'pvp');
+        setJogadores(dados.jogadores || []);
+        setInfoJogadores(dados.jogadores || []);
+        localStorage.setItem('kaos_sala_ativa', dados.codigo);
+      } else {
+        setMinhaSala(null);
+        setModoRanqueada(false);
+        setJogadores([]);
+        setInfoJogadores([]);
+        localStorage.removeItem('kaos_sala_ativa');
+      }
+    });
+
+    socket.on('sala_criada', (dados) => {
       const codigo = typeof dados === 'string' ? dados : dados.codigo;
-      setMinhaSala(codigo); 
+      setMinhaSala(codigo);
       setJogadores([{
         id: socket.id,
-        nome: nome,
+        nome: nome || perfilUsuario?.nome || 'Jogador',
         avatar: meuAvatarSeed,
         vitorias: 0,
         pontos: 0,
         posicaoPodio: null,
         nivel: perfilUsuario?.nivel || null,
         patente: perfilUsuario?.patente || null,
+        elo: perfilUsuario?.elo || 0,
+        pronto: false,
         logado: Boolean(perfilUsuario)
-      }]); 
-      setRegrasSelecionadas('kaos');
-      setFormatoSelecionado('pvp');
+      }]);
       if (typeof dados === 'object') {
+        setRegrasSelecionadas(dados.regras || 'kaos');
+        setFormatoSelecionado(dados.formato || 'pvp');
         setModoLiga(dados.modoLiga || false);
         setNomeLiga(dados.nomeLiga || '');
         setTotalPartidas(dados.totalPartidas || 3);
         setPartidaAtual(dados.partidaAtual || 1);
         setEmDesempate(dados.emDesempate || false);
         setLigaFinalizada(dados.ligaFinalizada || false);
+        setModoRanqueada(dados.modoRanqueada || false);
+        setEmFilaRanqueada(dados.emFila || false);
       } else {
+        setRegrasSelecionadas('kaos');
+        setFormatoSelecionado('pvp');
         setModoLiga(false);
         setNomeLiga('');
         setEmDesempate(false);
         setLigaFinalizada(false);
+        setModoRanqueada(false);
+        setEmFilaRanqueada(false);
       }
+      setStatusFilaRanqueada({ naFila: 0, necessario: 4 });
       setNomesEmpatados([]);
       setCampeoesLiga(null);
       setXpGanhoPartida(null);
-      localStorage.setItem('kaos_sala_ativa', codigo); 
+      setEloResultadoPartida(null);
+      setPartidaEncontrada(null);
+      localStorage.setItem('kaos_sala_ativa', codigo);
     });
-    
-    socket.on('entrou_na_sala', (codigo) => { 
-      setMinhaSala(codigo); 
-      localStorage.setItem('kaos_sala_ativa', codigo); 
+
+    socket.on('entrou_na_sala', (codigo) => {
+      setMinhaSala(codigo);
+      localStorage.setItem('kaos_sala_ativa', codigo);
     });
 
     socket.on('config_sala_atualizada', (cfg) => {
@@ -317,69 +391,74 @@ function App() {
       if (cfg.emDesempate !== undefined) setEmDesempate(cfg.emDesempate);
       if (cfg.nomesEmpatados !== undefined) setNomesEmpatados(cfg.nomesEmpatados);
       if (cfg.ligaFinalizada !== undefined) setLigaFinalizada(cfg.ligaFinalizada);
+      if (cfg.modoRanqueada !== undefined) setModoRanqueada(cfg.modoRanqueada);
+      if (cfg.emFila !== undefined) setEmFilaRanqueada(cfg.emFila);
     });
-    
-    socket.on('atualizar_jogadores', (lista) => { 
-      setJogadores(lista); 
-      setInfoJogadores(lista); 
+
+    socket.on('atualizar_jogadores', (lista) => {
+      setJogadores(lista);
+      setInfoJogadores(lista);
     });
-    
-    socket.on('sorteando_primeiro_jogador', (idSorteado) => { 
-      setJogadorSorteado(idSorteado); 
-      setMostrandoSorteio(true); 
+
+    socket.on('sorteando_primeiro_jogador', (idSorteado) => {
+      setPartidaEncontrada(null);
+      setJogadorSorteado(idSorteado);
+      setMostrandoSorteio(true);
     });
 
     socket.on('partida_iniciada', (dados) => {
-      setMostrandoSorteio(false); 
-      setJogadorSorteado(null); 
-      setJogoIniciado(true); 
-      setMinhaMao(dados.minhaMao); 
-      setCartaMesa(dados.cartaMesa); 
-      setTurnoAtual(dados.turnoAtual); 
-      setJaComprou(dados.comprouNestaRodada); 
-      setComprasAcumuladas(dados.comprasAcumuladas); 
+      setPartidaEncontrada(null);
+      setMostrandoSorteio(false);
+      setJogadorSorteado(null);
+      setJogoIniciado(true);
+      setMinhaMao(dados.minhaMao);
+      setCartaMesa(dados.cartaMesa);
+      setTurnoAtual(dados.turnoAtual);
+      setJaComprou(dados.comprouNestaRodada);
+      setComprasAcumuladas(dados.comprasAcumuladas);
       setSentido(dados.sentido || 1);
-      setInfoJogadores(dados.infoJogadores || []); 
+      setInfoJogadores(dados.infoJogadores || []);
       setJogadaBossAtiva(dados.jogadaBossAtiva || 1);
-      setCartasSelecionadas([]); 
+      setCartasSelecionadas([]);
       setFilaPassos([]);
       setPayloadJogada(null);
       setMaoEspiadaPrevia(null);
-      setVencedor(null); 
+      setVencedor(null);
       setCampeoesLiga(null);
       setXpGanhoPartida(null);
+      setEloResultadoPartida(null);
       setLigaFinalizada(false);
       setTempoPartida(0);
       setEventoAleatorioAtivo(null);
-      
-      setTempoReferencia(Date.now()); 
-      setTempoTurnoRestante(25); 
+
+      setTempoReferencia(Date.now());
+      setTempoTurnoRestante(25);
       setTempoRefEvento(Date.now());
       setTempoEventoRestante(50);
 
       tocarEfeito('carta');
     });
-    
+
     socket.on('estado_atualizado', (dados) => {
-      setMinhaMao(dados.minhaMao); 
-      setCartaMesa(dados.cartaMesa); 
-      setTurnoAtual(dados.turnoAtual); 
+      setMinhaMao(dados.minhaMao);
+      setCartaMesa(dados.cartaMesa);
+      setTurnoAtual(dados.turnoAtual);
       setJaComprou(dados.comprouNestaRodada);
-      setComprasAcumuladas(dados.comprasAcumuladas); 
-      setSentido(dados.sentido || 1); 
-      setInfoJogadores(dados.infoJogadores || []); 
+      setComprasAcumuladas(dados.comprasAcumuladas);
+      setSentido(dados.sentido || 1);
+      setInfoJogadores(dados.infoJogadores || []);
       if (dados.jogadaBossAtiva) setJogadaBossAtiva(dados.jogadaBossAtiva);
-      setCartasSelecionadas([]); 
+      setCartasSelecionadas([]);
 
       if (dados.turnoAtual !== socket.id) {
         setFilaPassos([]);
         setPayloadJogada(null);
         setMaoEspiadaPrevia(null);
       }
-      
-      if (dados.resetarTempo) { 
-        setTempoReferencia(Date.now()); 
-        setTempoTurnoRestante(25); 
+
+      if (dados.resetarTempo) {
+        setTempoReferencia(Date.now());
+        setTempoTurnoRestante(25);
       }
       tocarEfeito('carta');
     });
@@ -395,7 +474,7 @@ function App() {
       setEventoAleatorioAtivo(evento);
       tocarEfeito('kaos_aleatorio');
     });
-    
+
     socket.on('evento_aleatorio_concluido', () => {
       setEventoAleatorioAtivo(null);
       setTempoRefEvento(Date.now());
@@ -403,7 +482,7 @@ function App() {
     });
 
     socket.on('olhar_cartas_lado', (dados) => {
-      setMaoEspiadaPrevia(dados); 
+      setMaoEspiadaPrevia(dados);
     });
 
     socket.on('mao_espiao_previa', (dados) => { setMaoEspiadaPrevia(dados); });
@@ -412,23 +491,23 @@ function App() {
       setEmotesAtivos(prev => ({ ...prev, [id]: emote }));
       setTimeout(() => {
         setEmotesAtivos(prev => {
-          const next = {...prev};
+          const next = { ...prev };
           delete next[id];
           return next;
         });
       }, 2500);
     });
 
-    socket.on('iniciar_evento_nove', () => { 
-      setEventoNoveAtivo(true); setEuJaBati(false); 
-      setPosicaoNove({ top: `${Math.floor(Math.random() * 50) + 25}%`, left: `${Math.floor(Math.random() * 70) + 15}%` }); 
-      tocarEfeito('alarme'); 
+    socket.on('iniciar_evento_nove', () => {
+      setEventoNoveAtivo(true); setEuJaBati(false);
+      setPosicaoNove({ top: `${Math.floor(Math.random() * 50) + 25}%`, left: `${Math.floor(Math.random() * 70) + 15}%` });
+      tocarEfeito('alarme');
     });
 
-    socket.on('fim_evento_nove', (dados) => { 
-      setEventoNoveAtivo(false); 
-      setErro(`${dados.perdedor} comprou ${dados.cartasCompradas} cartas no evento do 9!`); 
-      setTimeout(() => setErro(''), 6000); 
+    socket.on('fim_evento_nove', (dados) => {
+      setEventoNoveAtivo(false);
+      setErro(`${dados.perdedor} comprou ${dados.cartasCompradas} cartas no evento do 9!`);
+      setTimeout(() => setErro(''), 6000);
     });
 
     socket.on('fim_de_jogo', (nomeGanhador) => { setVencedor(nomeGanhador); });
@@ -436,30 +515,33 @@ function App() {
       setLigaFinalizada(true);
       setCampeoesLiga(dadosCampeao);
     });
-    
+
     socket.on('voce_foi_removido', () => {
       setErro(idioma === 'pt' ? 'Você foi expulso da sala pelo anfitrião.' : 'You were kicked from the room.');
       setTimeout(() => setErro(''), 4000);
-      
+
       socket.emit('sair_sala', minhaSala);
       setMinhaSala(null); setJogadores([]); setInfoJogadores([]);
-      setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
+      setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setEloResultadoPartida(null);
+      setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
+      setModoRanqueada(false); setEmFilaRanqueada(false); setStatusFilaRanqueada({ naFila: 0, necessario: 4 }); setPartidaEncontrada(null);
       setTempoPartida(0); setMostrandoSorteio(false);
       localStorage.removeItem('kaos_sala_ativa');
     });
-    
+
     socket.on('erro', (mensagem) => { setErro(mensagem); setTimeout(() => setErro(''), 4000); });
 
-    socket.on('disconnect', () => { 
-      setErro('Aviso: Conexão perdida! O ecrã será atualizado em instantes...'); 
-      setTimeout(() => window.location.reload(), 5000); 
+    socket.on('disconnect', () => {
+      setErro('Aviso: Conexão perdida! O ecrã será atualizado em instantes...');
+      setTimeout(() => window.location.reload(), 5000);
     });
 
     return () => {
-      socket.off('perfil_atualizado'); socket.off('xp_ganho');
-      socket.off('sala_criada'); socket.off('entrou_na_sala'); socket.off('config_sala_atualizada'); socket.off('atualizar_jogadores'); 
+      socket.off('perfil_atualizado'); socket.off('xp_ganho'); socket.off('elo_atualizado');
+      socket.off('status_fila_ranqueada'); socket.off('partida_ranqueada_encontrada'); socket.off('retornou_pre_lobby_ranqueada');
+      socket.off('sala_criada'); socket.off('entrou_na_sala'); socket.off('config_sala_atualizada'); socket.off('atualizar_jogadores');
       socket.off('sorteando_primeiro_jogador'); socket.off('partida_iniciada'); socket.off('estado_atualizado'); socket.off('cancelar_modal_efeito');
-      socket.off('mao_espiao_previa'); socket.off('emote_recebido'); socket.off('erro'); 
+      socket.off('mao_espiao_previa'); socket.off('emote_recebido'); socket.off('erro');
       socket.off('iniciar_evento_nove'); socket.off('fim_evento_nove'); socket.off('fim_de_jogo'); socket.off('fim_da_liga');
       socket.off('evento_aleatorio_iniciado'); socket.off('evento_aleatorio_concluido'); socket.off('olhar_cartas_lado');
       socket.off('voce_foi_removido'); socket.off('disconnect');
@@ -468,11 +550,49 @@ function App() {
 
   const roletarAvatar = () => { setMeuAvatarSeed(gerarSeedAleatoria()); };
   const criarSala = () => { if (!nome) return setErro('Digite o seu nome!'); socket.emit('criar_sala', { nomeJogador: nome, avatar: meuAvatarSeed, modoLiga: false }); };
-  
+
   const criarSalaLiga = (nomeDaLiga) => {
     if (!nome) return setErro('Digite o seu nome antes de criar a liga!');
     if (!nomeDaLiga || !nomeDaLiga.trim()) return setErro('Digite o nome da Liga!');
     socket.emit('criar_sala', { nomeJogador: nome, avatar: meuAvatarSeed, modoLiga: true, nomeLiga: nomeDaLiga.trim().slice(0, 12) });
+  };
+
+  const criarSalaRanqueada = (regras = 'kaos', formato = 'pvp') => {
+    if (!perfilUsuario) {
+      setErro('Faça login com o Google para jogar o RanKaos!');
+      setTimeout(() => setErro(''), 4000);
+      return;
+    }
+    const nomeFinal = (nome || perfilUsuario.nome || '').trim().slice(0, 12);
+    if (!nomeFinal) {
+      setErro('Digite o seu nome antes de entrar no RanKaos!');
+      setTimeout(() => setErro(''), 3000);
+      return;
+    }
+    socket.emit('criar_sala_ranqueada', {
+      nomeJogador: nomeFinal,
+      avatar: meuAvatarSeed,
+      regras,
+      formato
+    });
+  };
+
+  const alternarProntoRanqueada = () => {
+    if (!minhaSala || !modoRanqueada) return;
+    socket.emit('alternar_pronto_ranqueada', minhaSala);
+  };
+
+  const voltarAoLobbyPosPartida = () => {
+    if (modoRanqueada && minhaSala) {
+      socket.emit('voltar_pre_lobby_ranqueada', minhaSala);
+      return;
+    }
+    setCampeoesLiga(null);
+    setVencedor(null);
+    setXpGanhoPartida(null);
+    setEloResultadoPartida(null);
+    setJogoIniciado(false);
+    setTempoPartida(0);
   };
 
   const entrarSala = () => { if (!nome || !codigoSalaInput) return setErro('Preencha os campos!'); socket.emit('entrar_sala', { codigoSala: codigoSalaInput, nomeJogador: nome, avatar: meuAvatarSeed }); };
@@ -480,7 +600,7 @@ function App() {
   const ligaEmAndamento = modoLiga && (partidaAtual > 1 || emDesempate || ligaFinalizada);
 
   const alterarRegras = (novaRegra) => {
-    if (ligaEmAndamento) return;
+    if (ligaEmAndamento || modoRanqueada) return;
     setRegrasSelecionadas(novaRegra);
     const novoFormato = novaRegra === 'boss' ? 'pvp' : formatoSelecionado;
     if (novaRegra === 'boss') setFormatoSelecionado('pvp');
@@ -490,7 +610,7 @@ function App() {
   };
 
   const alterarFormato = (novoFormato) => {
-    if (ligaEmAndamento) return;
+    if (ligaEmAndamento || modoRanqueada) return;
     setFormatoSelecionado(novoFormato);
     if (minhaSala && jogadores[0]?.id === socket.id) {
       socket.emit('alterar_config_sala', { codigoSala: minhaSala, regras: regrasSelecionadas, formato: novoFormato });
@@ -498,15 +618,15 @@ function App() {
   };
 
   const alterarTotalPartidas = (qtd) => {
-    if (ligaEmAndamento) return;
+    if (ligaEmAndamento || modoRanqueada) return;
     setTotalPartidas(qtd);
     if (minhaSala && jogadores[0]?.id === socket.id) {
       socket.emit('alterar_config_sala', { codigoSala: minhaSala, totalPartidas: qtd });
     }
   };
-  
-  const iniciarPartida = () => { 
-    if (ligaFinalizada) return;
+
+  const iniciarPartida = () => {
+    if (ligaFinalizada || modoRanqueada) return;
     if (modoLiga && jogadores.length !== 6) {
       setErro('A Liga do Kaos requer sala cheia (6 jogadores)!'); setTimeout(() => setErro(''), 4000); return;
     }
@@ -516,18 +636,18 @@ function App() {
     if (regrasSelecionadas === 'boss' && jogadores.length < 3) {
       setErro('O modo Boss requer no mínimo 3 jogadores!'); setTimeout(() => setErro(''), 4000); return;
     }
-    socket.emit('iniciar_partida', { codigoSala: minhaSala, regras: regrasSelecionadas, formato: regrasSelecionadas === 'boss' ? 'pvp' : formatoSelecionado }); 
+    socket.emit('iniciar_partida', { codigoSala: minhaSala, regras: regrasSelecionadas, formato: regrasSelecionadas === 'boss' ? 'pvp' : formatoSelecionado });
   };
-  
+
   const adicionarBot = () => {
-    if (ligaFinalizada) return;
+    if (ligaFinalizada || modoRanqueada) return;
     const nomesDeBots = ['ALGA', 'BOTAS', 'VITE', 'LUNA', 'RYSER'];
     const nomesDisponiveis = nomesDeBots.filter((nomeBot) => !jogadores.some((jogador) => jogador.nome === `[BOT] ${nomeBot}`));
-    if (nomesDisponiveis.length > 0) { 
-      const nomeSorteado = nomesDisponiveis[Math.floor(Math.random() * nomesDisponiveis.length)]; 
-      socket.emit('adicionar_bot', { codigoSala: minhaSala, nomeBot: `[BOT] ${nomeSorteado}` }); 
-    } else { 
-      setErro('Limite de bots únicos atingido!'); setTimeout(() => setErro(''), 3000); 
+    if (nomesDisponiveis.length > 0) {
+      const nomeSorteado = nomesDisponiveis[Math.floor(Math.random() * nomesDisponiveis.length)];
+      socket.emit('adicionar_bot', { codigoSala: minhaSala, nomeBot: `[BOT] ${nomeSorteado}` });
+    } else {
+      setErro('Limite de bots únicos atingido!'); setTimeout(() => setErro(''), 3000);
     }
   };
 
@@ -537,7 +657,7 @@ function App() {
   };
 
   const handleSort = () => {
-    if (ligaEmAndamento) return;
+    if (ligaEmAndamento || modoRanqueada) return;
     let _jogadores = [...jogadores];
     const draggedItemContent = _jogadores.splice(dragItem.current, 1)[0];
     _jogadores.splice(dragOverItem.current, 0, draggedItemContent);
@@ -550,7 +670,7 @@ function App() {
   const handleReconectar = () => {
     const salaSalva = localStorage.getItem('kaos_sala_ativa');
     if (salaSalva && nome) socket.emit('entrar_sala', { codigoSala: salaSalva, nomeJogador: nome, avatar: meuAvatarSeed });
-    else if (!nome) { setErro('Digite o seu nome antes de reconectar!'); setTimeout(() => setErro(''), 3000); } 
+    else if (!nome) { setErro('Digite o seu nome antes de reconectar!'); setTimeout(() => setErro(''), 3000); }
     else { setErro('Nenhuma sessão anterior encontrada!'); setTimeout(() => setErro(''), 3000); }
   };
 
@@ -558,17 +678,19 @@ function App() {
   const passarVez = () => { if (turnoAtual === socket.id && !eventoNoveAtivo && !eventoAleatorioAtivo) socket.emit('passar_vez', minhaSala); };
   const baterNaMesa = () => { if (euJaBati) return; setEuJaBati(true); socket.emit('bater_mesa', minhaSala); };
   const enviarEmote = (emote) => { socket.emit('enviar_emote', { codigoSala: minhaSala, emote }); setMenuEmoteAberto(false); };
-  
-  const sairDaSala = () => { 
-    socket.emit('sair_sala', minhaSala); setMinhaSala(null); setJogadores([]); setInfoJogadores([]); 
-    setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
-    setTempoPartida(0); setMostrandoSorteio(false); localStorage.removeItem('kaos_sala_ativa'); 
+
+  const sairDaSala = () => {
+    socket.emit('sair_sala', minhaSala); setMinhaSala(null); setJogadores([]); setInfoJogadores([]);
+    setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setEloResultadoPartida(null);
+    setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
+    setModoRanqueada(false); setEmFilaRanqueada(false); setStatusFilaRanqueada({ naFila: 0, necessario: 4 }); setPartidaEncontrada(null);
+    setTempoPartida(0); setMostrandoSorteio(false); localStorage.removeItem('kaos_sala_ativa');
   };
-  
-  const toggleSelecao = (cartaClicada) => { 
-    if (turnoAtual !== socket.id || eventoNoveAtivo || eventoAleatorioAtivo) return; 
-    tocarEfeito('carta'); 
-    setCartasSelecionadas((ant) => ant.find(c => c.id === cartaClicada.id) ? ant.filter(c => c.id !== cartaClicada.id) : [...ant, cartaClicada]); 
+
+  const toggleSelecao = (cartaClicada) => {
+    if (turnoAtual !== socket.id || eventoNoveAtivo || eventoAleatorioAtivo) return;
+    tocarEfeito('carta');
+    setCartasSelecionadas((ant) => ant.find(c => c.id === cartaClicada.id) ? ant.filter(c => c.id !== cartaClicada.id) : [...ant, cartaClicada]);
   };
 
   const tentarJogarSelecionadas = () => {
@@ -581,33 +703,33 @@ function App() {
     if (cartasSelecionadas.some(c => c.valor === 'escolher_numero')) passosMapeados.push('numero');
     if (ultimaCarta.cor === 'preto' && ultimaCarta.valor !== 'escolher_numero') passosMapeados.push('cor');
 
-    if (passosMapeados.length > 0) { 
+    if (passosMapeados.length > 0) {
       socket.emit('iniciando_efeito_carta', minhaSala);
       setTempoReferencia(Date.now());
       setTempoTurnoRestante(25);
-      setFilaPassos(passosMapeados); 
-      setPayloadJogada({ codigoSala: minhaSala, cartas: cartasSelecionadas }); 
-    } else { 
-      socket.emit('jogar_cartas', { codigoSala: minhaSala, cartas: cartasSelecionadas }); 
-      setCartasSelecionadas([]); 
+      setFilaPassos(passosMapeados);
+      setPayloadJogada({ codigoSala: minhaSala, cartas: cartasSelecionadas });
+    } else {
+      socket.emit('jogar_cartas', { codigoSala: minhaSala, cartas: cartasSelecionadas });
+      setCartasSelecionadas([]);
     }
   };
 
   const resolverPasso = (dadosExtras) => {
     const payloadAtualizado = { ...payloadJogada, ...dadosExtras };
-    const novaFila = [...filaPassos]; 
-    novaFila.shift(); 
-    if (novaFila.length === 0) { 
-      socket.emit('jogar_cartas', payloadAtualizado); setPayloadJogada(null); setCartasSelecionadas([]); setFilaPassos([]); 
-    } else { 
-      setPayloadJogada(payloadAtualizado); setFilaPassos(novaFila); 
+    const novaFila = [...filaPassos];
+    novaFila.shift();
+    if (novaFila.length === 0) {
+      socket.emit('jogar_cartas', payloadAtualizado); setPayloadJogada(null); setCartasSelecionadas([]); setFilaPassos([]);
+    } else {
+      setPayloadJogada(payloadAtualizado); setFilaPassos(novaFila);
     }
   };
 
   const meuIndexNaSala = infoJogadores.findIndex(j => j.id === socket.id);
   const meuJogadorInfo = infoJogadores[meuIndexNaSala];
   const oponentesOrdenados = [];
-  
+
   if (meuIndexNaSala !== -1) {
     for (let i = 1; i < infoJogadores.length; i++) {
       oponentesOrdenados.push(infoJogadores[(meuIndexNaSala + i) % infoJogadores.length]);
@@ -622,7 +744,8 @@ function App() {
     adicionarBot, sairDaSala, expulsarJogador, handleSort, dragItem, dragOverItem, modalRegrasAberto, setModalRegrasAberto, modalConfigAberto,
     setModalConfigAberto, musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos, setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
-    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
+    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada
   };
 
   const tableProps = {
@@ -631,7 +754,8 @@ function App() {
     comprasAcumuladas, comprarCarta, jaComprou, passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia, setMaoEspiadaPrevia,
     setPayloadJogada, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
     modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
-    perfilUsuario, xpGanhoPartida, setXpGanhoPartida
+    perfilUsuario, xpGanhoPartida, setXpGanhoPartida,
+    modoRanqueada, eloResultadoPartida, setEloResultadoPartida, voltarAoLobbyPosPartida
   };
 
   return (
@@ -657,11 +781,36 @@ function App() {
       </div>
 
       <audio ref={audioMusicaRef} src={musicaTema} loop />
-      <audio ref={audioJogoRef} src={musicaJogo} loop /> 
+      <audio ref={audioJogoRef} src={musicaJogo} loop />
       <audio ref={audioEfeitoRef} src={somCarta} />
       <audio ref={audioAlarmeRef} src={somAlarme} />
       <audio ref={audioVitoriaRef} src={somVitoria} />
       <audio ref={audioKaosAleatorioRef} src={somKaosAleatorio} />
+
+      {partidaEncontrada && (
+        <div className="modal-overlay" style={{ zIndex: 3500, backgroundColor: 'rgba(0,0,0,0.88)' }}>
+          <div className="modal-content pulsar" style={{ border: '6px solid #000', backgroundColor: '#fffdf0', maxWidth: '480px', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#e74c3c', color: '#fff', padding: '6px 18px', borderRadius: '14px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', marginBottom: '12px' }}>
+              <Trophy size={20} weight="fill" color="#f1c40f" /> RANKAOS
+            </div>
+            <h1 style={{ fontSize: '30px', margin: '0 0 8px 0', color: '#2c3e50' }}>🔥 PARTIDA ENCONTRADA!</h1>
+            <p style={{ fontSize: '15px', fontWeight: 'bold', color: '#7f8c8d', margin: '0 0 18px 0' }}>
+              {partidaEncontrada.regras === 'kaos_aleatorio' ? 'Kaos Aleatório' : 'Modo Kaos'} • {partidaEncontrada.formato === 'duplas' ? 'Duplas (2 vs 2)' : 'Solo (4 Jogadores)'}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '15px' }}>
+              {(partidaEncontrada.jogadores || []).map(j => (
+                <div key={j.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '90px' }}>
+                  <div style={{ padding: '3px', borderRadius: '50%', backgroundColor: j.corEquipe || '#2c3e50' }}>
+                    <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${j.avatar}`} width="56" height="56" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
+                  </div>
+                  <span style={{ fontSize: '13px', fontWeight: '900', marginTop: '5px', color: '#2c3e50' }}>{j.nome}</span>
+                </div>
+              ))}
+            </div>
+            <p style={{ margin: 0, fontSize: '14px', fontWeight: '900', color: '#27ae60' }}>Preparando mesa...</p>
+          </div>
+        </div>
+      )}
 
       {mostrandoSorteio && (
         <div className="modal-overlay" style={{ zIndex: 3000, flexDirection: 'column', backgroundColor: 'rgba(0,0,0,0.85)' }}>
