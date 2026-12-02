@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash, Copy, Check, Crown, UserPlus, Skull, Trophy, Lock, GoogleLogo, SignOut, Star } from '@phosphor-icons/react';
+import {
+  BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
+  Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
+  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle
+} from '@phosphor-icons/react';
 import livePixQRCode from '../assets/livepix.png';
 
 export default function Lobby(props) {
@@ -12,13 +16,34 @@ export default function Lobby(props) {
     modalRegrasAberto, setModalRegrasAberto, modalConfigAberto, setModalConfigAberto,
     musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos,
     setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
-    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
-    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle
+    modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate,
+    nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
+    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada
   } = props;
 
   const [linkCopiado, setLinkCopiado] = useState(false);
   const [modalCriarLigaAberto, setModalCriarLigaAberto] = useState(false);
   const [inputNomeLiga, setInputNomeLiga] = useState('');
+
+  // Estados do modal de criação do RanKaos
+  const [modalRanKaosAberto, setModalRanKaosAberto] = useState(false);
+  const [regrasRanKaos, setRegrasRanKaos] = useState('kaos');
+  const [formatoRanKaos, setFormatoRanKaos] = useState('pvp');
+
+  const getEstiloPatente = (patente) => {
+    const estilos = {
+      Bronze: { backgroundColor: '#a0522d', color: '#fff' },
+      Prata: { backgroundColor: '#bdc3c7', color: '#000' },
+      Ouro: { backgroundColor: '#f1c40f', color: '#000' },
+      Platina: { backgroundColor: '#3498db', color: '#fff' },
+      Diamante: { backgroundColor: '#2ecc71', color: '#fff' },
+      Mestre: { backgroundColor: '#e74c3c', color: '#fff' },
+      Kaotico: { backgroundColor: '#8e44ad', color: '#fff' },
+      'Kaótico': { backgroundColor: '#8e44ad', color: '#fff' }
+    };
+    return estilos[patente] || estilos.Bronze;
+  };
 
   const copiarLinkSala = () => {
     const url = `${window.location.origin}/?sala=${minhaSala}`;
@@ -28,6 +53,11 @@ export default function Lobby(props) {
   };
 
   const getDescricaoFormato = () => {
+    if (modoRanqueada) {
+      return formatoSelecionado === 'duplas'
+        ? 'RANKAOS (DUPLAS 2 vs 2): Convide seu amigo pelo link. Quando os 2 clicarem em Pronto, a dupla entra na fila! Vitória: +100 pts | Derrota: -30 pts (-20 no Bronze) | Abandono: -80 pts.'
+        : 'RANKAOS (SOLO - 4 JOGADORES): Clique em Pronto para buscar 3 adversários! Vitória: +100 pts | Derrota: -30 pts (-20 no Bronze) | Abandono: -80 pts.';
+    }
     if (modoLiga) {
       if (ligaFinalizada) {
         return `TORNEIO ENCERRADO: Confira a pontuação final nos cards abaixo e clique em Sair da Sala para voltar ao menu.`;
@@ -56,37 +86,36 @@ export default function Lobby(props) {
     setModalCriarLigaAberto(true);
   };
 
-  const podeEditarConfig = jogadores[0]?.id === socket.id && !ligaEmAndamento;
-
-  const porcentagemXp = perfilUsuario?.xpNecessario
-    ? Math.min(100, Math.round(((perfilUsuario.xpAtualNoNivel || 0) / perfilUsuario.xpNecessario) * 100))
-    : 0;
-  
-  const getEstiloPatente = (patente) => {
-    const estilos = {
-      Bronze: { backgroundColor: '#a0522d', color: '#fff' },
-      Prata: { backgroundColor: '#bdc3c7', color: '#000' },
-      Ouro: { backgroundColor: '#f1c40f', color: '#000' },
-      Platina: { backgroundColor: '#3498db', color: '#fff' },
-      Diamante: { backgroundColor: '#2ecc71', color: '#fff' },
-      Mestre: { backgroundColor: '#e74c3c', color: '#fff' },
-      Kaotico: { backgroundColor: '#8e44ad', color: '#fff' },
-      'Kaótico': { backgroundColor: '#8e44ad', color: '#fff' }
-    };
-    return estilos[patente] || estilos.Bronze;
+  const abrirModalRanKaos = () => {
+    if (!perfilUsuario) {
+      setErro('Faça login com o Google para jogar o RanKaos!');
+      setTimeout(() => setErro(''), 4000);
+      return;
+    }
+    setRegrasRanKaos('kaos');
+    setFormatoRanKaos('pvp');
+    setModalRanKaosAberto(true);
   };
+
+  const podeEditarConfig = jogadores[0]?.id === socket.id && !ligaEmAndamento && !modoRanqueada;
+  const meuJogadorNoLobby = jogadores.find(j => j.id === socket.id);
+  const estouPronto = Boolean(meuJogadorNoLobby?.pronto);
+
+  const xpAtual = perfilUsuario?.xpAtualNoNivel || 0;
+  const xpNec = perfilUsuario?.xpNecessario || 100;
+  const porcentagemXp = Math.min(100, Math.round((xpAtual / xpNec) * 100));
 
   return (
     <div className="container" style={{ position: 'relative', maxWidth: '650px', padding: '30px' }}>
-      
-      <button 
-        onClick={() => setModalRegrasAberto(true)} 
+
+      <button
+        onClick={() => setModalRegrasAberto(true)}
         style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
         title={t.regrasTitulo}
       ><BookBookmark size={28} weight="bold" color="#fff" /></button>
 
-      <button 
-        onClick={() => setModalConfigAberto(true)} 
+      <button
+        onClick={() => setModalConfigAberto(true)}
         style={{ position: 'absolute', top: '15px', right: '15px', background: '#f1c40f', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
         title={t.config}
       ><Gear size={28} weight="bold" color="#000" /></button>
@@ -94,77 +123,73 @@ export default function Lobby(props) {
       <h1 className="logo-kaos" style={{ marginTop: '20px' }}>
         <div className="carta-k-logo k-animado">K</div>AOS
       </h1>
-      
-      {!minhaSala ? (
-        <>
-          {/* PAINEL DE CONTA GOOGLE E PROGRESSÃO */}
-          <div style={{ margin: '0 auto 22px auto', maxWidth: '430px', padding: '14px 16px', borderRadius: '18px', border: '4px solid #000', backgroundColor: perfilUsuario ? '#f4f9ff' : '#f9f9f9', boxShadow: '4px 4px 0 #000' }}>
-            {carregandoAuth ? (
-              <p style={{ margin: 0, fontWeight: 'bold', color: '#7f8c8d', fontSize: '14px' }}>Verificando conta...</p>
-            ) : perfilUsuario ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
-                    {perfilUsuario.foto && (
-                      <img
-                        src={perfilUsuario.foto}
-                        alt="Foto Google"
-                        referrerPolicy="no-referrer"
-                        style={{ width: '44px', height: '44px', borderRadius: '50%', border: '3px solid #000', objectFit: 'cover' }}
-                      />
-                    )}
-                    <div>
-                      <div style={{ fontWeight: '900', fontSize: '16px', color: '#2c3e50', lineHeight: '1.1' }}>
-                        {perfilUsuario.nome}
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
-                        <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                          <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
-                        </span>
-                        <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
-                          {perfilUsuario.patente || 'Bronze'}
-                        </span>
-                      </div>
+
+      {/* PAINEL DE CONTA GOOGLE / PERFIL */}
+      {!minhaSala && (
+        <div style={{ margin: '0 auto 22px auto', maxWidth: '430px', padding: '14px 16px', borderRadius: '18px', border: '4px solid #000', backgroundColor: perfilUsuario ? '#f4f9ff' : '#f9f9f9', boxShadow: '4px 4px 0 #000' }}>
+          {carregandoAuth ? (
+            <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#7f8c8d' }}>Verificando conta...</div>
+          ) : perfilUsuario ? (
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
+                  {perfilUsuario.foto ? (
+                    <img src={perfilUsuario.foto} alt="Perfil" referrerPolicy="no-referrer" style={{ width: '46px', height: '46px', borderRadius: '50%', border: '3px solid #000', objectFit: 'cover' }} />
+                  ) : (
+                    <div style={{ width: '46px', height: '46px', borderRadius: '50%', border: '3px solid #000', backgroundColor: '#3498db', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '20px' }}>
+                      {(perfilUsuario.nome || 'J')[0].toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <div style={{ fontWeight: '900', fontSize: '16px', color: '#2c3e50' }}>{perfilUsuario.nome}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px', flexWrap: 'wrap' }}>
+                      <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
+                      </span>
+                      <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                        {perfilUsuario.patente || 'Bronze'} ({perfilUsuario.elo || 0} pts)
+                      </span>
                     </div>
                   </div>
-
-                  <button
-                    onClick={handleLogoutGoogle}
-                    className="btn btn-vermelho btn-pequeno"
-                    style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 10px' }}
-                    title="Sair da conta Google"
-                  >
-                    <SignOut size={16} weight="bold" /> Sair
-                  </button>
                 </div>
 
-                {/* Barra de XP */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '4px' }}>
-                    <span>Progresso de Nível</span>
-                    <span>{perfilUsuario.xpAtualNoNivel || 0} / {perfilUsuario.xpNecessario || 100} XP</span>
-                  </div>
-                  <div style={{ width: '100%', height: '14px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
-                    <div style={{ width: `${porcentagemXp}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.4s ease' }} />
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                 <button
-                  onClick={handleLoginGoogle}
-                  className="btn"
-                  style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '16px', padding: '8px 20px', margin: 0 }}
+                  onClick={handleLogoutGoogle}
+                  className="btn btn-vermelho btn-pequeno"
+                  style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 12px' }}
+                  title="Sair da conta Google"
                 >
-                  <GoogleLogo size={22} weight="bold" color="#e74c3c" /> Entrar com Google
+                  <SignOut size={16} weight="bold" /> Sair
                 </button>
-                <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#7f8c8d' }}>
-                  Salve seu XP e Nível — ou jogue abaixo como Convidado
-                </span>
               </div>
-            )}
-          </div>
 
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '4px' }}>
+                <span>Progresso de Nível</span>
+                <span>{xpAtual} / {xpNec} XP</span>
+              </div>
+              <div style={{ width: '100%', height: '14px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
+                <div style={{ width: `${porcentagemXp}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.4s ease' }} />
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+              <button
+                className="btn"
+                onClick={handleLoginGoogle}
+                style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '16px', padding: '8px 20px', margin: 0 }}
+              >
+                <GoogleLogo size={22} weight="bold" color="#e74c3c" /> Entrar com Google
+              </button>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#7f8c8d' }}>
+                Salve seu XP, Nível e jogue o RanKaos — ou jogue abaixo como Convidado
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!minhaSala ? (
+        <>
           <div className="avatar-seletor-container">
             <h3 style={{ margin: '0 0 10px 0' }}>{t.seuAvatar}</h3>
             <div className="avatar-display" onClick={roletarAvatar} style={{ border: '4px solid #000', boxShadow: '4px 4px 0 #000', cursor: 'pointer' }}>
@@ -172,13 +197,22 @@ export default function Lobby(props) {
             </div>
             <p style={{ fontSize: '12px', color: '#7f8c8d', marginTop: '5px' }}>Clique para alterar</p>
           </div>
-          
+
           <div style={{ margin: '20px 0' }}>
             <input type="text" placeholder={t.seuNome} maxLength={12} value={nome} onChange={(e) => setNome(e.target.value)} style={{ padding: '12px', borderRadius: '15px', border: '4px solid #000', fontSize: '18px', textAlign: 'center', fontWeight: 'bold', width: '80%', maxWidth: '250px', boxShadow: 'inset 2px 2px 0 rgba(0,0,0,0.1)' }} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
             <button className="btn btn-verde" onClick={criarSala} style={{ fontSize: '22px', padding: '12px 30px' }}>{t.criarSala}</button>
+
+            <button
+              className="btn btn-vermelho"
+              onClick={abrirModalRanKaos}
+              style={{ fontSize: '19px', padding: '10px 28px', display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              <Sword size={22} weight="fill" /> RanKaos
+            </button>
+
             <button
               className="btn"
               onClick={abrirModalLiga}
@@ -187,7 +221,7 @@ export default function Lobby(props) {
               <Trophy size={22} weight="fill" /> Liga do Kaos
             </button>
           </div>
-          
+
           <h3 style={{ margin: '20px 0', color: '#000', fontSize: '20px' }}>{t.ou}</h3>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
@@ -198,7 +232,7 @@ export default function Lobby(props) {
           {localStorage.getItem('kaos_sala_ativa') && (
             <div style={{ marginTop: '25px' }}><button className="btn btn-roxo" onClick={handleReconectar}>Voltar para partida em andamento</button></div>
           )}
-          
+
           <div style={{ marginTop: '40px', padding: '15px', border: '4px dashed #f1c40f', borderRadius: '20px', backgroundColor: '#fffdf0' }}>
             <h3 style={{ margin: '0 0 5px 0', color: '#f39c12' }}>{t.apoie} ☕</h3>
             <p style={{ fontSize: '13px', margin: '0 0 10px 0', fontWeight: 'bold', color: '#7f8c8d' }}>{t.ajude}</p>
@@ -210,6 +244,23 @@ export default function Lobby(props) {
         </>
       ) : (
         <>
+          {/* BANNER DO RANKAOS */}
+          {modoRanqueada && (
+            <div style={{ backgroundColor: emFilaRanqueada ? '#8e44ad' : '#c0392b', color: '#fff', padding: '14px 20px', borderRadius: '18px', border: '4px solid #000', boxShadow: '4px 4px 0 #000', marginBottom: '20px' }}>
+              <div style={{ fontSize: '22px', fontWeight: '900', color: '#f1c40f', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                <Sword size={24} weight="fill" /> RANKAOS — {formatoSelecionado === 'duplas' ? 'DUPLAS (2 vs 2)' : 'SOLO (4 JOGADORES)'}
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '5px' }}>
+                {emFilaRanqueada
+                  ? `🔍 Procurando partida... (${statusFilaRanqueada.naFila}/${statusFilaRanqueada.necessario} jogadores na fila)`
+                  : formatoSelecionado === 'duplas'
+                  ? 'Convide seu parceiro e cliquem em PRONTO para buscar partida!'
+                  : 'Clique em PRONTO para entrar na fila competitiva!'}
+              </div>
+            </div>
+          )}
+
+          {/* BANNER DA LIGA */}
           {modoLiga && (
             <div style={{ backgroundColor: ligaFinalizada ? '#27ae60' : emDesempate ? '#8e44ad' : '#2c3e50', color: '#fff', padding: '12px 20px', borderRadius: '18px', border: '4px solid #000', boxShadow: '4px 4px 0 #000', marginBottom: '20px' }}>
               <div style={{ fontSize: '22px', fontWeight: '900', color: '#f1c40f', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
@@ -225,21 +276,24 @@ export default function Lobby(props) {
             </div>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '25px' }}>
-            <h2 style={{ margin: '0 0 10px 0' }}>{t.codigoSala} <span style={{ fontSize: '45px', color: '#ff4757', display: 'block' }}>{minhaSala}</span></h2>
-            
-            {!ligaFinalizada && (
-              <button 
-                onClick={copiarLinkSala}
-                className={`btn ${linkCopiado ? 'btn-verde' : 'btn-azul'}`}
-                style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', fontSize: '16px' }}
-              >
-                {linkCopiado ? <Check size={20} weight="bold" /> : <Copy size={20} weight="bold" />}
-                {linkCopiado ? 'Link Copiado!' : 'Convidar via Link'}
-              </button>
-            )}
-          </div>
-          
+          {/* CÓDIGO E LINK DE CONVITE (oculto no RanKaos Solo) */}
+          {(!modoRanqueada || formatoSelecionado === 'duplas') && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '25px' }}>
+              <h2 style={{ margin: '0 0 10px 0' }}>{t.codigoSala} <span style={{ fontSize: '45px', color: '#ff4757', display: 'block' }}>{minhaSala}</span></h2>
+
+              {!ligaFinalizada && !emFilaRanqueada && (
+                <button
+                  onClick={copiarLinkSala}
+                  className={`btn ${linkCopiado ? 'btn-verde' : 'btn-azul'}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', fontSize: '16px' }}
+                >
+                  {linkCopiado ? <Check size={20} weight="bold" /> : <Copy size={20} weight="bold" />}
+                  {linkCopiado ? 'Link Copiado!' : (modoRanqueada ? 'Convidar Parceiro via Link' : 'Convidar via Link')}
+                </button>
+              )}
+            </div>
+          )}
+
           {podeEditarConfig ? (
             <div style={{ padding: '20px', border: '4px dashed #000', borderRadius: '20px', margin: '0 auto 25px auto', backgroundColor: '#f9f9f9' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -249,9 +303,9 @@ export default function Lobby(props) {
                     <div style={{ display: 'flex', gap: '5px' }}>
                       <button className={`btn btn-modo ${regrasSelecionadas === 'casual' ? 'btn-azul' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('casual')}>{t.casual}</button>
                       <button className={`btn btn-modo ${regrasSelecionadas === 'kaos' ? 'btn-roxo' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('kaos')}>{t.kaos}</button>
-                      
-                      <button 
-                        className={`btn btn-modo ${regrasSelecionadas === 'kaos_aleatorio' ? 'btn-verde' : 'btn-cinza'}`} 
+
+                      <button
+                        className={`btn btn-modo ${regrasSelecionadas === 'kaos_aleatorio' ? 'btn-verde' : 'btn-cinza'}`}
                         onClick={() => setRegrasSelecionadas('kaos_aleatorio')}
                         style={{ color: '#fff' }}
                       >
@@ -260,9 +314,9 @@ export default function Lobby(props) {
                     </div>
 
                     {!modoLiga && (
-                      <button 
-                        className={`btn btn-modo ${regrasSelecionadas === 'boss' ? 'btn-vermelho' : 'btn-cinza'}`} 
-                        onClick={() => setRegrasSelecionadas('boss')} 
+                      <button
+                        className={`btn btn-modo ${regrasSelecionadas === 'boss' ? 'btn-vermelho' : 'btn-cinza'}`}
+                        onClick={() => setRegrasSelecionadas('boss')}
                         style={{ width: '100%', marginTop: '5px', backgroundColor: regrasSelecionadas === 'boss' ? '#e74c3c' : '', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                       >
                         <Skull size={20} weight="bold" /> CHEFÃO (1 vs Todos)
@@ -306,9 +360,9 @@ export default function Lobby(props) {
             </div>
           ) : (
             <div style={{ padding: '18px 20px', border: '4px dashed #000', borderRadius: '20px', margin: '0 auto 25px auto', backgroundColor: '#f9f9f9' }}>
-              {ligaEmAndamento && (
+              {(ligaEmAndamento || modoRanqueada) && (
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecf0f1', border: '2px solid #000', borderRadius: '10px', padding: '4px 12px', fontSize: '12px', fontWeight: '900', color: '#2c3e50', marginBottom: '12px' }}>
-                  <Lock size={15} weight="bold" /> {ligaFinalizada ? 'Torneio encerrado' : 'Configurações bloqueadas durante o torneio'}
+                  <Lock size={15} weight="bold" /> {modoRanqueada ? 'Regras oficiais do RanKaos' : ligaFinalizada ? 'Torneio encerrado' : 'Configurações bloqueadas durante o torneio'}
                 </div>
               )}
 
@@ -360,8 +414,12 @@ export default function Lobby(props) {
           )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '10px' }}>
-            <h3 style={{ margin: 0 }}>{t.jogadores} ({jogadores.length}/6)</h3>
-            {jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
+            <h3 style={{ margin: 0 }}>
+              {modoRanqueada
+                ? (formatoSelecionado === 'duplas' ? `Sua Dupla (${jogadores.length}/2)` : 'Jogador (1/1)')
+                : `${t.jogadores} (${jogadores.length}/6)`}
+            </h3>
+            {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
               <button className="btn btn-roxo btn-pequeno" onClick={adicionarBot} style={{ margin: 0, display: 'flex', gap: '5px', alignItems: 'center' }}>
                 <UserPlus size={18} weight="bold" /> Adicionar Bot
               </button>
@@ -372,71 +430,82 @@ export default function Lobby(props) {
             {jogadores.map((jogador, index) => {
               const ehHost = index === 0;
               const euSouHost = jogadores[0]?.id === socket.id;
-              const podeGerenciarJogador = euSouHost && !ligaEmAndamento;
+              const podeGerenciarJogador = euSouHost && !ligaEmAndamento && !emFilaRanqueada;
               let corEquipeLobby = 'transparent';
-              
-              if (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' && jogadores.length >= 4) {
+
+              if (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' && jogadores.length >= 4) {
                 const deslocamento = Math.floor(jogadores.length / 2);
-                const cores = ['#ff4757', '#f1c40f', '#3498db']; 
+                const cores = ['#ff4757', '#f1c40f', '#3498db'];
                 corEquipeLobby = cores[index % deslocamento];
               }
 
               return (
-                <div 
+                <div
                   key={jogador.id}
                   className="card-jogador"
-                  draggable={podeGerenciarJogador}
+                  draggable={!modoRanqueada && podeGerenciarJogador}
                   onDragStart={() => (dragItem.current = index)}
                   onDragEnter={() => (dragOverItem.current = index)}
                   onDragEnd={handleSort}
                   onDragOver={(e) => e.preventDefault()}
-                  style={{ 
-                    cursor: podeGerenciarJogador ? 'grab' : 'default',
-                    backgroundColor: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? `${corEquipeLobby}22` : '#fff'
+                  style={{
+                    cursor: (!modoRanqueada && podeGerenciarJogador) ? 'grab' : 'default',
+                    backgroundColor: modoRanqueada && jogador.pronto
+                      ? '#eafaf1'
+                      : (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss')
+                      ? `${corEquipeLobby}22`
+                      : '#fff',
+                    borderColor: modoRanqueada && jogador.pronto ? '#27ae60' : '#000'
                   }}
                 >
-                  {jogador.logado && jogador.nivel && (
-                    <div
-                      title={`Nível ${jogador.nivel}${jogador.patente ? ` • ${jogador.patente}` : ''}`}
-                      style={{
-                        position: 'absolute',
-                        top: '-12px',
-                        left: '-10px',
-                        backgroundColor: '#9b59b6',
-                        color: '#fff',
-                        border: '3px solid #000',
-                        borderRadius: '10px',
-                        padding: '2px 8px',
-                        fontSize: '12px',
-                        fontWeight: '900',
-                        boxShadow: '2px 2px 0 #000',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '3px'
-                      }}
-                    >
-                      <Star size={12} weight="fill" /> Nv.{jogador.nivel}
-                    </div>
-                  )}
-
                   {ehHost && (
                     <div className="host-badge" title="Host da Sala">
                       <Crown size={24} weight="fill" color="#fff" />
                     </div>
                   )}
-                  
+
                   <div style={{ padding: '4px', borderRadius: '50%', backgroundColor: corEquipeLobby !== 'transparent' ? corEquipeLobby : '#ecf0f1', marginBottom: '10px' }}>
                     <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${jogador.avatar}`} width="70" height="70" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
                   </div>
-                  
+
                   <span style={{ fontSize: '18px', fontWeight: '900', textAlign: 'center', lineHeight: '1.1' }}>
                     {jogador.nome} {jogador.id === socket.id && <span style={{ color: '#3498db', display: 'block', fontSize: '14px' }}>{t.voce}</span>}
                   </span>
-                  
-                  <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0' }}>
-                    {modoLiga ? `⭐ ${jogador.pontos || 0} pts` : `🏆 ${jogador.vitorias || 0}`}
-                  </span>
-                  
+
+                  {jogador.logado && (
+                    <div style={{ display: 'flex', gap: '4px', marginTop: '5px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                      {jogador.nivel && (
+                        <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
+                          Nv. {jogador.nivel}
+                        </span>
+                      )}
+                      {modoRanqueada && (
+                        <span style={{ ...getEstiloPatente(jogador.patente || 'Bronze'), fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
+                          {jogador.patente || 'Bronze'}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {modoRanqueada ? (
+                    <span style={{
+                      fontSize: '13px',
+                      fontWeight: '900',
+                      marginTop: '6px',
+                      color: jogador.pronto ? '#27ae60' : '#7f8c8d',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0'
+                    }}>
+                      {jogador.pronto ? <><CheckCircle size={16} weight="fill" /> PRONTO</> : '⏳ Aguardando'}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0' }}>
+                      {modoLiga ? `⭐ ${jogador.pontos || 0} pts` : `🏆 ${jogador.vitorias || 0}`}
+                    </span>
+                  )}
+
                   {podeGerenciarJogador && !ehHost && (
                     <button onClick={() => expulsarJogador(jogador.id)} style={{ position: 'absolute', bottom: '-10px', background: '#e74c3c', border: '3px solid #000', borderRadius: '10px', color: '#fff', padding: '2px 15px', cursor: 'pointer', fontWeight: '900', boxShadow: '2px 2px 0 #000' }} title="Expulsar">
                       EXPULSAR
@@ -446,9 +515,30 @@ export default function Lobby(props) {
               );
             })}
           </div>
-          
+
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '35px', alignItems: 'center' }}>
-            {!ligaFinalizada && (
+            {modoRanqueada ? (
+              <button
+                className={`btn ${estouPronto ? 'btn-vermelho' : 'btn-verde'}`}
+                onClick={alternarProntoRanqueada}
+                style={{
+                  fontSize: '24px',
+                  padding: '14px 40px',
+                  width: '100%',
+                  maxWidth: '350px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '10px'
+                }}
+              >
+                {estouPronto ? (
+                  <><XCircle size={26} weight="fill" /> {emFilaRanqueada ? 'Cancelar Busca' : 'Cancelar'}</>
+                ) : (
+                  <><CheckCircle size={26} weight="fill" /> Pronto</>
+                )}
+              </button>
+            ) : !ligaFinalizada && (
               jogadores[0]?.id === socket.id ? (
                 <button
                   className="btn btn-vermelho"
@@ -476,6 +566,70 @@ export default function Lobby(props) {
             <button className="btn btn-cinza" onClick={sairDaSala} style={{ marginTop: '10px' }}>{t.sairSala}</button>
           </div>
         </>
+      )}
+
+      {/* MODAL DE ESCOLHA DO RANKAOS */}
+      {modalRanKaosAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1300, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '90%', maxWidth: '420px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <h2 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#c0392b' }}>
+              <Sword size={28} weight="fill" /> RanKaos
+            </h2>
+            <p style={{ fontSize: '13px', color: '#7f8c8d', fontWeight: 'bold', margin: '0 0 18px 0' }}>
+              Partidas competitivas de 4 jogadores valendo pontos de Patente!
+            </p>
+
+            <div style={{ marginBottom: '16px' }}>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>Escolha o Modo:</h3>
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                <button
+                  className={`btn btn-modo ${regrasRanKaos === 'kaos' ? 'btn-roxo' : 'btn-cinza'}`}
+                  onClick={() => setRegrasRanKaos('kaos')}
+                >
+                  Kaos
+                </button>
+                <button
+                  className={`btn btn-modo ${regrasRanKaos === 'kaos_aleatorio' ? 'btn-verde' : 'btn-cinza'}`}
+                  onClick={() => setRegrasRanKaos('kaos_aleatorio')}
+                >
+                  Kaos Aleatório
+                </button>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>Escolha o Formato:</h3>
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                <button
+                  className={`btn btn-modo ${formatoRanKaos === 'pvp' ? 'btn-amarelo' : 'btn-cinza'}`}
+                  style={{ color: formatoRanKaos === 'pvp' ? '#000' : '#fff' }}
+                  onClick={() => setFormatoRanKaos('pvp')}
+                >
+                  Solo (4 Jog.)
+                </button>
+                <button
+                  className={`btn btn-modo ${formatoRanKaos === 'duplas' ? 'btn-azul' : 'btn-cinza'}`}
+                  onClick={() => setFormatoRanKaos('duplas')}
+                >
+                  Duplas (2 vs 2)
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+              <button className="btn btn-cinza" onClick={() => setModalRanKaosAberto(false)}>Cancelar</button>
+              <button
+                className="btn btn-vermelho"
+                onClick={() => {
+                  criarSalaRanqueada(regrasRanKaos, formatoRanKaos);
+                  setModalRanKaosAberto(false);
+                }}
+              >
+                Ir para o Pré-Lobby
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {modalCriarLigaAberto && (
@@ -546,14 +700,14 @@ export default function Lobby(props) {
             <div style={{ margin: '20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '18px', fontWeight: 'bold' }}><MusicNote size={24} /> {t.musica}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
-                <button className="btn btn-pequeno" onClick={() => setMusicaAtiva(!musicaAtiva)} style={{ backgroundColor: musicaAtiva ? '#2ecc71' : '#e74c3c' }}>{musicaAtiva ? <SpeakerHigh size={20}/> : <SpeakerSlash size={20}/>}</button>
+                <button className="btn btn-pequeno" onClick={() => setMusicaAtiva(!musicaAtiva)} style={{ backgroundColor: musicaAtiva ? '#2ecc71' : '#e74c3c' }}>{musicaAtiva ? <SpeakerHigh size={20} /> : <SpeakerSlash size={20} />}</button>
                 <input type="range" min="0" max="1" step="0.05" value={volumeMusica} onChange={(e) => setVolumeMusica(parseFloat(e.target.value))} style={{ width: '100%', cursor: 'pointer', margin: 0, padding: 0 }} />
               </div>
             </div>
             <div style={{ margin: '20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '18px', fontWeight: 'bold' }}><SpeakerHigh size={24} /> {t.efeitos}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
-                <button className="btn btn-pequeno" onClick={() => setEfeitosAtivos(!efeitosAtivos)} style={{ backgroundColor: efeitosAtivos ? '#2ecc71' : '#e74c3c' }}>{efeitosAtivos ? <SpeakerHigh size={20}/> : <SpeakerSlash size={20}/>}</button>
+                <button className="btn btn-pequeno" onClick={() => setEfeitosAtivos(!efeitosAtivos)} style={{ backgroundColor: efeitosAtivos ? '#2ecc71' : '#e74c3c' }}>{efeitosAtivos ? <SpeakerHigh size={20} /> : <SpeakerSlash size={20} />}</button>
                 <input type="range" min="0" max="1" step="0.05" value={volumeEfeitos} onChange={(e) => setVolumeEfeitos(parseFloat(e.target.value))} style={{ width: '100%', cursor: 'pointer', margin: 0, padding: 0 }} />
               </div>
             </div>

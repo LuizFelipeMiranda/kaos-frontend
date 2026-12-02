@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
-import { HandPalm, ArrowsClockwise, ArrowsCounterClockwise, Hourglass, Timer, Eye, Scales, Hash, Smiley, Skull, Medal, Trophy, Star } from '@phosphor-icons/react';
+import {
+  HandPalm, ArrowsClockwise, ArrowsCounterClockwise, Hourglass, Timer,
+  Eye, Scales, Hash, Smiley, Skull, Medal, Trophy, Star, Sword
+} from '@phosphor-icons/react';
 import { getCorCss, renderValorCarta, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
 
 export default function Table(props) {
@@ -9,10 +12,11 @@ export default function Table(props) {
     enviarEmote, baterNaMesa, euJaBati, posicaoNove, minhaMao, cartasSelecionadas,
     toggleSelecao, tentarJogarSelecionadas, comprasAcumuladas, comprarCarta, jaComprou,
     passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia,
-    setMaoEspiadaPrevia, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, 
+    setMaoEspiadaPrevia, vencedor, jogadorDaVez,
     jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
-    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
-    perfilUsuario, xpGanhoPartida, setXpGanhoPartida
+    modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga,
+    perfilUsuario, xpGanhoPartida,
+    modoRanqueada, eloResultadoPartida, voltarAoLobbyPosPartida
   } = props;
 
   const cartasOrdenadas = useMemo(() => {
@@ -23,6 +27,61 @@ export default function Table(props) {
     });
   }, [minhaMao]);
 
+  const getEstiloPatente = (patente) => {
+    const estilos = {
+      Bronze: { backgroundColor: '#a0522d', color: '#fff' },
+      Prata: { backgroundColor: '#bdc3c7', color: '#000' },
+      Ouro: { backgroundColor: '#f1c40f', color: '#000' },
+      Platina: { backgroundColor: '#3498db', color: '#fff' },
+      Diamante: { backgroundColor: '#2ecc71', color: '#fff' },
+      Mestre: { backgroundColor: '#e74c3c', color: '#fff' },
+      Kaotico: { backgroundColor: '#8e44ad', color: '#fff' },
+      'Kaótico': { backgroundColor: '#8e44ad', color: '#fff' }
+    };
+    return estilos[patente] || estilos.Bronze;
+  };
+
+  const renderResumoElo = () => {
+    if (!modoRanqueada || !perfilUsuario || !eloResultadoPartida) return null;
+
+    const variacao = eloResultadoPartida.variacao || 0;
+    const patenteExibir = eloResultadoPartida.novaPatente || perfilUsuario.patente || 'Bronze';
+    const eloExibir = eloResultadoPartida.novoElo ?? perfilUsuario.elo ?? 0;
+
+    return (
+      <div style={{ margin: '18px auto', maxWidth: '420px', padding: '14px 18px', borderRadius: '18px', border: '4px solid #000', backgroundColor: '#fff5f5', boxShadow: '4px 4px 0 #000', textAlign: 'left' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+          <span style={{ fontWeight: '900', fontSize: '18px', color: variacao > 0 ? '#27ae60' : variacao < 0 ? '#e74c3c' : '#7f8c8d', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Sword size={20} weight="fill" color="#c0392b" />
+            {variacao > 0 ? `+${variacao} pts` : `${variacao} pts`}
+          </span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            {eloResultadoPartida.subiuPatente && (
+              <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '3px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                🎉 SUBIU DE PATENTE!
+              </span>
+            )}
+            {eloResultadoPartida.caiuPatente && (
+              <span style={{ backgroundColor: '#e74c3c', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '3px 8px', borderRadius: '8px', border: '2px solid #000' }}>
+                ⬇️ CAIU DE PATENTE
+              </span>
+            )}
+            <span style={{ ...getEstiloPatente(patenteExibir), fontSize: '13px', fontWeight: '900', padding: '3px 10px', borderRadius: '8px', border: '2px solid #000' }}>
+              {patenteExibir} ({eloExibir} pts)
+            </span>
+          </div>
+        </div>
+
+        {eloResultadoPartida.aviso && (
+          <p style={{ margin: '6px 0 0 0', fontSize: '12px', fontWeight: 'bold', color: '#c0392b', textAlign: 'center' }}>
+            ⚠️ {eloResultadoPartida.aviso}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   const renderResumoXp = () => {
     if (!perfilUsuario || !xpGanhoPartida) return null;
 
@@ -32,7 +91,7 @@ export default function Table(props) {
     const porcentagem = Math.min(100, Math.round((xpAtual / xpNec) * 100));
 
     return (
-      <div style={{ margin: '20px auto', maxWidth: '420px', padding: '14px 18px', borderRadius: '18px', border: '4px solid #000', backgroundColor: '#f4f9ff', boxShadow: '4px 4px 0 #000', textAlign: 'left' }}>
+      <div style={{ margin: '18px auto', maxWidth: '420px', padding: '14px 18px', borderRadius: '18px', border: '4px solid #000', backgroundColor: '#f4f9ff', boxShadow: '4px 4px 0 #000', textAlign: 'left' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
           <span style={{ fontWeight: '900', fontSize: '18px', color: xpGanhoPartida.xpGanho > 0 ? '#27ae60' : '#7f8c8d', display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Star size={20} weight="fill" color="#f1c40f" />
@@ -106,7 +165,7 @@ export default function Table(props) {
     return (
       <div className="container" style={{ marginTop: '30px', maxWidth: '620px', border: '6px solid #000', backgroundColor: '#fffdf0', boxShadow: '10px 10px 0 #000' }}>
         <h1 className="logo-kaos" style={{ marginBottom: '10px', fontSize: '65px' }}><div className="carta-k-logo k-animado">K</div>AOS</h1>
-        
+
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#f1c40f', border: '3px solid #000', borderRadius: '15px', padding: '8px 20px', fontWeight: '900', fontSize: '18px', boxShadow: '4px 4px 0 #000', marginBottom: '15px' }}>
           <Trophy size={24} weight="fill" /> CAMPEÕES DA LIGA <Trophy size={24} weight="fill" />
         </div>
@@ -130,13 +189,7 @@ export default function Table(props) {
         <button
           className="btn btn-azul"
           style={{ fontSize: '18px', padding: '12px 28px' }}
-          onClick={() => {
-            setCampeoesLiga(null);
-            setVencedor(null);
-            setXpGanhoPartida(null);
-            setJogoIniciado(false);
-            setTempoPartida(0);
-          }}
+          onClick={voltarAoLobbyPosPartida}
         >
           {t.voltarLobby}
         </button>
@@ -146,25 +199,21 @@ export default function Table(props) {
 
   if (vencedor) {
     return (
-      <div className="container" style={{ marginTop: '60px' }}>
+      <div className="container" style={{ marginTop: '50px' }}>
         <h1 className="logo-kaos"><div className="carta-k-logo">K</div>AOS</h1>
         <h1 style={{ fontSize: '40px', color: '#f1c40f' }}>
-          🏆 {modoLiga ? (emDesempate ? 'EMPATE NA LIGA!' : `FIM DA PARTIDA ${partidaAtual - 1}/${totalPartidas}`) : 'VENCEDOR'} 🏆
+          🏆 {modoRanqueada ? 'FIM DA RANKAOS' : modoLiga ? (emDesempate ? 'EMPATE NA LIGA!' : `FIM DA PARTIDA ${partidaAtual - 1}/${totalPartidas}`) : 'VENCEDOR'} 🏆
         </h1>
         <h2 style={{ fontSize: '26px', lineHeight: '1.3' }}>{vencedor}</h2>
 
+        {renderResumoElo()}
         {renderResumoXp()}
 
         <button
           className="btn btn-azul"
-          onClick={() => {
-            setVencedor(null);
-            setXpGanhoPartida(null);
-            setJogoIniciado(false);
-            setTempoPartida(0);
-          }}
+          onClick={voltarAoLobbyPosPartida}
         >
-          {t.voltarLobby}
+          {modoRanqueada ? 'Voltar ao Pré-Lobby' : t.voltarLobby}
         </button>
       </div>
     );
@@ -172,7 +221,7 @@ export default function Table(props) {
 
   return (
     <div style={{ textAlign: 'center', marginTop: '10px' }}>
-      
+
       {eventoAleatorioAtivo && (
         <div className="modal-overlay" style={{ zIndex: 5000, backgroundColor: 'rgba(0,0,0,0.85)' }}>
           <div className="modal-content pulsar" style={{ border: '8px solid #9b59b6', backgroundColor: '#fffdf0', maxWidth: '500px' }}>
@@ -197,7 +246,7 @@ export default function Table(props) {
 
         {meuJogadorInfo?.isBoss && (
           <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#e74c3c', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', boxShadow: `4px 4px 0 #000`, fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-             <Skull size={20} weight="bold" /> VOCÊ É O CHEFÃO
+            <Skull size={20} weight="bold" /> VOCÊ É O CHEFÃO
           </div>
         )}
 
@@ -208,9 +257,15 @@ export default function Table(props) {
         )}
       </div>
 
-      {/* Container Inferior Esquerda - Nome da Liga (acima) e Código da Sala (abaixo) */}
-      {(minhaSala || modoLiga) && (
+      {/* Container Inferior Esquerda - RanKaos / Liga (acima) e Código da Sala (abaixo) */}
+      {(minhaSala || modoLiga || modoRanqueada) && (
         <div className="hud-inferior-esquerdo" style={{ position: 'fixed', bottom: '20px', left: '20px', zIndex: 100, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '6px' }}>
+          {modoRanqueada && (
+            <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#c0392b', padding: '7px 16px', borderRadius: '14px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Sword size={17} weight="fill" color="#f1c40f" /> RANKAOS
+            </div>
+          )}
+
           {modoLiga && (
             <div className="hud-badge" style={{ fontWeight: '900', color: '#000', backgroundColor: '#f1c40f', padding: '7px 16px', borderRadius: '14px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Trophy size={17} weight="fill" /> {nomeLiga} {emDesempate ? '(Desempate)' : `(${partidaAtual}/${totalPartidas})`}
@@ -229,12 +284,12 @@ export default function Table(props) {
       <div className="hud-topo-direito" style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 100, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
         <div className={`status-turno status-turno-box ${turnoAtual === socket.id ? 'minha-vez' : ''}`} style={{ margin: 0 }}>
           <div>
-            {turnoAtual === socket.id ? 
-              (meuJogadorInfo?.isBoss ? `SUA VEZ (JOGADA ${jogadaBossAtiva}/2)` : t.suaVez) 
+            {turnoAtual === socket.id ?
+              (meuJogadorInfo?.isBoss ? `SUA VEZ (JOGADA ${jogadaBossAtiva}/2)` : t.suaVez)
               : jogadorDaVez ? `${t.vezDe} ${jogadorDaVez.nome.toUpperCase()} ${jogadorDaVez.isBoss ? `(JOGADA ${jogadaBossAtiva}/2)` : ''}` : t.aguarde}
           </div>
           <div className="tempo" style={{ color: turnoAtual === socket.id ? '#000' : '#ff7675', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-            {eventoNoveAtivo || eventoAleatorioAtivo ? <span style={{fontWeight: 'bold'}}>PAUSA</span> : <><Hourglass size={16} weight="bold" /> {tempoTurnoRestante}s</>}
+            {eventoNoveAtivo || eventoAleatorioAtivo ? <span style={{ fontWeight: 'bold' }}>PAUSA</span> : <><Hourglass size={16} weight="bold" /> {tempoTurnoRestante}s</>}
           </div>
         </div>
       </div>
@@ -246,13 +301,13 @@ export default function Table(props) {
           return (
             <div key={op.id} className="oponente-container" style={getPosicaoOponente(index, oponentesOrdenados.length)}>
               {emotesAtivos[op.id] && <div className="emote-anim">{emotesAtivos[op.id]}</div>}
-              
+
               <div style={{ position: 'relative', display: 'inline-flex' }}>
                 {renderMedalhaPodio(op.posicaoPodio)}
 
-                <div className="oponente-avatar" style={{ 
-                  position: 'relative', 
-                  borderColor: op.isBoss ? '#e74c3c' : (ehVezDele ? '#2ecc71' : '#000'), 
+                <div className="oponente-avatar" style={{
+                  position: 'relative',
+                  borderColor: op.isBoss ? '#e74c3c' : (ehVezDele ? '#2ecc71' : '#000'),
                   boxShadow: ehVezDele ? '0 0 15px #2ecc71' : (op.isBoss ? '0 0 15px #e74c3c' : '4px 4px 0 #000'),
                   borderWidth: '3px', borderStyle: 'solid', borderRadius: '50%',
                   backgroundColor: op.corEquipe || 'transparent', padding: op.corEquipe ? '4px' : '0px',
@@ -261,14 +316,14 @@ export default function Table(props) {
                   filter: jaBateu ? 'grayscale(65%)' : 'none',
                   transition: 'all 0.3s'
                 }}>
-                  <img 
-                    src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${op.avatar}`} 
-                    style={{ width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fff', border: op.corEquipe ? '2px solid #000' : 'none', boxSizing: 'border-box', display: 'block' }} 
+                  <img
+                    src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${op.avatar}`}
+                    style={{ width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fff', border: op.corEquipe ? '2px solid #000' : 'none', boxSizing: 'border-box', display: 'block' }}
                     alt="Avatar"
                   />
                 </div>
               </div>
-              
+
               {op.isBoss && (
                 <div style={{ backgroundColor: '#e74c3c', color: '#fff', fontWeight: 'bold', fontSize: '10px', padding: '2px 8px', borderRadius: '10px', border: '2px solid #000', marginTop: '-5px', zIndex: 10, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px' }}>
                   <Skull size={12} weight="bold" /> CHEFÃO
@@ -279,7 +334,7 @@ export default function Table(props) {
                 {Array.from({ length: Math.min(op.qtdCartas, 15) }).map((_, i) => (
                   <div key={i} className="carta-verso">K</div>
                 ))}
-                {op.qtdCartas > 15 && <span style={{color: 'white', fontWeight: 'bold', marginLeft: '5px'}}>+{op.qtdCartas - 15}</span>}
+                {op.qtdCartas > 15 && <span style={{ color: 'white', fontWeight: 'bold', marginLeft: '5px' }}>+{op.qtdCartas - 15}</span>}
               </div>
               <div className="oponente-nome" style={{ color: ehVezDele ? '#2ecc71' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 {op.logado && op.nivel && (
@@ -295,30 +350,30 @@ export default function Table(props) {
 
         <div className="centro-mesa">
           <div className="coluna-baralho" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div 
+            <div
               className="carta-baralho-monte"
-              onClick={comprarCarta} 
-              style={{ 
+              onClick={comprarCarta}
+              style={{
                 cursor: turnoAtual === socket.id && !eventoNoveAtivo && !eventoAleatorioAtivo ? 'pointer' : 'default',
-                width: '70px', height: '100px', 
-                backgroundColor: 'rgb(189, 195, 199)', 
-                border: '4px solid #000', 
-                borderRadius: '10px', 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                color: 'rgb(44, 62, 80)', 
-                fontSize: '40px', 
-                fontWeight: '900', 
-                fontFamily: 'Fredoka, sans-serif', 
-                boxShadow: '4px 4px 0 #000', 
-                userSelect: 'none' 
+                width: '70px', height: '100px',
+                backgroundColor: 'rgb(189, 195, 199)',
+                border: '4px solid #000',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'rgb(44, 62, 80)',
+                fontSize: '40px',
+                fontWeight: '900',
+                fontFamily: 'Fredoka, sans-serif',
+                boxShadow: '4px 4px 0 #000',
+                userSelect: 'none'
               }}>
               K
             </div>
 
             {turnoAtual === socket.id && !jaComprou && comprasAcumuladas === 0 && cartasSelecionadas.length === 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (
-              <button className="btn btn-roxo btn-pequeno btn-comprar-monte" onClick={comprarCarta} style={{margin: 0, marginTop: '10px'}}>{t.comprar}</button>
+              <button className="btn btn-roxo btn-pequeno btn-comprar-monte" onClick={comprarCarta} style={{ margin: 0, marginTop: '10px' }}>{t.comprar}</button>
             )}
           </div>
 
@@ -346,7 +401,7 @@ export default function Table(props) {
           {menuEmoteAberto && (
             <div style={{ position: 'absolute', bottom: '65px', right: '0', background: '#fff', border: '3px solid #000', borderRadius: '15px', padding: '10px', width: '210px', boxShadow: '4px 4px 0 #000' }}>
               <div className="botoes-emotes-menu">
-                {arrayEmojis.map(emo => ( <button key={emo} className="btn-emote" onClick={() => enviarEmote(emo)}>{emo}</button> ))}
+                {arrayEmojis.map(emo => (<button key={emo} className="btn-emote" onClick={() => enviarEmote(emo)}>{emo}</button>))}
               </div>
             </div>
           )}
@@ -359,12 +414,12 @@ export default function Table(props) {
       {filaPassos[0] === 'zero' && !eventoAleatorioAtivo && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h2 style={{margin: '0 0 15px 0'}}>{t.regraZero}</h2>
+            <h2 style={{ margin: '0 0 15px 0' }}>{t.regraZero}</h2>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
               <button className="btn btn-cinza" onClick={() => resolverPasso({ alvoTroca: 'ninguem' })}>{t.nada}</button>
               <button className="btn btn-verde" onClick={() => resolverPasso({ alvoTroca: 'todos' })}>{t.rodarTodas}</button>
             </div>
-            <h3 style={{margin: '15px 0 10px 0'}}>{t.ouTrocar}</h3>
+            <h3 style={{ margin: '15px 0 10px 0' }}>{t.ouTrocar}</h3>
             <div className="grid-opcoes-zero">
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-azul" onClick={() => resolverPasso({ alvoTroca: j.id })} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
@@ -380,7 +435,7 @@ export default function Table(props) {
       {filaPassos[0] === 'espiar' && !maoEspiadaPrevia && !eventoAleatorioAtivo && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h2 style={{margin: '0 0 15px 0'}}><Eye size={32} style={{verticalAlign:'middle'}}/> {t.espiarAlvo}</h2>
+            <h2 style={{ margin: '0 0 15px 0' }}><Eye size={32} style={{ verticalAlign: 'middle' }} /> {t.espiarAlvo}</h2>
             <div className="grid-opcoes-zero">
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-roxo" onClick={() => { socket.emit('espiar_cartas_alvo', { codigoSala: minhaSala, alvoId: j.id }); props.setPayloadJogada(prev => ({ ...prev, alvoTroca: j.id })); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
@@ -398,10 +453,10 @@ export default function Table(props) {
           <div className="modal-content" style={{ maxWidth: '600px', maxHeight: '85vh', overflowY: 'auto' }}>
             <h2 style={{ marginBottom: '15px' }}>Cartas de {maoEspiadaPrevia.nome}:</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-              {maoEspiadaPrevia.cartas.map(c => ( 
-                <div key={c.id} className="carta" style={{ backgroundColor: getCorCss(c.originalCor || c.cor), color: c.cor === 'amarelo' ? '#000' : '#fff', transform: 'scale(0.8)', margin: '-10px' }}> 
-                  {renderValorCarta(c.originalCor ? c.originalValor : c.valor)} 
-                </div> 
+              {maoEspiadaPrevia.cartas.map(c => (
+                <div key={c.id} className="carta" style={{ backgroundColor: getCorCss(c.originalCor || c.cor), color: c.cor === 'amarelo' ? '#000' : '#fff', transform: 'scale(0.8)', margin: '-10px' }}>
+                  {renderValorCarta(c.originalCor ? c.originalValor : c.valor)}
+                </div>
               ))}
             </div>
             <button className="btn btn-azul" style={{ marginTop: '20px' }} onClick={() => { setMaoEspiadaPrevia(null); resolverPasso({}); }}>{t.fechar}</button>
@@ -412,8 +467,8 @@ export default function Table(props) {
       {filaPassos[0] === 'igualar' && !eventoAleatorioAtivo && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h2 style={{margin: '0 0 5px 0'}}><Scales size={32} style={{verticalAlign:'middle'}}/> {t.igualarTitulo}</h2>
-            <p style={{marginBottom: '20px'}}>{t.igualarDesc}</p>
+            <h2 style={{ margin: '0 0 5px 0' }}><Scales size={32} style={{ verticalAlign: 'middle' }} /> {t.igualarTitulo}</h2>
+            <p style={{ marginBottom: '20px' }}>{t.igualarDesc}</p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
               <button className="btn btn-verde" onClick={() => resolverPasso({ alvoOpcao: 'maior' })}>{t.igualarMaior}</button>
               <button className="btn btn-vermelho" onClick={() => resolverPasso({ alvoOpcao: 'menor' })}>{t.igualarMenor}</button>
@@ -425,13 +480,13 @@ export default function Table(props) {
       {filaPassos[0] === 'numero' && !eventoAleatorioAtivo && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h2 style={{margin: '0 0 5px 0'}}><Hash size={32} style={{verticalAlign:'middle'}}/> {t.escolherNumTitulo}</h2>
-            <p style={{marginBottom: '15px'}}>{t.escolherNumDesc}</p>
+            <h2 style={{ margin: '0 0 5px 0' }}><Hash size={32} style={{ verticalAlign: 'middle' }} /> {t.escolherNumTitulo}</h2>
+            <p style={{ marginBottom: '15px' }}>{t.escolherNumDesc}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px', maxWidth: '300px', margin: '0 auto' }}>
-              {['0','1','2','3','4','5','6','7','8','9'].map(num => ( 
-                <button key={num} onClick={() => resolverPasso({ alvoNumero: num })} style={{ width: '50px', height: '50px', fontSize: '24px', fontWeight: 'bold', backgroundColor: '#ecf0f1', border: '3px solid #000', borderRadius: '10px', cursor: 'pointer', boxShadow: '3px 3px 0 #000' }}> 
-                  {num} 
-                </button> 
+              {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map(num => (
+                <button key={num} onClick={() => resolverPasso({ alvoNumero: num })} style={{ width: '50px', height: '50px', fontSize: '24px', fontWeight: 'bold', backgroundColor: '#ecf0f1', border: '3px solid #000', borderRadius: '10px', cursor: 'pointer', boxShadow: '3px 3px 0 #000' }}>
+                  {num}
+                </button>
               ))}
             </div>
           </div>
@@ -443,8 +498,8 @@ export default function Table(props) {
           <div className="modal-content">
             <h2>{t.escolhaCor}</h2>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>
-              {['vermelho', 'azul', 'verde', 'amarelo'].map(cor => ( 
-                <button key={cor} onClick={() => resolverPasso({ novaCor: cor })} style={{ width: '70px', height: '70px', backgroundColor: getCorCss(cor), border: '4px solid #000', borderRadius: '12px', cursor: 'pointer', boxShadow: '4px 4px 0 #000' }}></button> 
+              {['vermelho', 'azul', 'verde', 'amarelo'].map(cor => (
+                <button key={cor} onClick={() => resolverPasso({ novaCor: cor })} style={{ width: '70px', height: '70px', backgroundColor: getCorCss(cor), border: '4px solid #000', borderRadius: '12px', cursor: 'pointer', boxShadow: '4px 4px 0 #000' }}></button>
               ))}
             </div>
           </div>
@@ -465,18 +520,18 @@ export default function Table(props) {
           let classes = "carta";
           if (taSelecionada) classes += " selecionada";
           if (turnoAtual !== socket.id || eventoNoveAtivo || eventoAleatorioAtivo) classes += " desabilitada";
-          return ( 
-            <div key={carta.id} onClick={() => toggleSelecao(carta)} className={classes} style={{ backgroundColor: getCorCss(carta.cor), color: carta.cor === 'amarelo' ? '#000' : '#fff' }}> 
-              {renderValorCarta(carta.valor)} 
-            </div> 
+          return (
+            <div key={carta.id} onClick={() => toggleSelecao(carta)} className={classes} style={{ backgroundColor: getCorCss(carta.cor), color: carta.cor === 'amarelo' ? '#000' : '#fff' }}>
+              {renderValorCarta(carta.valor)}
+            </div>
           );
         })}
       </div>
 
       <div className="painel-acoes" style={{ marginBottom: '20px' }}>
-        {turnoAtual === socket.id && cartasSelecionadas.length > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && ( <button className="btn btn-verde" onClick={tentarJogarSelecionadas}>{t.jogar} ({cartasSelecionadas.length}) {t.cartas}</button> )}
-        {turnoAtual === socket.id && comprasAcumuladas > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && ( <button className="btn btn-vermelho" onClick={comprarCarta}>{t.aceitarPunicao} (+{comprasAcumuladas})</button> )}
-        {turnoAtual === socket.id && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && ( <button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button> )}
+        {turnoAtual === socket.id && cartasSelecionadas.length > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-verde" onClick={tentarJogarSelecionadas}>{t.jogar} ({cartasSelecionadas.length}) {t.cartas}</button>)}
+        {turnoAtual === socket.id && comprasAcumuladas > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-vermelho" onClick={comprarCarta}>{t.aceitarPunicao} (+{comprasAcumuladas})</button>)}
+        {turnoAtual === socket.id && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button>)}
       </div>
 
     </div>
