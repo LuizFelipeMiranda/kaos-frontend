@@ -376,7 +376,22 @@ export default function Table(props) {
                 {Array.from({ length: Math.min(op.qtdCartas, 15) }).map((_, i) => (
                   <div key={i} className="carta-verso">K</div>
                 ))}
-                {op.qtdCartas > 15 && <span style={{ color: 'white', fontWeight: 'bold', marginLeft: '5px', textShadow: '1px 1px 0 #000' }}>+{op.qtdCartas - 15}</span>}
+                {op.qtdCartas > 15 && (
+                  <span style={{
+                    backgroundColor: '#e74c3c',
+                    color: '#f7ca18',
+                    border: '2px solid #000',
+                    borderRadius: '8px',
+                    padding: '1px 6px',
+                    fontSize: '12px',
+                    fontWeight: '900',
+                    marginLeft: '6px',
+                    boxShadow: '2px 2px 0 #000',
+                    lineHeight: '1.2'
+                  }}>
+                    +{op.qtdCartas - 15}
+                  </span>
+                  )}
               </div>
               <div className="oponente-nome" style={{ color: ehVezDele ? '#27ae60' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 {op.logado && op.nivel && (
@@ -483,6 +498,22 @@ export default function Table(props) {
               )}
             </AnimatePresence>
           </div>
+        </div>
+        {/* BOTÕES DE AÇÃO NA BORDA INFERIOR DA MESA (DE FRENTE PARA O JOGADOR) */}
+        <div className="painel-acoes-mesa">
+          {podeInteragir && cartasSelecionadas.length > 0 && (
+            <button className="btn btn-verde" onClick={tentarJogarSelecionadas}>
+              {t.jogar} ({cartasSelecionadas.length}) {t.cartas}
+            </button>
+          )}
+          {podeInteragir && comprasAcumuladas > 0 && (
+            <button className="btn btn-vermelho" onClick={comprarCarta}>
+              {t.aceitarPunicao} (+{comprasAcumuladas})
+            </button>
+          )}
+          {podeInteragir && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && (
+            <button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button>
+          )}
         </div>
       </motion.div>
 
@@ -665,22 +696,6 @@ export default function Table(props) {
             );
           })}
         </AnimatePresence>
-      </div>
-
-      <div className="painel-acoes" style={{ marginBottom: '20px' }}>
-        {podeInteragir && cartasSelecionadas.length > 0 && (
-          <button className="btn btn-verde" onClick={tentarJogarSelecionadas}>
-            {t.jogar} ({cartasSelecionadas.length}) {t.cartas}
-          </button>
-        )}
-        {podeInteragir && comprasAcumuladas > 0 && (
-          <button className="btn btn-vermelho" onClick={comprarCarta}>
-            {t.aceitarPunicao} (+{comprasAcumuladas})
-          </button>
-        )}
-        {podeInteragir && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && (
-          <button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button>
-        )}
       </div>
 
     </div>
