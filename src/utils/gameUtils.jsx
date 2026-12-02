@@ -27,11 +27,11 @@ export const renderValorCarta = (valor) => {
 export const gerarSeedAleatoria = () => Math.random().toString(36).substring(7);
 
 export const getPosicaoOponente = (index, totalOponentes) => {
-  if (totalOponentes === 1) return { top: '8%', left: '50%' }; 
-  if (totalOponentes === 2) return index === 0 ? { top: '15%', left: '10%' } : { top: '15%', left: '90%' };
-  if (totalOponentes === 3) return index === 0 ? { top: '40%', left: '0%' } : index === 1 ? { top: '10%', left: '50%' } : { top: '40%', left: '100%' };
-  if (totalOponentes === 4) return index === 0 ? { top: '40%', left: '0%' } : index === 1 ? { top: '12%', left: '30%' } : index === 2 ? { top: '12%', left: '70%' } : { top: '40%', left: '100%' };
-  return index === 0 ? { top: '50%', left: '0%' } : index === 1 ? { top: '15%', left: '15%' } : index === 2 ? { top: '10%', left: '50%' } : index === 3 ? { top: '15%', left: '85%' } : { top: '50%', left: '100%' };
+  if (totalOponentes === 1) return { top: '-4%', left: '50%' };
+  if (totalOponentes === 2) return index === 0 ? { top: '12%', left: '4%' } : { top: '12%', left: '96%' };
+  if (totalOponentes === 3) return index === 0 ? { top: '42%', left: '-6%' } : index === 1 ? { top: '-5%', left: '50%' } : { top: '42%', left: '106%' };
+  if (totalOponentes === 4) return index === 0 ? { top: '42%', left: '-6%' } : index === 1 ? { top: '2%', left: '26%' } : index === 2 ? { top: '2%', left: '74%' } : { top: '42%', left: '106%' };
+  return index === 0 ? { top: '48%', left: '-6%' } : index === 1 ? { top: '8%', left: '12%' } : index === 2 ? { top: '-5%', left: '50%' } : index === 3 ? { top: '8%', left: '88%' } : { top: '48%', left: '106%' };
 };
 
 export const arrayEmojis = ['❤️', '💛', '💚', '💙', '🖕', '😴', '😎', '😂', '😡', '👍', '👎', '🤔'];
