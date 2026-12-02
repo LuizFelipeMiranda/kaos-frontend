@@ -591,7 +591,16 @@ export default function Table(props) {
                 />
               ))}
             </div>
-            <button className="btn btn-azul" style={{ marginTop: '20px' }} onClick={() => { setMaoEspiadaPrevia(null); resolverPasso({}); }}>{t.fechar}</button>
+            <button
+              className="btn btn-azul"
+              style={{ marginTop: '20px' }}
+              onClick={() => {
+                setMaoEspiadaPrevia(null);
+                if (filaPassos.length > 0) resolverPasso({});
+              }}
+            >
+              {t.fechar}
+            </button>
           </div>
         </div>
       )}
