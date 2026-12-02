@@ -1,9 +1,19 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
-  HandPalm, ArrowsClockwise, ArrowsCounterClockwise, Hourglass, Timer,
-  Eye, Scales, Hash, Smiley, Skull, Medal, Trophy, Star, Sword
+  HandPalm, Hourglass, Timer, Eye, Scales, Hash,
+  Smiley, Skull, Medal, Trophy, Star, Sword
 } from '@phosphor-icons/react';
-import { getCorCss, renderValorCarta, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
+import { getCorCss, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
+import { Carta, CartaVerso } from '../components/Carta';
+
+const BRILHO_MESA = {
+  vermelho: 'rgba(230, 57, 70, 0.38)',
+  azul: 'rgba(30, 136, 229, 0.38)',
+  verde: 'rgba(46, 204, 113, 0.35)',
+  amarelo: 'rgba(247, 202, 24, 0.38)',
+  preto: 'rgba(155, 89, 182, 0.35)'
+};
 
 export default function Table(props) {
   const {
@@ -16,8 +26,19 @@ export default function Table(props) {
     jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
     modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga,
     perfilUsuario, xpGanhoPartida,
-    modoRanqueada, eloResultadoPartida, voltarAoLobbyPosPartida
+    modoRanqueada, eloResultadoPartida, voltarAoLobbyPosPartida,
+    balanco67 = 0
   } = props;
+
+  const mesaControls = useAnimationControls();
+
+    useEffect(() => {
+      if (!balanco67) return;
+      mesaControls.start({
+        rotate: [0, -30, 30, -18, 18, -6, 0],
+        transition: { duration: 1.5, ease: 'easeInOut' }
+      });
+    }, [balanco67, mesaControls]);
 
   const cartasOrdenadas = useMemo(() => {
     const ordemCores = { vermelho: 1, amarelo: 2, azul: 3, verde: 4, preto: 5 };
@@ -26,6 +47,16 @@ export default function Table(props) {
       return a.valor.toString().localeCompare(b.valor.toString());
     });
   }, [minhaMao]);
+
+  // Fator de sobreposição dinâmico para o leque caber sempre na tela (inclusive no modo Chefão e mobile)
+  const fatorSobreposicao = useMemo(() => {
+    const total = cartasOrdenadas.length;
+    if (total <= 5) return 0.1;
+    if (total <= 8) return 0.22;
+    if (total <= 12) return 0.38;
+    if (total <= 16) return 0.5;
+    return 0.6;
+  }, [cartasOrdenadas.length]);
 
   const getEstiloPatente = (patente) => {
     const estilos = {
@@ -219,6 +250,9 @@ export default function Table(props) {
     );
   }
 
+  const podeInteragir = turnoAtual === socket.id && !eventoNoveAtivo && !eventoAleatorioAtivo;
+  const corGlowAtual = BRILHO_MESA[cartaMesa?.cor] || 'rgba(255, 255, 255, 0.15)';
+
   return (
     <div style={{ textAlign: 'center', marginTop: '10px' }}>
 
@@ -245,7 +279,7 @@ export default function Table(props) {
         )}
 
         {meuJogadorInfo?.isBoss && (
-          <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#e74c3c', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', boxShadow: `4px 4px 0 #000`, fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#e74c3c', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Skull size={20} weight="bold" /> VOCÊ É O CHEFÃO
           </div>
         )}
@@ -294,7 +328,15 @@ export default function Table(props) {
         </div>
       </div>
 
-      <div className="mesa-redonda" style={{ marginTop: '60px' }}>
+      {/* MESA PRINCIPAL COM BRILHO DA COR ATUAL E BALANÇO DO 67 */}
+      <motion.div
+        className="mesa-redonda mesa-popart"
+        style={{
+          marginTop: '60px',
+          '--cor-glow-mesa': corGlowAtual
+        }}
+        animate={mesaControls}
+      >
         {oponentesOrdenados.map((op, index) => {
           const ehVezDele = turnoAtual === op.id;
           const jaBateu = Boolean(op.posicaoPodio);
@@ -308,7 +350,7 @@ export default function Table(props) {
                 <div className="oponente-avatar" style={{
                   position: 'relative',
                   borderColor: op.isBoss ? '#e74c3c' : (ehVezDele ? '#2ecc71' : '#000'),
-                  boxShadow: ehVezDele ? '0 0 15px #2ecc71' : (op.isBoss ? '0 0 15px #e74c3c' : '4px 4px 0 #000'),
+                  boxShadow: ehVezDele ? '0 0 18px #2ecc71, 4px 4px 0 #000' : (op.isBoss ? '0 0 18px #e74c3c, 4px 4px 0 #000' : '4px 4px 0 #000'),
                   borderWidth: '3px', borderStyle: 'solid', borderRadius: '50%',
                   backgroundColor: op.corEquipe || 'transparent', padding: op.corEquipe ? '4px' : '0px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -334,9 +376,9 @@ export default function Table(props) {
                 {Array.from({ length: Math.min(op.qtdCartas, 15) }).map((_, i) => (
                   <div key={i} className="carta-verso">K</div>
                 ))}
-                {op.qtdCartas > 15 && <span style={{ color: 'white', fontWeight: 'bold', marginLeft: '5px' }}>+{op.qtdCartas - 15}</span>}
+                {op.qtdCartas > 15 && <span style={{ color: 'white', fontWeight: 'bold', marginLeft: '5px', textShadow: '1px 1px 0 #000' }}>+{op.qtdCartas - 15}</span>}
               </div>
-              <div className="oponente-nome" style={{ color: ehVezDele ? '#2ecc71' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <div className="oponente-nome" style={{ color: ehVezDele ? '#27ae60' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 {op.logado && op.nivel && (
                   <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
                     Nv.{op.nivel}
@@ -348,44 +390,101 @@ export default function Table(props) {
           );
         })}
 
-        <div className="centro-mesa">
-          <div className="coluna-baralho" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div
-              className="carta-baralho-monte"
+        {/* CENTRO DA MESA: MONTE DE COMPRA | CARTA CENTRAL + SETA GIRANDO AO REDOR | CONTADOR +N */}
+        <div className="centro-mesa centro-mesa-popart">
+          <div className="coluna-baralho">
+            <CartaVerso
               onClick={comprarCarta}
-              style={{
-                cursor: turnoAtual === socket.id && !eventoNoveAtivo && !eventoAleatorioAtivo ? 'pointer' : 'default',
-                width: '70px', height: '100px',
-                backgroundColor: 'rgb(189, 195, 199)',
-                border: '4px solid #000',
-                borderRadius: '10px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'rgb(44, 62, 80)',
-                fontSize: '40px',
-                fontWeight: '900',
-                fontFamily: 'Fredoka, sans-serif',
-                boxShadow: '4px 4px 0 #000',
-                userSelect: 'none'
-              }}>
-              K
-            </div>
+              tamanho="mesa"
+              ativo={podeInteragir && !jaComprou}
+              className="carta-baralho-monte"
+            />
 
-            {turnoAtual === socket.id && !jaComprou && comprasAcumuladas === 0 && cartasSelecionadas.length === 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (
-              <button className="btn btn-roxo btn-pequeno btn-comprar-monte" onClick={comprarCarta} style={{ margin: 0, marginTop: '10px' }}>{t.comprar}</button>
+            {podeInteragir && !jaComprou && comprasAcumuladas === 0 && cartasSelecionadas.length === 0 && (
+              <button className="btn btn-roxo btn-pequeno btn-comprar-monte" onClick={comprarCarta} style={{ margin: 0, marginTop: '6px' }}>
+                {t.comprar}
+              </button>
             )}
           </div>
 
-          <div key={cartaMesa.id} className="carta carta-mesa animate-drop" style={{ backgroundColor: getCorCss(cartaMesa.cor), color: cartaMesa.cor === 'amarelo' ? '#000' : '#fff' }}>
-            {renderValorCarta(cartaMesa.valor)}
-          </div>
+          {/* CARTA CENTRAL COM ANEL DE DIREÇÃO GIRANDO AO REDOR */}
+          <div className="centro-carta-wrapper">
+            <div
+              className="direcao-anel-container"
+              style={{ transform: sentido === 1 ? 'scaleX(1)' : 'scaleX(-1)' }}
+              aria-hidden="true"
+            >
+              <svg
+                className="direcao-anel-svg"
+                viewBox="0 0 220 220"
+                fill="none"
+              >
+                {/* Arco Superior (sentido horário) */}
+                <path
+                  d="M 48 56 A 84 84 0 0 1 174 58"
+                  stroke="rgba(255,255,255,0.68)"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                />
+                <polygon
+                  points="182,76 186,44 157,57"
+                  fill="rgba(255,255,255,0.85)"
+                  stroke="#000"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+                {/* Arco Inferior (sentido horário) */}
+                <path
+                  d="M 172 164 A 84 84 0 0 1 46 162"
+                  stroke="rgba(255,255,255,0.68)"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                />
+                <polygon
+                  points="38,144 34,176 63,163"
+                  fill="rgba(255,255,255,0.85)"
+                  stroke="#000"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
 
-          <div className="direcao-indicador">
-            {sentido === 1 ? <ArrowsClockwise size={50} className="spin-horario" /> : <ArrowsCounterClockwise size={50} className="spin-anti" />}
+            <div className="pilha-descarte-slot">
+              <AnimatePresence mode="popLayout">
+                {cartaMesa && (
+                  <Carta
+                    key={cartaMesa.id}
+                    carta={cartaMesa}
+                    tamanho="mesa"
+                    initial={{ y: 110, scale: 1.25, rotate: -10, opacity: 0 }}
+                    animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
+                    exit={{ scale: 0.85, opacity: 0, transition: { duration: 0.15 } }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* CONTADOR VISÍVEL DE CARTAS ACUMULADAS (+2, +4, +6...) */}
+            <AnimatePresence>
+              {comprasAcumuladas > 0 && (
+                <motion.div
+                  key={`acumulo-${comprasAcumuladas}`}
+                  className="contador-compra-mesa"
+                  initial={{ scale: 0.3, rotate: -18, opacity: 0 }}
+                  animate={{ scale: [1.3, 1], rotate: [-8, 4, -3], opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 480, damping: 18 }}
+                >
+                  <span className="contador-compra-numero">+{comprasAcumuladas}</span>
+                  <span className="contador-compra-label">ACUMULADO</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Controles Inferiores Direita (Emote e Botão KAOS) */}
       <div className="hud-controles-direita" style={{ position: 'fixed', bottom: '90px', right: '20px', zIndex: 1100, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
@@ -450,13 +549,15 @@ export default function Table(props) {
 
       {maoEspiadaPrevia && !eventoAleatorioAtivo && (
         <div className="modal-overlay" style={{ zIndex: 1600 }}>
-          <div className="modal-content" style={{ maxWidth: '600px', maxHeight: '85vh', overflowY: 'auto' }}>
+          <div className="modal-content" style={{ maxWidth: '620px', maxHeight: '85vh', overflowY: 'auto' }}>
             <h2 style={{ marginBottom: '15px' }}>Cartas de {maoEspiadaPrevia.nome}:</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px' }}>
               {maoEspiadaPrevia.cartas.map(c => (
-                <div key={c.id} className="carta" style={{ backgroundColor: getCorCss(c.originalCor || c.cor), color: c.cor === 'amarelo' ? '#000' : '#fff', transform: 'scale(0.8)', margin: '-10px' }}>
-                  {renderValorCarta(c.originalCor ? c.originalValor : c.valor)}
-                </div>
+                <Carta
+                  key={c.id}
+                  carta={{ ...c, cor: c.originalCor || c.cor, valor: c.originalCor ? c.originalValor : c.valor }}
+                  tamanho="mini"
+                />
               ))}
             </div>
             <button className="btn btn-azul" style={{ marginTop: '20px' }} onClick={() => { setMaoEspiadaPrevia(null); resolverPasso({}); }}>{t.fechar}</button>
@@ -514,24 +615,72 @@ export default function Table(props) {
         </div>
       )}
 
-      <div className="mao-container" style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', padding: '0 10px 10px 10px', maxWidth: '1000px', margin: '15px auto' }}>
-        {cartasOrdenadas.map((carta) => {
-          const taSelecionada = cartasSelecionadas.find(c => c.id === carta.id);
-          let classes = "carta";
-          if (taSelecionada) classes += " selecionada";
-          if (turnoAtual !== socket.id || eventoNoveAtivo || eventoAleatorioAtivo) classes += " desabilitada";
-          return (
-            <div key={carta.id} onClick={() => toggleSelecao(carta)} className={classes} style={{ backgroundColor: getCorCss(carta.cor), color: carta.cor === 'amarelo' ? '#000' : '#fff' }}>
-              {renderValorCarta(carta.valor)}
-            </div>
-          );
-        })}
+      {/* MÃO DO JOGADOR EM LEQUE COM ANIMAÇÕES DE COMPRA E DESCARTE */}
+      <div
+        className="mao-container mao-leque"
+        style={{ '--fator-sobreposicao': fatorSobreposicao }}
+      >
+        <AnimatePresence initial={false}>
+          {cartasOrdenadas.map((carta, index) => {
+            const total = cartasOrdenadas.length;
+            const taSelecionada = Boolean(cartasSelecionadas.find(c => c.id === carta.id));
+            const posNorm = total <= 1 ? 0 : (index / (total - 1)) - 0.5;
+            const anguloMaximo = Math.min(total * 4, 34);
+            const angulo = posNorm * anguloMaximo;
+            const arcoY = Math.round(posNorm * posNorm * 32);
+
+            return (
+              <Carta
+                key={carta.id}
+                carta={carta}
+                tamanho="mao"
+                selecionada={taSelecionada}
+                desabilitada={!podeInteragir}
+                onClick={() => toggleSelecao(carta)}
+                layout="position"
+                initial={{ y: -150, x: -70, scale: 0.45, rotate: -22, opacity: 0 }}
+                animate={{
+                  y: taSelecionada ? arcoY - 26 : arcoY,
+                  x: 0,
+                  scale: taSelecionada ? 1.09 : 1,
+                  rotate: taSelecionada ? 0 : angulo,
+                  opacity: 1
+                }}
+                exit={{
+                  y: -190,
+                  scale: 0.65,
+                  rotate: 10,
+                  opacity: 0,
+                  transition: { duration: 0.24, ease: 'easeIn' }
+                }}
+                whileHover={{
+                  y: arcoY - 28,
+                  scale: 1.12,
+                  rotate: 0,
+                  zIndex: 80
+                }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                style={{ zIndex: taSelecionada ? 70 + index : index + 1 }}
+              />
+            );
+          })}
+        </AnimatePresence>
       </div>
 
       <div className="painel-acoes" style={{ marginBottom: '20px' }}>
-        {turnoAtual === socket.id && cartasSelecionadas.length > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-verde" onClick={tentarJogarSelecionadas}>{t.jogar} ({cartasSelecionadas.length}) {t.cartas}</button>)}
-        {turnoAtual === socket.id && comprasAcumuladas > 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-vermelho" onClick={comprarCarta}>{t.aceitarPunicao} (+{comprasAcumuladas})</button>)}
-        {turnoAtual === socket.id && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && !eventoNoveAtivo && !eventoAleatorioAtivo && (<button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button>)}
+        {podeInteragir && cartasSelecionadas.length > 0 && (
+          <button className="btn btn-verde" onClick={tentarJogarSelecionadas}>
+            {t.jogar} ({cartasSelecionadas.length}) {t.cartas}
+          </button>
+        )}
+        {podeInteragir && comprasAcumuladas > 0 && (
+          <button className="btn btn-vermelho" onClick={comprarCarta}>
+            {t.aceitarPunicao} (+{comprasAcumuladas})
+          </button>
+        )}
+        {podeInteragir && jaComprou && cartasSelecionadas.length === 0 && comprasAcumuladas === 0 && (
+          <button className="btn btn-cinza" onClick={passarVez}>{t.passarVez}</button>
+        )}
       </div>
 
     </div>
