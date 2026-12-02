@@ -454,7 +454,6 @@ function App() {
       if (dados.turnoAtual !== socket.id) {
         setFilaPassos([]);
         setPayloadJogada(null);
-        setMaoEspiadaPrevia(null);
       }
 
       if (dados.resetarTempo) {
