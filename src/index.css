@@ -1068,3 +1068,18 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
     margin-top: 14px !important;
   }
 }
+
+/* Redução de 30% no botão de bater na mesa (evento do 9) apenas no mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .btn-bater-mesa {
+    width: 112px !important;
+    height: 112px !important;
+    border-width: 6px !important;
+    box-shadow: 4px 4px 0 #000 !important;
+  }
+
+  .btn-bater-mesa svg {
+    width: 67px !important;
+    height: 67px !important;
+  }
+}
