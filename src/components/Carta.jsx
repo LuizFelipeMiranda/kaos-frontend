@@ -33,7 +33,7 @@ const PALETA_CARTAS = {
   preto: {
     fundo: '#22262e',
     pontos: '#111419',
-    simbolo: '#22262e'
+    simbolo: '#9b59b6'
   }
 };
 
@@ -179,8 +179,8 @@ export function CartaVerso({
       <div
         className="carta-kaos-miolo"
         style={{
-          backgroundColor: '#22262e',
-          '--cor-halftone': '#111419'
+          backgroundColor: '#bdc3c7',
+          '--cor-halftone': '#95a5a6'
         }}
       >
         <div className="carta-kaos-halftone" />
@@ -197,13 +197,13 @@ export function CartaVerso({
           />
           <polygon
             points="50,24 58,45 78,32 71,52 92,58 76,72 90,88 70,89 65,108 50,96 35,108 30,89 10,88 24,72 8,58 29,52 22,32 42,45"
-            fill="#f7ca18"
+            fill="#ffffff"
             stroke="#000000"
             strokeWidth="3.8"
             strokeLinejoin="miter"
           />
         </svg>
-        <div className="carta-kaos-centro" style={{ color: '#22262e' }}>
+        <div className="carta-kaos-centro" style={{ color: '#9b59b6' }}>
           <span>K</span>
         </div>
       </div>
