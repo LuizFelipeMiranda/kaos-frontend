@@ -51,11 +51,10 @@ export default function Table(props) {
   // Fator de sobreposição dinâmico para o leque caber sempre na tela (inclusive no modo Chefão e mobile)
   const fatorSobreposicao = useMemo(() => {
     const total = cartasOrdenadas.length;
-    if (total <= 5) return 0.1;
-    if (total <= 8) return 0.22;
-    if (total <= 12) return 0.38;
-    if (total <= 16) return 0.5;
-    return 0.6;
+    if (total <= 6) return 0.08;
+    if (total <= 10) return 0.22;
+    if (total <= 14) return 0.34;
+    return 0.40;
   }, [cartasOrdenadas.length]);
 
   const getEstiloPatente = (patente) => {
@@ -670,7 +669,7 @@ export default function Table(props) {
             const total = cartasOrdenadas.length;
             const taSelecionada = Boolean(cartasSelecionadas.find(c => c.id === carta.id));
             const posNorm = total <= 1 ? 0 : (index / (total - 1)) - 0.5;
-            const anguloMaximo = Math.min(total * 4, 34);
+            const anguloMaximo = total > 12 ? 12 : Math.min(total * 3.5, 28);
             const angulo = posNorm * anguloMaximo;
             const arcoY = Math.round(posNorm * posNorm * 32);
 
@@ -699,8 +698,8 @@ export default function Table(props) {
                   transition: { duration: 0.24, ease: 'easeIn' }
                 }}
                 whileHover={{
-                  y: arcoY - 28,
-                  scale: 1.12,
+                  y: arcoY - 26,
+                  scale: 1.03,
                   rotate: 0,
                   zIndex: 80
                 }}
