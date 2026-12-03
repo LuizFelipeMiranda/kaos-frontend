@@ -184,26 +184,7 @@ export function CartaVerso({
         }}
       >
         <div className="carta-kaos-halftone" />
-        <svg
-          className="carta-kaos-explosao"
-          viewBox="0 0 100 140"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polygon
-            points="50,24 58,45 78,32 71,52 92,58 76,72 90,88 70,89 65,108 50,96 35,108 30,89 10,88 24,72 8,58 29,52 22,32 42,45"
-            fill="#000000"
-            transform="translate(3, 4)"
-          />
-          <polygon
-            points="50,24 58,45 78,32 71,52 92,58 76,72 90,88 70,89 65,108 50,96 35,108 30,89 10,88 24,72 8,58 29,52 22,32 42,45"
-            fill="#ffffff"
-            stroke="#000000"
-            strokeWidth="3.8"
-            strokeLinejoin="miter"
-          />
-        </svg>
-        <div className="carta-kaos-centro" style={{ color: '#9b59b6' }}>
+        <div className="carta-kaos-centro" style={{ color: '#7f8c8d' }}>
           <span>K</span>
         </div>
       </div>
