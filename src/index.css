@@ -1083,3 +1083,10 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
     height: 67px !important;
   }
 }
+
+.mao-leque {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  justify-content: safe center !important;
+  scrollbar-width: thin;
+}

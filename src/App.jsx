@@ -432,6 +432,7 @@ function App() {
       setLigaFinalizada(false);
       setTempoPartida(0);
       setEventoAleatorioAtivo(null);
+      setBalanco67(0);
       setTempoReferencia(Date.now());
       setTempoTurnoRestante(25);
       setTempoRefEvento(Date.now());
@@ -598,6 +599,7 @@ function App() {
     setEloResultadoPartida(null);
     setJogoIniciado(false);
     setTempoPartida(0);
+    setBalanco67(0);
   };
 
   const entrarSala = () => { if (!nome || !codigoSalaInput) return setErro('Preencha os campos!'); socket.emit('entrar_sala', { codigoSala: codigoSalaInput, nomeJogador: nome, avatar: meuAvatarSeed }); };
@@ -689,7 +691,7 @@ function App() {
     setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setEloResultadoPartida(null);
     setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
     setModoRanqueada(false); setEmFilaRanqueada(false); setStatusFilaRanqueada({ naFila: 0, necessario: 4 }); setPartidaEncontrada(null);
-    setTempoPartida(0); setMostrandoSorteio(false); localStorage.removeItem('kaos_sala_ativa');
+    setTempoPartida(0); setMostrandoSorteio(false); setBalanco67(0); localStorage.removeItem('kaos_sala_ativa');
   };
 
   const toggleSelecao = (cartaClicada) => {
