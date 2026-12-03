@@ -704,7 +704,7 @@ function App() {
     if (cartasSelecionadas.length === 0 || eventoNoveAtivo || eventoAleatorioAtivo) return;
     const ultimaCarta = cartasSelecionadas[cartasSelecionadas.length - 1];
     let passosMapeados = [];
-    if (cartasSelecionadas.some(c => c.valor === '0') && regrasSelecionadas !== 'boss') passosMapeados.push('zero');
+   if (ultimaCarta.valor === '0' && regrasSelecionadas !== 'boss') passosMapeados.push('zero');
     if (cartasSelecionadas.some(c => c.valor === 'espiar')) passosMapeados.push('espiar');
     if (cartasSelecionadas.some(c => c.valor === 'igualar')) passosMapeados.push('igualar');
     if (cartasSelecionadas.some(c => c.valor === 'escolher_numero')) passosMapeados.push('numero');
