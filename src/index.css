@@ -1086,7 +1086,14 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 
 .mao-leque {
   overflow-x: auto !important;
-  overflow-y: visible !important;
+  overflow-y: hidden !important;
   justify-content: safe center !important;
+  padding: 40px 24px 36px 24px !important;
   scrollbar-width: thin;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mao-leque {
+    padding: 26px 12px 18px 12px !important;
+  }
 }
