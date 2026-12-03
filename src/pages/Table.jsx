@@ -517,7 +517,19 @@ export default function Table(props) {
       </motion.div>
 
       {/* Controles Inferiores Direita (Emote e Botão KAOS) */}
-      <div className="hud-controles-direita" style={{ position: 'fixed', bottom: '90px', right: '20px', zIndex: 1100, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+      <div
+        className="hud-controles-direita"
+        style={{
+          position: 'fixed',
+          bottom: '90px',
+          right: '20px',
+          zIndex: 6000,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '15px'
+        }}
+      >
         <div style={{ position: 'relative' }}>
           {emotesAtivos[socket.id] && <div className="emote-anim" style={{ zIndex: 1200 }}>{emotesAtivos[socket.id]}</div>}
           <button
@@ -681,7 +693,6 @@ export default function Table(props) {
                 selecionada={taSelecionada}
                 desabilitada={!podeInteragir}
                 onClick={() => toggleSelecao(carta)}
-                layout="position"
                 initial={{ y: -150, x: -70, scale: 0.45, rotate: -22, opacity: 0 }}
                 animate={{
                   y: taSelecionada ? arcoY - 26 : arcoY,
