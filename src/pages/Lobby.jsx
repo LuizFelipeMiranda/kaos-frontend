@@ -2,9 +2,11 @@ import { useState } from 'react';
 import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
-  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle
+  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle,
+  Info, CalendarBlank, Cards, Lightning, Heart, Code
 } from '@phosphor-icons/react';
 import livePixQRCode from '../assets/livepix.png';
+import { Carta } from '../components/Carta';
 
 export default function Lobby(props) {
   const {
@@ -30,6 +32,22 @@ export default function Lobby(props) {
   const [modalRanKaosAberto, setModalRanKaosAberto] = useState(false);
   const [regrasRanKaos, setRegrasRanKaos] = useState('kaos');
   const [formatoRanKaos, setFormatoRanKaos] = useState('pvp');
+
+  // Estados do modal de Créditos e abas do Livro de Regras
+  const [modalCreditosAberto, setModalCreditosAberto] = useState(false);
+  const [abaRegras, setAbaRegras] = useState('basico');
+
+  const obterInfoTemporada = () => {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = agora.getMonth();
+    const trimestre = Math.floor(mes / 3) + 1;
+    const fimTrimestre = new Date(ano, trimestre * 3, 0, 23, 59, 59);
+    const diasRestantes = Math.max(1, Math.ceil((fimTrimestre - agora) / (1000 * 60 * 60 * 24)));
+    return { id: `${ano}-T${trimestre}`, diasRestantes };
+  };
+
+  const temporadaInfo = obterInfoTemporada();
 
   const getEstiloPatente = (patente) => {
     const estilos = {
@@ -113,6 +131,12 @@ export default function Lobby(props) {
         style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
         title={t.regrasTitulo}
       ><BookBookmark size={28} weight="bold" color="#fff" /></button>
+
+      <button
+        onClick={() => setModalCreditosAberto(true)}
+        style={{ position: 'absolute', top: '15px', right: '75px', background: '#9b59b6', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+        title="Créditos"
+      ><Info size={28} weight="bold" color="#fff" /></button>
 
       <button
         onClick={() => setModalConfigAberto(true)}
@@ -575,9 +599,14 @@ export default function Lobby(props) {
             <h2 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#c0392b' }}>
               <Sword size={28} weight="fill" /> RanKaos
             </h2>
-            <p style={{ fontSize: '13px', color: '#7f8c8d', fontWeight: 'bold', margin: '0 0 18px 0' }}>
+            <p style={{ fontSize: '13px', color: '#7f8c8d', fontWeight: 'bold', margin: '0 0 12px 0' }}>
               Partidas competitivas de 4 jogadores valendo pontos de Patente!
             </p>
+
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#fff5f5', border: '2.5px solid #000', borderRadius: '10px', padding: '5px 12px', fontSize: '12px', fontWeight: '900', color: '#c0392b', marginBottom: '16px', boxShadow: '2px 2px 0 #000' }}>
+              <CalendarBlank size={16} weight="bold" />
+              Temporada {temporadaInfo.id} • Termina em {temporadaInfo.diasRestantes}d (Soft Reset)
+            </div>
 
             <div style={{ marginBottom: '16px' }}>
               <h3 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>Escolha o Modo:</h3>
@@ -607,7 +636,7 @@ export default function Lobby(props) {
                     color: formatoRanKaos === 'pvp' ? '#000' : '#fff'
                   }}
                   onClick={() => setFormatoRanKaos('pvp')}
-                  >
+                >
                   Solo (4 Jog.)
                 </button>
                 <button
@@ -615,7 +644,7 @@ export default function Lobby(props) {
                   style={{
                     backgroundColor: formatoRanKaos === 'duplas' ? '#3498db' : '',
                     color: formatoRanKaos === 'duplas' ? '#000' : '#fff'
-                  }}    
+                  }}
                   onClick={() => setFormatoRanKaos('duplas')}
                 >
                   Duplas (2 vs 2)
@@ -680,15 +709,185 @@ export default function Lobby(props) {
         </div>
       )}
 
+      {/* LIVRO DE REGRAS ILUSTRADO */}
       {modalRegrasAberto && (
         <div className="modal-overlay" style={{ zIndex: 1200, backdropFilter: 'blur(5px)' }}>
-          <div className="modal-content" style={{ width: '90%', maxWidth: '600px', maxHeight: '80vh', overflowY: 'auto', textAlign: 'left', padding: '30px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
-            <h2 style={{ textAlign: 'center', marginTop: 0 }}>{t.regrasTitulo}</h2>
-            <h3 style={{ color: '#9b59b6', margin: '15px 0 5px 0' }}>{t.regrasNovasTitulo}</h3>
-            <p style={{ margin: '0 0 10px 0', fontSize: '15px', whiteSpace: 'pre-line' }}>{t.regrasNovasText}</p>
-            <div style={{ textAlign: 'center', marginTop: '20px' }}>
-              <button className="btn btn-vermelho" onClick={() => setModalRegrasAberto(false)} style={{ width: '100%' }}>{t.fechar}</button>
+          <div className="modal-content" style={{ width: '92%', maxWidth: '640px', maxHeight: '85vh', overflowY: 'auto', textAlign: 'left', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <h2 style={{ textAlign: 'center', marginTop: 0, marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <BookBookmark size={28} weight="bold" color="#3498db" /> Guia Rápido do KAOS
+            </h2>
+
+            {/* Abas de navegação */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '18px', flexWrap: 'wrap' }}>
+              <button
+                className={`btn btn-pequeno ${abaRegras === 'basico' ? 'btn-azul' : 'btn-cinza'}`}
+                onClick={() => setAbaRegras('basico')}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
+              >
+                <Cards size={16} weight="bold" /> Básico & Combos
+              </button>
+              <button
+                className={`btn btn-pequeno ${abaRegras === 'cartas' ? 'btn-roxo' : 'btn-cinza'}`}
+                onClick={() => setAbaRegras('cartas')}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
+              >
+                <Lightning size={16} weight="bold" /> Cartas Especiais
+              </button>
+              <button
+                className={`btn btn-pequeno ${abaRegras === 'modos' ? 'btn-verde' : 'btn-cinza'}`}
+                onClick={() => setAbaRegras('modos')}
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
+              >
+                <Trophy size={16} weight="bold" /> Modos & Ranks
+              </button>
             </div>
+
+            {/* ABA 1: BÁSICO & COMBOS */}
+            {abaRegras === 'basico' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '15px', padding: '12px 15px' }}>
+                  <h3 style={{ margin: '0 0 6px 0', color: '#2980b9', fontSize: '16px' }}>Objetivo</h3>
+                  <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.45' }}>
+                    Seja o primeiro a <strong>zerar as cartas da mão</strong>. Combine a <strong>cor</strong> ou o <strong>número/símbolo</strong> da carta no centro da mesa. Se não tiver jogada, compre 1 carta.
+                  </p>
+                </div>
+
+                <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '15px', padding: '12px 15px' }}>
+                  <h3 style={{ margin: '0 0 10px 0', color: '#d35400', fontSize: '16px' }}>Combos Permitidos</h3>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <Carta carta={{ cor: 'vermelho', valor: '5' }} tamanho="mini" />
+                      <Carta carta={{ cor: 'azul', valor: '5' }} tamanho="mini" />
+                    </div>
+                    <div style={{ flex: 1, minWidth: '180px', fontSize: '13.5px' }}>
+                      <strong>Mesmo Número ou Ação:</strong> Jogue várias cartas iguais de uma vez (ex: dois 5 ou dois +2).
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <Carta carta={{ cor: 'verde', valor: '6' }} tamanho="mini" />
+                      <Carta carta={{ cor: 'verde', valor: '7' }} tamanho="mini" />
+                      <Carta carta={{ cor: 'verde', valor: '8' }} tamanho="mini" />
+                    </div>
+                    <div style={{ flex: 1, minWidth: '180px', fontSize: '13.5px' }}>
+                      <strong>Sequência da Mesma Cor:</strong> Combine números em ordem crescente ou decrescente da mesma cor. Apenas o efeito da <strong>última carta</strong> da sequência é ativado!
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#fff5f5', border: '3px solid #000', borderRadius: '15px', padding: '12px 15px' }}>
+                  <h3 style={{ margin: '0 0 6px 0', color: '#c0392b', fontSize: '16px' }}>Botão KAOS! e Tempo</h3>
+                  <p style={{ margin: 0, fontSize: '14px', lineHeight: '1.45' }}>
+                    Ao ficar com <strong>1 carta</strong>, aperte o botão vermelho <strong>KAOS!</strong> antes que alguém clique para denunciar você (punição: +1 carta). Cada turno dura <strong>25 segundos</strong>.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* ABA 2: CARTAS ESPECIAIS ILUSTRADAS */}
+            {abaRegras === 'cartas' && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
+                {[
+                  { carta: { cor: 'azul', valor: '0' }, titulo: 'Zero (Troca de Mãos)', desc: 'Troque sua mão com um jogador, gire todas as mãos ou mantenha a sua.' },
+                  { carta: { cor: 'vermelho', valor: '9' }, titulo: 'Nove (Bate-Mesa)', desc: 'Todos precisam clicar na mão vermelha! O último a clicar compra cartas.' },
+                  { carta: { cor: 'verde', valor: '+2' }, titulo: 'Compras (+2, +3, +4, +6)', desc: 'Acumulam entre si! Jogue outra carta de compra para repassar o total.' },
+                  { carta: { cor: 'amarelo', valor: 'bloqueio' }, titulo: 'Bloqueio & Inverter', desc: 'Pula o próximo jogador ou inverte o sentido da mesa.' },
+                  { carta: { cor: 'preto', valor: 'espiar' }, titulo: 'Espiar (Modo Kaos)', desc: 'Revela todas as cartas da mão de um adversário à sua escolha.' },
+                  { carta: { cor: 'preto', valor: 'igualar' }, titulo: 'Igualar (Modo Kaos)', desc: 'Iguala a quantidade de cartas de todos pela maior ou menor mão da mesa.' },
+                  { carta: { cor: 'preto', valor: 'reinicio' }, titulo: 'Reinício (Modo Kaos)', desc: 'Recolhe todas as mãos, embaralha e distribui 7 cartas novas para todos.' },
+                  { carta: { cor: 'preto', valor: 'escolher_numero' }, titulo: 'Escolher Número (Kaos)', desc: 'Define um número de 0 a 9 que o próximo jogador deverá combinar.' }
+                ].map((item, idx) => (
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '12px', backgroundColor: '#f8f9fa', border: '3px solid #000', borderRadius: '14px', padding: '10px' }}>
+                    <Carta carta={item.carta} tamanho="mini" />
+                    <div>
+                      <div style={{ fontWeight: '900', fontSize: '14px', color: '#2c3e50', marginBottom: '3px' }}>{item.titulo}</div>
+                      <div style={{ fontSize: '12.5px', color: '#555', lineHeight: '1.35' }}>{item.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ABA 3: MODOS DE JOGO E RANKAOS */}
+            {abaRegras === 'modos' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>Casual & Kaos:</strong> O modo <strong>Casual</strong> usa apenas cartas clássicas. O modo <strong>Kaos</strong> libera +3, +6, Espiar, Igualar, Reinício e Escolher Número.
+                </div>
+                <div style={{ backgroundColor: '#eafaf1', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>Kaos Aleatório:</strong> A cada <strong>50 segundos</strong> um evento global pausa a mesa (Chuva de Cartas, Troca-Troca, Queima de Estoque, etc.).
+                </div>
+                <div style={{ backgroundColor: '#fff5f5', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>Chefão (1 vs Todos):</strong> Um jogador sorteado começa com 20 cartas e faz 2 jogadas por turno contra todos os outros.
+                </div>
+                <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>Liga do Kaos:</strong> Torneio de 6 jogadores (Melhor de 3 ou 5) com pontuação de pódio (1000 / 700 / 500 pts) e Morte Súbita em caso de empate.
+                </div>
+                <div style={{ backgroundColor: '#f9f0ff', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>RanKaos (Temporadas Trimestrais):</strong> Fila competitiva de 4 jogadores (Solo ou Duplas). Vitória <strong>+100 pts</strong>, derrota <strong>-30 pts</strong> (-20 no Bronze) e abandono <strong>-80 pts</strong>. A cada 3 meses ocorre um <strong>Soft Reset</strong> (mantém 40% do Elo, até 1000 pts) preservando seu XP e Nível.
+                </div>
+              </div>
+            )}
+
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+              <button className="btn btn-vermelho" onClick={() => setModalRegrasAberto(false)} style={{ width: '100%', margin: 0 }}>{t.fechar}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE CRÉDITOS */}
+      {modalCreditosAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1200, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '90%', maxWidth: '460px', maxHeight: '85vh', overflowY: 'auto', textAlign: 'left', padding: '26px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <h2 style={{ textAlign: 'center', marginTop: 0, marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#8e44ad' }}>
+              <Heart size={26} weight="fill" color="#e74c3c" /> Créditos
+            </h2>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px', lineHeight: '1.45' }}>
+              <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '14px', padding: '12px' }}>
+                <div style={{ fontWeight: '900', fontSize: '15px', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Code size={18} weight="bold" color="#3498db" /> Criação e Desenvolvimento
+                </div>
+                <div>
+                  <strong>Luiz Felipe Miranda Freitas</strong> (felpz3r4)
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '14px', padding: '12px' }}>
+                <div style={{ fontWeight: '900', fontSize: '15px', marginBottom: '4px' }}>
+                  Avatares (CC BY 4.0)
+                </div>
+                <div>
+                  Estilo <strong>Adventurer Neutral</strong> criado por <strong>Lisa Wischofsky</strong>, gerado via{' '}
+                  <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>DiceBear</a>.
+                  Licenciado sob{' '}
+                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>CC BY 4.0</a>.
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#f8f9fa', border: '3px solid #000', borderRadius: '14px', padding: '12px' }}>
+                <div style={{ fontWeight: '900', fontSize: '15px', marginBottom: '4px' }}>
+                  Ícones e Tipografia
+                </div>
+                <div style={{ marginBottom: '4px' }}>
+                  • <strong>Ícones:</strong>{' '}
+                  <a href="https://phosphoricons.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>Phosphor Icons</a> (Licença MIT)
+                </div>
+                <div>
+                  • <strong>Fontes:</strong> <strong>Fredoka</strong> via{' '}
+                  <a href="https://fonts.google.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>Google Fonts</a> (SIL Open Font License)
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="btn btn-azul"
+              onClick={() => setModalCreditosAberto(false)}
+              style={{ marginTop: '18px', width: '100%', marginLeft: 0, marginRight: 0 }}
+            >
+              {t.fechar}
+            </button>
           </div>
         </div>
       )}
