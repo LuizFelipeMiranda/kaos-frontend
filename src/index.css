@@ -1545,3 +1545,41 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
     border-width: 2px;
   }
 }
+
+/* =========================================
+   AJUSTES FINOS: TOPO DA HOME E MODAIS MOBILE
+========================================= */
+
+.home-perfil-card {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.home-botoes-topo {
+  align-self: start;
+  margin-top: -8px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-perfil-card {
+    max-width: 300px;
+  }
+
+  .home-botoes-topo {
+    margin-top: -2px;
+  }
+
+  /* Evita que o modal de Configurações (e outros modais) corte no celular na horizontal */
+  .modal-content {
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    padding: 14px 20px !important;
+    box-sizing: border-box !important;
+    border-width: 4px !important;
+  }
+
+  .modal-content h2 {
+    margin: 0 0 10px 0 !important;
+    font-size: 20px !important;
+  }
+}
