@@ -31,6 +31,12 @@ function App() {
   const [xpGanhoPartida, setXpGanhoPartida] = useState(null);
   const [eloResultadoPartida, setEloResultadoPartida] = useState(null);
 
+  const [rankingTemporada, setRankingTemporada] = useState({
+    temporada: '',
+    jogadores: [],
+    carregando: true
+  });
+
   const [codigoSalaInput, setCodigoSalaInput] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('sala') || '';
@@ -147,11 +153,17 @@ function App() {
       }
     };
 
+    const buscarRanking = () => {
+      socket.emit('obter_ranking_temporada');
+    };
+    buscarRanking();
+    socket.on('connect', buscarRanking);
     socket.on('connect', handleReconnectAuth);
 
     return () => {
       unsubscribe();
       socket.off('connect', handleReconnectAuth);
+      socket.off('connect', buscarRanking);
     };
   }, [meuAvatarSeed]);
 
@@ -186,7 +198,7 @@ function App() {
       setTimeout(() => setErro(''), 3000);
     }
   };
-  
+
   useEffect(() => {
     let interval;
     if (jogoIniciado && !vencedor && !campeoesLiga) {
@@ -282,6 +294,14 @@ function App() {
       setEloResultadoPartida(dadosElo);
     });
 
+    socket.on('ranking_temporada_atualizado', (dados) => {
+      setRankingTemporada({
+        temporada: dados?.temporada || '',
+        jogadores: dados?.jogadores || [],
+        carregando: false
+      });
+    });
+
     socket.on('status_fila_ranqueada', (dados) => {
       setEmFilaRanqueada(Boolean(dados.emFila));
       setStatusFilaRanqueada({
@@ -311,6 +331,7 @@ function App() {
       setEloResultadoPartida(null);
       setJogoIniciado(false);
       setTempoPartida(0);
+      setBalanco67(0);
       setPartidaEncontrada(null);
       setEmFilaRanqueada(false);
       setStatusFilaRanqueada({ naFila: 0, necessario: 4 });
@@ -543,6 +564,7 @@ function App() {
 
     return () => {
       socket.off('perfil_atualizado'); socket.off('xp_ganho'); socket.off('elo_atualizado');
+      socket.off('ranking_temporada_atualizado');
       socket.off('status_fila_ranqueada'); socket.off('partida_ranqueada_encontrada'); socket.off('retornou_pre_lobby_ranqueada');
       socket.off('sala_criada'); socket.off('entrou_na_sala'); socket.off('config_sala_atualizada'); socket.off('atualizar_jogadores');
       socket.off('sorteando_primeiro_jogador'); socket.off('partida_iniciada'); socket.off('estado_atualizado'); socket.off('cancelar_modal_efeito');
@@ -704,7 +726,7 @@ function App() {
     if (cartasSelecionadas.length === 0 || eventoNoveAtivo || eventoAleatorioAtivo) return;
     const ultimaCarta = cartasSelecionadas[cartasSelecionadas.length - 1];
     let passosMapeados = [];
-   if (ultimaCarta.valor === '0' && regrasSelecionadas !== 'boss') passosMapeados.push('zero');
+    if (ultimaCarta.valor === '0' && regrasSelecionadas !== 'boss') passosMapeados.push('zero');
     if (cartasSelecionadas.some(c => c.valor === 'espiar')) passosMapeados.push('espiar');
     if (cartasSelecionadas.some(c => c.valor === 'igualar')) passosMapeados.push('igualar');
     if (cartasSelecionadas.some(c => c.valor === 'escolher_numero')) passosMapeados.push('numero');
@@ -752,7 +774,7 @@ function App() {
     setModalConfigAberto, musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos, setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
     perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
-    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada
+    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada, rankingTemporada
   };
 
   const tableProps = {
