@@ -21,7 +21,8 @@ export default function Lobby(props) {
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate,
     nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
     perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
-    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada
+    modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada,
+    rankingTemporada = { temporada: '', jogadores: [], carregando: true }
   } = props;
 
   const [linkCopiado, setLinkCopiado] = useState(false);
@@ -123,151 +124,288 @@ export default function Lobby(props) {
   const xpNec = perfilUsuario?.xpNecessario || 100;
   const porcentagemXp = Math.min(100, Math.round((xpAtual / xpNec) * 100));
 
-  return (
-    <div className="container" style={{ position: 'relative', maxWidth: '650px', padding: '30px' }}>
+  const renderPainelConta = () => (
+    <div className="home-perfil-card" style={{ backgroundColor: perfilUsuario ? '#f4f9ff' : '#f9f9f9' }}>
+      {carregandoAuth ? (
+        <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#7f8c8d', padding: '10px 0' }}>
+          Verificando conta...
+        </div>
+      ) : perfilUsuario ? (
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
+              {perfilUsuario.foto ? (
+                <img src={perfilUsuario.foto} alt="Perfil" referrerPolicy="no-referrer" className="home-perfil-foto" />
+              ) : (
+                <div className="home-perfil-foto home-perfil-inicial">
+                  {(perfilUsuario.nome || 'J')[0].toUpperCase()}
+                </div>
+              )}
+              <div>
+                <div style={{ fontWeight: '900', fontSize: '15px', color: '#2c3e50', lineHeight: 1.15 }}>
+                  {perfilUsuario.nome}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px', flexWrap: 'wrap' }}>
+                  <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <Star size={11} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
+                  </span>
+                  <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000' }}>
+                    {perfilUsuario.patente || 'Bronze'} ({perfilUsuario.elo || 0} pts)
+                  </span>
+                </div>
+              </div>
+            </div>
 
+            <button
+              onClick={handleLogoutGoogle}
+              className="btn btn-vermelho btn-pequeno"
+              style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', fontSize: '13px' }}
+              title="Sair da conta Google"
+            >
+              <SignOut size={15} weight="bold" /> Sair
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '3px' }}>
+            <span>Progresso de Nível</span>
+            <span>{xpAtual} / {xpNec} XP</span>
+          </div>
+          <div style={{ width: '100%', height: '12px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
+            <div style={{ width: `${porcentagemXp}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.4s ease' }} />
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+          <button
+            className="btn"
+            onClick={handleLoginGoogle}
+            style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '15px', padding: '7px 18px', margin: 0 }}
+          >
+            <GoogleLogo size={20} weight="bold" color="#e74c3c" /> Entrar com Google
+          </button>
+          <span style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#7f8c8d' }}>
+            Salve seu XP, Nível e jogue o RanKaos — ou jogue como Convidado
+          </span>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderBotoesTopo = () => (
+    <div className="home-botoes-topo">
       <button
         onClick={() => setModalRegrasAberto(true)}
-        style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+        className="btn-icone-topo"
+        style={{ background: '#3498db' }}
         title={t.regrasTitulo}
-      ><BookBookmark size={28} weight="bold" color="#fff" /></button>
+      >
+        <BookBookmark size={26} weight="bold" color="#fff" />
+      </button>
 
       <button
         onClick={() => setModalCreditosAberto(true)}
-        style={{ position: 'absolute', top: '15px', right: '75px', background: '#9b59b6', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+        className="btn-icone-topo"
+        style={{ background: '#9b59b6' }}
         title="Créditos"
-      ><Info size={28} weight="bold" color="#fff" /></button>
+      >
+        <Info size={26} weight="bold" color="#fff" />
+      </button>
 
       <button
         onClick={() => setModalConfigAberto(true)}
-        style={{ position: 'absolute', top: '15px', right: '15px', background: '#f1c40f', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+        className="btn-icone-topo"
+        style={{ background: '#f1c40f' }}
         title={t.config}
-      ><Gear size={28} weight="bold" color="#000" /></button>
+      >
+        <Gear size={26} weight="bold" color="#000" />
+      </button>
+    </div>
+  );
 
-      <h1 className="logo-kaos" style={{ marginTop: '20px' }}>
-        <div className="carta-k-logo k-animado">K</div>AOS
-      </h1>
+  return (
+    <div
+      className={minhaSala ? 'container sala-container' : 'container home-container'}
+      style={{ position: 'relative' }}
+    >
+      {!minhaSala ? (
+        <>
+          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | ÍCONES */}
+          <div className="home-header">
+            <h1 className="logo-kaos home-logo">
+              <div className="carta-k-logo k-animado">K</div>AOS
+            </h1>
 
-      {/* PAINEL DE CONTA GOOGLE / PERFIL */}
-      {!minhaSala && (
-        <div style={{ margin: '0 auto 22px auto', maxWidth: '430px', padding: '14px 16px', borderRadius: '18px', border: '4px solid #000', backgroundColor: perfilUsuario ? '#f4f9ff' : '#f9f9f9', boxShadow: '4px 4px 0 #000' }}>
-          {carregandoAuth ? (
-            <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#7f8c8d' }}>Verificando conta...</div>
-          ) : perfilUsuario ? (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left' }}>
-                  {perfilUsuario.foto ? (
-                    <img src={perfilUsuario.foto} alt="Perfil" referrerPolicy="no-referrer" style={{ width: '46px', height: '46px', borderRadius: '50%', border: '3px solid #000', objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ width: '46px', height: '46px', borderRadius: '50%', border: '3px solid #000', backgroundColor: '#3498db', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '20px' }}>
-                      {(perfilUsuario.nome || 'J')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <div>
-                    <div style={{ fontWeight: '900', fontSize: '16px', color: '#2c3e50' }}>{perfilUsuario.nome}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px', flexWrap: 'wrap' }}>
-                      <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Star size={12} weight="fill" /> Nv. {perfilUsuario.nivel || 1}
-                      </span>
-                      <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '12px', fontWeight: '900', padding: '2px 8px', borderRadius: '8px', border: '2px solid #000' }}>
-                        {perfilUsuario.patente || 'Bronze'} ({perfilUsuario.elo || 0} pts)
-                      </span>
-                    </div>
-                  </div>
+            <div className="home-header-centro">
+              {renderPainelConta()}
+            </div>
+
+            {renderBotoesTopo()}
+          </div>
+
+          {/* CORPO DA PÁGINA INICIAL EM 3 COLUNAS */}
+          <div className="home-grid">
+            {/* COLUNA ESQUERDA: AVATAR + NOME + ENTRAR POR CÓDIGO */}
+            <div className="home-col-esquerda">
+              <div className="avatar-seletor-container" style={{ marginBottom: '12px' }}>
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>{t.seuAvatar}</h3>
+                <div className="avatar-display home-avatar" onClick={roletarAvatar}>
+                  <img
+                    src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${meuAvatarSeed}`}
+                    width="100%"
+                    height="100%"
+                    alt="Avatar"
+                  />
                 </div>
+                <p style={{ fontSize: '12px', color: '#7f8c8d', margin: '5px 0 0 0', fontWeight: 'bold' }}>
+                  Clique para alterar
+                </p>
+              </div>
 
-                <button
-                  onClick={handleLogoutGoogle}
-                  className="btn btn-vermelho btn-pequeno"
-                  style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 12px' }}
-                  title="Sair da conta Google"
-                >
-                  <SignOut size={16} weight="bold" /> Sair
+              <input
+                type="text"
+                placeholder={t.seuNome}
+                maxLength={12}
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                className="home-input-nome"
+              />
+
+              <div className="home-codigo-row">
+                <input
+                  type="text"
+                  placeholder={t.codigo}
+                  value={codigoSalaInput}
+                  onChange={(e) => setCodigoSalaInput(e.target.value)}
+                  className="home-input-codigo"
+                />
+                <button className="btn btn-azul home-btn-entrar" onClick={entrarSala}>
+                  {t.entrar}
                 </button>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '4px' }}>
-                <span>Progresso de Nível</span>
-                <span>{xpAtual} / {xpNec} XP</span>
-              </div>
-              <div style={{ width: '100%', height: '14px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
-                <div style={{ width: `${porcentagemXp}%`, height: '100%', backgroundColor: '#2ecc71', transition: 'width 0.4s ease' }} />
-              </div>
+              {localStorage.getItem('kaos_sala_ativa') && (
+                <button
+                  className="btn btn-roxo btn-pequeno"
+                  onClick={handleReconectar}
+                  style={{ width: '100%', margin: '6px 0 0 0' }}
+                >
+                  Voltar para partida em andamento
+                </button>
+              )}
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-              <button
-                className="btn"
-                onClick={handleLoginGoogle}
-                style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '16px', padding: '8px 20px', margin: 0 }}
-              >
-                <GoogleLogo size={22} weight="bold" color="#e74c3c" /> Entrar com Google
+
+            {/* COLUNA CENTRAL: CRIAR SALA, RANKAOS E LIGA */}
+            <div className="home-col-centro">
+              <button className="btn btn-verde home-btn-principal" onClick={criarSala}>
+                {t.criarSala}
               </button>
-              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#7f8c8d' }}>
-                Salve seu XP, Nível e jogue o RanKaos — ou jogue abaixo como Convidado
-              </span>
+
+              <button className="btn btn-vermelho home-btn-secundario" onClick={abrirModalRanKaos}>
+                <Sword size={22} weight="fill" /> RanKaos
+              </button>
+
+              <button className="btn btn-amarelo home-btn-secundario" onClick={abrirModalLiga}>
+                <Trophy size={22} weight="fill" /> Liga do Kaos
+              </button>
             </div>
-          )}
-        </div>
-      )}
 
-      {!minhaSala ? (
-        <>
-          <div className="avatar-seletor-container">
-            <h3 style={{ margin: '0 0 10px 0' }}>{t.seuAvatar}</h3>
-            <div className="avatar-display" onClick={roletarAvatar} style={{ border: '4px solid #000', boxShadow: '4px 4px 0 #000', cursor: 'pointer' }}>
-              <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${meuAvatarSeed}`} width="100%" height="100%" alt="Avatar" />
-            </div>
-            <p style={{ fontSize: '12px', color: '#7f8c8d', marginTop: '5px' }}>Clique para alterar</p>
-          </div>
+            {/* COLUNA DIREITA: RANKING DA TEMPORADA + LIVEPIX COMPACTO */}
+            <div className="home-col-direita">
+              <div className="home-ranking-card">
+                <div className="home-ranking-header">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '900', fontSize: '15px', color: '#2c3e50' }}>
+                    <Trophy size={18} weight="fill" color="#f39c12" /> Ranking RanKaos
+                  </span>
+                  <span className="home-ranking-season">
+                    {rankingTemporada.temporada || temporadaInfo.id}
+                  </span>
+                </div>
 
-          <div style={{ margin: '20px 0' }}>
-            <input type="text" placeholder={t.seuNome} maxLength={12} value={nome} onChange={(e) => setNome(e.target.value)} style={{ padding: '12px', borderRadius: '15px', border: '4px solid #000', fontSize: '18px', textAlign: 'center', fontWeight: 'bold', width: '80%', maxWidth: '250px', boxShadow: 'inset 2px 2px 0 rgba(0,0,0,0.1)' }} />
-          </div>
+                <div className="home-ranking-lista">
+                  {rankingTemporada.carregando ? (
+                    <div className="home-ranking-vazio">Carregando ranking...</div>
+                  ) : rankingTemporada.jogadores.length === 0 ? (
+                    <div className="home-ranking-vazio">
+                      Nenhum jogador pontuou ainda nesta temporada. Seja o 1º no RanKaos!
+                    </div>
+                  ) : (
+                    rankingTemporada.jogadores.map((jog, idx) => {
+                      const ehVoce = perfilUsuario && jog.uid === perfilUsuario.uid;
+                      const coresPosicao = ['#f1c40f', '#bdc3c7', '#cd7f32'];
+                      const corPos = coresPosicao[idx] || '#ecf0f1';
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-            <button className="btn btn-verde" onClick={criarSala} style={{ fontSize: '22px', padding: '12px 30px' }}>{t.criarSala}</button>
+                      return (
+                        <div
+                          key={jog.uid || idx}
+                          className={`home-ranking-item ${ehVoce ? 'eh-voce' : ''}`}
+                        >
+                          <div className="home-ranking-esq">
+                            <span
+                              className="home-ranking-pos"
+                              style={{ backgroundColor: corPos, color: idx === 2 ? '#fff' : '#000' }}
+                            >
+                              {idx + 1}º
+                            </span>
+                            <span className="home-ranking-nome" title={jog.nome}>
+                              {jog.nome}
+                            </span>
+                          </div>
 
-            <button
-              className="btn btn-vermelho"
-              onClick={abrirModalRanKaos}
-              style={{ fontSize: '19px', padding: '10px 28px', display: 'flex', alignItems: 'center', gap: '8px' }}
-            >
-              <Sword size={22} weight="fill" /> RanKaos
-            </button>
+                          <div className="home-ranking-dir">
+                            <span
+                              className="home-ranking-patente-dot"
+                              style={{ backgroundColor: getEstiloPatente(jog.patente).backgroundColor }}
+                              title={jog.patente}
+                            />
+                            <span className="home-ranking-elo">{jog.elo} pts</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
 
-            <button
-              className="btn"
-              onClick={abrirModalLiga}
-              style={{ fontSize: '18px', padding: '10px 26px', backgroundColor: '#f1c40f', color: '#000', display: 'flex', alignItems: 'center', gap: '8px' }}
-            >
-              <Trophy size={22} weight="fill" /> Liga do Kaos
-            </button>
-          </div>
-
-          <h3 style={{ margin: '20px 0', color: '#000', fontSize: '20px' }}>{t.ou}</h3>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-            <input type="text" placeholder={t.codigo} value={codigoSalaInput} onChange={(e) => setCodigoSalaInput(e.target.value)} style={{ width: '130px', padding: '10px', borderRadius: '15px', border: '4px solid #000', fontSize: '18px', textAlign: 'center', fontWeight: 'bold' }} />
-            <button className="btn btn-azul" onClick={entrarSala}>{t.entrar}</button>
-          </div>
-
-          {localStorage.getItem('kaos_sala_ativa') && (
-            <div style={{ marginTop: '25px' }}><button className="btn btn-roxo" onClick={handleReconectar}>Voltar para partida em andamento</button></div>
-          )}
-
-          <div style={{ marginTop: '40px', padding: '15px', border: '4px dashed #f1c40f', borderRadius: '20px', backgroundColor: '#fffdf0' }}>
-            <h3 style={{ margin: '0 0 5px 0', color: '#f39c12' }}>{t.apoie} ☕</h3>
-            <p style={{ fontSize: '13px', margin: '0 0 10px 0', fontWeight: 'bold', color: '#7f8c8d' }}>{t.ajude}</p>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '15px' }}>
-              <img src={livePixQRCode} alt="QR Code LivePix" style={{ width: '90px', borderRadius: '10px', border: '3px solid #000' }} />
-              <a href="https://livepix.gg/felpz3r4" target="_blank" rel="noreferrer" className="btn btn-amarelo btn-pequeno" style={{ textDecoration: 'none', color: '#000' }}>{t.doar}</a>
+              {/* LIVEPIX REPAGINADO E COMPACTO */}
+              <div className="home-livepix-card">
+                <img src={livePixQRCode} alt="QR Code LivePix" className="home-livepix-qr" />
+                <a
+                  href="https://livepix.gg/felpz3r4"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-amarelo home-livepix-btn"
+                >
+                  Ajude o KAOS
+                </a>
+              </div>
             </div>
           </div>
         </>
       ) : (
         <>
+          {/* BOTÕES DO TOPO NA TELA DE SALA */}
+          <button
+            onClick={() => setModalRegrasAberto(true)}
+            style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+            title={t.regrasTitulo}
+          ><BookBookmark size={28} weight="bold" color="#fff" /></button>
+
+          <button
+            onClick={() => setModalCreditosAberto(true)}
+            style={{ position: 'absolute', top: '15px', right: '75px', background: '#9b59b6', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+            title="Créditos"
+          ><Info size={28} weight="bold" color="#fff" /></button>
+
+          <button
+            onClick={() => setModalConfigAberto(true)}
+            style={{ position: 'absolute', top: '15px', right: '15px', background: '#f1c40f', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+            title={t.config}
+          ><Gear size={28} weight="bold" color="#000" /></button>
+
+          <h1 className="logo-kaos" style={{ marginTop: '20px' }}>
+            <div className="carta-k-logo k-animado">K</div>AOS
+          </h1>
+
           {/* BANNER DO RANKAOS */}
           {modoRanqueada && (
             <div style={{ backgroundColor: emFilaRanqueada ? '#8e44ad' : '#c0392b', color: '#fff', padding: '14px 20px', borderRadius: '18px', border: '4px solid #000', boxShadow: '4px 4px 0 #000', marginBottom: '20px' }}>
@@ -276,7 +414,7 @@ export default function Lobby(props) {
               </div>
               <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '5px' }}>
                 {emFilaRanqueada
-                  ? `🔍 Procurando partida... (${statusFilaRanqueada.naFila}/${statusFilaRanqueada.necessario} jogadores na fila)`
+                  ? `Procurando partida... (${statusFilaRanqueada.naFila}/${statusFilaRanqueada.necessario} jogadores na fila)`
                   : formatoSelecionado === 'duplas'
                   ? 'Convide seu parceiro e cliquem em PRONTO para buscar partida!'
                   : 'Clique em PRONTO para entrar na fila competitiva!'}
@@ -292,9 +430,9 @@ export default function Lobby(props) {
               </div>
               <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '4px' }}>
                 {ligaFinalizada
-                  ? '🏆 Torneio Encerrado!'
+                  ? 'Torneio Encerrado!'
                   : emDesempate
-                  ? `⚖️ DESEMPATE (MORTE SÚBITA) • ${nomesEmpatados.join(' vs ')}`
+                  ? `DESEMPATE (MORTE SÚBITA) • ${nomesEmpatados.join(' vs ')}`
                   : `Partida ${partidaAtual} de ${totalPartidas} • Sala Cheia Obrigatória (6 jogadores)`}
               </div>
             </div>
@@ -522,11 +660,11 @@ export default function Lobby(props) {
                       gap: '4px',
                       marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0'
                     }}>
-                      {jogador.pronto ? <><CheckCircle size={16} weight="fill" /> PRONTO</> : '⏳ Aguardando'}
+                      {jogador.pronto ? <><CheckCircle size={16} weight="fill" /> PRONTO</> : 'Aguardando'}
                     </span>
                   ) : (
-                    <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0' }}>
-                      {modoLiga ? `⭐ ${jogador.pontos || 0} pts` : `🏆 ${jogador.vitorias || 0}`}
+                    <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      {modoLiga ? <><Star size={14} weight="fill" /> {jogador.pontos || 0} pts</> : <><Trophy size={14} weight="fill" /> {jogador.vitorias || 0}</>}
                     </span>
                   )}
 
@@ -583,7 +721,7 @@ export default function Lobby(props) {
                 </button>
               ) : (
                 <div style={{ padding: '15px', border: '4px solid #000', borderRadius: '15px', backgroundColor: '#ecf0f1', width: '100%', maxWidth: '350px', fontWeight: 'bold' }}>
-                  ⏳ {t.aguardandoHost}
+                  {t.aguardandoHost}
                 </div>
               )
             )}
@@ -643,7 +781,7 @@ export default function Lobby(props) {
                   className={`btn btn-modo ${formatoRanKaos === 'duplas' ? 'btn-azul' : 'btn-cinza'}`}
                   style={{
                     backgroundColor: formatoRanKaos === 'duplas' ? '#3498db' : '',
-                    color: formatoRanKaos === 'duplas' ? '#000' : '#fff'
+                    color: formatoRanKaos === 'duplas' ? '#fff' : '#fff'
                   }}
                   onClick={() => setFormatoRanKaos('duplas')}
                 >
@@ -717,7 +855,6 @@ export default function Lobby(props) {
               <BookBookmark size={28} weight="bold" color="#3498db" /> Guia Rápido do KAOS
             </h2>
 
-            {/* Abas de navegação */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '18px', flexWrap: 'wrap' }}>
               <button
                 className={`btn btn-pequeno ${abaRegras === 'basico' ? 'btn-azul' : 'btn-cinza'}`}
@@ -742,7 +879,6 @@ export default function Lobby(props) {
               </button>
             </div>
 
-            {/* ABA 1: BÁSICO & COMBOS */}
             {abaRegras === 'basico' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '15px', padding: '12px 15px' }}>
@@ -784,7 +920,6 @@ export default function Lobby(props) {
               </div>
             )}
 
-            {/* ABA 2: CARTAS ESPECIAIS ILUSTRADAS */}
             {abaRegras === 'cartas' && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
                 {[
@@ -808,7 +943,6 @@ export default function Lobby(props) {
               </div>
             )}
 
-            {/* ABA 3: MODOS DE JOGO E RANKAOS */}
             {abaRegras === 'modos' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
