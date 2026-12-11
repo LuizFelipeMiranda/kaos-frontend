@@ -3,9 +3,8 @@ import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
   GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle,
-  Info, CalendarBlank, Cards, Lightning, Heart, Code
+  Info, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar
 } from '@phosphor-icons/react';
-import livePixQRCode from '../assets/livepix.png';
 import { Carta } from '../components/Carta';
 
 export default function Lobby(props) {
@@ -34,7 +33,8 @@ export default function Lobby(props) {
   const [regrasRanKaos, setRegrasRanKaos] = useState('kaos');
   const [formatoRanKaos, setFormatoRanKaos] = useState('pvp');
 
-  // Estados do modal de Créditos e abas do Livro de Regras
+  // Estados dos modais de Ranking, Créditos e abas do Livro de Regras
+  const [modalRankingAberto, setModalRankingAberto] = useState(false);
   const [modalCreditosAberto, setModalCreditosAberto] = useState(false);
   const [abaRegras, setAbaRegras] = useState('basico');
 
@@ -194,6 +194,15 @@ export default function Lobby(props) {
   const renderBotoesTopo = () => (
     <div className="home-botoes-topo">
       <button
+        onClick={() => setModalRankingAberto(true)}
+        className="btn-icone-topo"
+        style={{ background: '#ff7a1a' }}
+        title="Ranking RanKaos"
+      >
+        <ChartBar size={26} weight="bold" color="#fff" />
+      </button>
+
+      <button
         onClick={() => setModalRegrasAberto(true)}
         className="btn-icone-topo"
         style={{ background: '#3498db' }}
@@ -229,7 +238,7 @@ export default function Lobby(props) {
     >
       {!minhaSala ? (
         <>
-          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | ÍCONES */}
+          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | 4 ÍCONES */}
           <div className="home-header">
             <h1 className="logo-kaos home-logo">
               <div className="carta-k-logo k-animado">K</div>AOS
@@ -242,11 +251,10 @@ export default function Lobby(props) {
             {renderBotoesTopo()}
           </div>
 
-          {/* CORPO DA PÁGINA INICIAL EM 3 COLUNAS */}
-          <div className="home-grid">
-            {/* COLUNA ESQUERDA: AVATAR + NOME + ENTRAR POR CÓDIGO */}
+          {/* CORPO DA PÁGINA INICIAL: PERFIL/SALA À ESQUERDA | MODOS À DIREITA */}
+          <div className="home-main">
             <div className="home-col-esquerda">
-              <div className="avatar-seletor-container" style={{ marginBottom: '12px' }}>
+              <div className="avatar-seletor-container" style={{ marginBottom: '10px' }}>
                 <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>{t.seuAvatar}</h3>
                 <div className="avatar-display home-avatar" onClick={roletarAvatar}>
                   <img
@@ -256,7 +264,7 @@ export default function Lobby(props) {
                     alt="Avatar"
                   />
                 </div>
-                <p style={{ fontSize: '12px', color: '#7f8c8d', margin: '5px 0 0 0', fontWeight: 'bold' }}>
+                <p style={{ fontSize: '12px', color: '#7f8c8d', margin: '6px 0 0 0', fontWeight: 'bold' }}>
                   Clique para alterar
                 </p>
               </div>
@@ -287,97 +295,56 @@ export default function Lobby(props) {
                 <button
                   className="btn btn-roxo btn-pequeno"
                   onClick={handleReconectar}
-                  style={{ width: '100%', margin: '6px 0 0 0' }}
+                  style={{ width: '100%', maxWidth: '275px', margin: '4px 0 0 0' }}
                 >
                   Voltar para partida em andamento
                 </button>
               )}
             </div>
 
-            {/* COLUNA CENTRAL: CRIAR SALA, RANKAOS E LIGA */}
-            <div className="home-col-centro">
+            <div className="home-col-acoes">
               <button className="btn btn-verde home-btn-principal" onClick={criarSala}>
                 {t.criarSala}
               </button>
 
               <button className="btn btn-vermelho home-btn-secundario" onClick={abrirModalRanKaos}>
-                <Sword size={22} weight="fill" /> RanKaos
+                <Sword size={24} weight="fill" /> RanKaos
               </button>
 
-              <button className="btn btn-amarelo home-btn-secundario" onClick={abrirModalLiga}>
-                <Trophy size={22} weight="fill" /> Liga do Kaos
+              <button className="btn btn-amarelo home-btn-liga" onClick={abrirModalLiga}>
+                <Trophy size={24} weight="fill" /> Liga do Kaos
               </button>
             </div>
+          </div>
 
-            {/* COLUNA DIREITA: RANKING DA TEMPORADA + LIVEPIX COMPACTO */}
-            <div className="home-col-direita">
-              <div className="home-ranking-card">
-                <div className="home-ranking-header">
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '900', fontSize: '15px', color: '#2c3e50' }}>
-                    <Trophy size={18} weight="fill" color="#f39c12" /> Ranking RanKaos
-                  </span>
-                  <span className="home-ranking-season">
-                    {rankingTemporada.temporada || temporadaInfo.id}
-                  </span>
-                </div>
+          {/* RODAPÉ: AJUDE O KAOS NO CENTRO | LINKS À DIREITA */}
+          <div className="home-footer">
+            <div className="home-footer-spacer" />
 
-                <div className="home-ranking-lista">
-                  {rankingTemporada.carregando ? (
-                    <div className="home-ranking-vazio">Carregando ranking...</div>
-                  ) : rankingTemporada.jogadores.length === 0 ? (
-                    <div className="home-ranking-vazio">
-                      Nenhum jogador pontuou ainda nesta temporada. Seja o 1º no RanKaos!
-                    </div>
-                  ) : (
-                    rankingTemporada.jogadores.map((jog, idx) => {
-                      const ehVoce = perfilUsuario && jog.uid === perfilUsuario.uid;
-                      const coresPosicao = ['#f1c40f', '#bdc3c7', '#cd7f32'];
-                      const corPos = coresPosicao[idx] || '#ecf0f1';
+            <a
+              href="https://livepix.gg/felpz3r4"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-amarelo home-btn-ajude"
+            >
+              Ajude o KAOS
+            </a>
 
-                      return (
-                        <div
-                          key={jog.uid || idx}
-                          className={`home-ranking-item ${ehVoce ? 'eh-voce' : ''}`}
-                        >
-                          <div className="home-ranking-esq">
-                            <span
-                              className="home-ranking-pos"
-                              style={{ backgroundColor: corPos, color: idx === 2 ? '#fff' : '#000' }}
-                            >
-                              {idx + 1}º
-                            </span>
-                            <span className="home-ranking-nome" title={jog.nome}>
-                              {jog.nome}
-                            </span>
-                          </div>
-
-                          <div className="home-ranking-dir">
-                            <span
-                              className="home-ranking-patente-dot"
-                              style={{ backgroundColor: getEstiloPatente(jog.patente).backgroundColor }}
-                              title={jog.patente}
-                            />
-                            <span className="home-ranking-elo">{jog.elo} pts</span>
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-
-              {/* LIVEPIX REPAGINADO E COMPACTO */}
-              <div className="home-livepix-card">
-                <img src={livePixQRCode} alt="QR Code LivePix" className="home-livepix-qr" />
-                <a
-                  href="https://livepix.gg/felpz3r4"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-amarelo home-livepix-btn"
-                >
-                  Ajude o KAOS
-                </a>
-              </div>
+            <div className="home-footer-links">
+              <button
+                type="button"
+                className="home-footer-link"
+                onClick={() => {}}
+              >
+                Política de privacidade
+              </button>
+              <button
+                type="button"
+                className="home-footer-link"
+                onClick={() => {}}
+              >
+                Como jogar?
+              </button>
             </div>
           </div>
         </>
@@ -389,6 +356,12 @@ export default function Lobby(props) {
             style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
             title={t.regrasTitulo}
           ><BookBookmark size={28} weight="bold" color="#fff" /></button>
+
+          <button
+            onClick={() => setModalRankingAberto(true)}
+            style={{ position: 'absolute', top: '15px', left: '75px', background: '#ff7a1a', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
+            title="Ranking RanKaos"
+          ><ChartBar size={28} weight="bold" color="#fff" /></button>
 
           <button
             onClick={() => setModalCreditosAberto(true)}
@@ -728,6 +701,81 @@ export default function Lobby(props) {
             <button className="btn btn-cinza" onClick={sairDaSala} style={{ marginTop: '10px' }}>{t.sairSala}</button>
           </div>
         </>
+      )}
+
+      {/* MODAL DO RANKING RANKAOS */}
+      {modalRankingAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1250, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '90%', maxWidth: '460px', maxHeight: '85vh', overflowY: 'auto', padding: '26px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <h2 style={{ marginTop: 0, marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#e67e22' }}>
+              <Trophy size={28} weight="fill" color="#f39c12" /> Ranking RanKaos
+            </h2>
+
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#fff5eb', border: '2.5px solid #000', borderRadius: '10px', padding: '5px 12px', fontSize: '12px', fontWeight: '900', color: '#d35400', marginBottom: '18px', boxShadow: '2px 2px 0 #000' }}>
+              <CalendarBlank size={16} weight="bold" />
+              Temporada {rankingTemporada.temporada || temporadaInfo.id} • Termina em {temporadaInfo.diasRestantes}d
+            </div>
+
+            <div className="home-ranking-lista" style={{ textAlign: 'left' }}>
+              {rankingTemporada.carregando ? (
+                <div className="home-ranking-vazio">Carregando ranking...</div>
+              ) : rankingTemporada.jogadores.length === 0 ? (
+                <div className="home-ranking-vazio">
+                  Nenhum jogador pontuou ainda nesta temporada. Seja o 1º no RanKaos!
+                </div>
+              ) : (
+                rankingTemporada.jogadores.map((jog, idx) => {
+                  const ehVoce = perfilUsuario && jog.uid === perfilUsuario.uid;
+                  const coresPosicao = ['#f1c40f', '#bdc3c7', '#cd7f32'];
+                  const corPos = coresPosicao[idx] || '#ecf0f1';
+
+                  return (
+                    <div
+                      key={jog.uid || idx}
+                      className={`home-ranking-item ${ehVoce ? 'eh-voce' : ''}`}
+                    >
+                      <div className="home-ranking-esq">
+                        <span
+                          className="home-ranking-pos"
+                          style={{ backgroundColor: corPos, color: idx === 2 ? '#fff' : '#000' }}
+                        >
+                          {idx + 1}º
+                        </span>
+                        <span className="home-ranking-nome" title={jog.nome}>
+                          {jog.nome}
+                        </span>
+                      </div>
+
+                      <div className="home-ranking-dir">
+                        <span
+                          style={{
+                            ...getEstiloPatente(jog.patente || 'Bronze'),
+                            fontSize: '11px',
+                            fontWeight: '900',
+                            padding: '2px 7px',
+                            borderRadius: '7px',
+                            border: '2px solid #000'
+                          }}
+                        >
+                          {jog.patente || 'Bronze'}
+                        </span>
+                        <span className="home-ranking-elo">{jog.elo} pts</span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <button
+              className="btn btn-azul"
+              onClick={() => setModalRankingAberto(false)}
+              style={{ marginTop: '20px', width: '100%', marginLeft: 0, marginRight: 0 }}
+            >
+              {t.fechar}
+            </button>
+          </div>
+        </div>
       )}
 
       {/* MODAL DE ESCOLHA DO RANKAOS */}
