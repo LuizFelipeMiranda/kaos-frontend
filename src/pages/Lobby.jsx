@@ -190,16 +190,18 @@ export default function Lobby(props) {
     </div>
   );
 
-const renderBotoesTopo = () => (
+const renderBotoesTopo = (mostrarRanking = true) => (
     <div className="home-botoes-topo">
-      <button
-        onClick={() => setModalRankingAberto(true)}
-        className="btn-icone-topo"
-        style={{ background: '#ff7a1a' }}
-        title="Ranking RanKaos"
-      >
-        <ChartBar size={26} weight="bold" color="#fff" />
-      </button>
+      {mostrarRanking && (
+        <button
+          onClick={() => setModalRankingAberto(true)}
+          className="btn-icone-topo"
+          style={{ background: '#ff7a1a' }}
+          title="Ranking RanKaos"
+        >
+          <ChartBar size={26} weight="bold" color="#fff" />
+        </button>
+      )}
 
       <button
         onClick={() => setModalRegrasAberto(true)}
@@ -349,7 +351,7 @@ const renderBotoesTopo = () => (
         <div className="sala-layout">
           {/* BOTÕES DO TOPO DIREITO (IGUAL À TELA INICIAL) */}
           <div className="sala-topo-botoes">
-            {renderBotoesTopo()}
+            {renderBotoesTopo(false)}
           </div>
 
           <div className="sala-grid">
@@ -650,7 +652,7 @@ const renderBotoesTopo = () => (
 
                       {podeGerenciarJogador && !ehHost && (
                         <button onClick={() => expulsarJogador(jogador.id)} style={{ position: 'absolute', bottom: '-10px', background: '#e74c3c', border: '3px solid #000', borderRadius: '10px', color: '#fff', padding: '2px 15px', cursor: 'pointer', fontWeight: '900', boxShadow: '2px 2px 0 #000' }} title="Expulsar">
-                          EXPULSAR
+                          X
                         </button>
                       )}
                     </div>
