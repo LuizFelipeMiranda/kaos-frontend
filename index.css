@@ -1575,33 +1575,32 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
     font-size: 20px !important;
   }
 }
-
 /* =========================================
-   DESTAQUE DO LOGO, CONTA COMPACTA E HOVER NOS BOTÕES
+   LOGO DESTAQUE, CONTA COMPACTA E HOVER NOS BOTÕES
 ========================================= */
 
-/* Logo KAOS maior e com mais presença */
 .home-header {
-  grid-template-columns: 1fr minmax(240px, 310px) 1fr;
+  grid-template-columns: 1fr minmax(250px, 315px) 1fr;
+  align-items: start;
 }
 
-.home-logo {
-  font-size: 80px;
+.logo-kaos.home-logo {
+  font-size: 98px !important;
   line-height: 1;
   margin: 0;
 }
 
-.home-logo .carta-k-logo {
-  width: 68px;
-  height: 92px;
-  font-size: 62px;
-  border-width: 6px;
-  box-shadow: 6px 6px 0 #000;
+.logo-kaos.home-logo .carta-k-logo {
+  width: 82px !important;
+  height: 110px !important;
+  font-size: 74px !important;
+  border-width: 6px !important;
+  box-shadow: 6px 6px 0 #000 !important;
+  margin-right: 10px;
 }
 
-/* Card da conta mais compacto */
 .home-perfil-card {
-  max-width: 310px;
+  max-width: 315px;
   padding: 8px 12px;
   border-width: 3.5px;
   border-radius: 15px;
@@ -1614,41 +1613,70 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
   border-width: 2.5px;
 }
 
-/* Animação de hover nos demais botões (mesmo estilo dos ícones do topo) */
-.btn {
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+.home-footer-links {
+  gap: 14px;
 }
 
-.btn:hover:not(:disabled) {
-  transform: scale(1.05);
+/* Animação de hover igual aos botões do topo */
+.btn,
+a.btn {
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
 }
 
-.btn:active:not(:disabled) {
-  transform: translate(4px, 4px) scale(1);
-  box-shadow: 0px 0px 0 #000;
+.btn:hover:not(:disabled),
+a.btn:hover {
+  transform: scale(1.06) !important;
 }
 
-/* Proporções no celular na horizontal */
+.btn:active:not(:disabled),
+a.btn:active {
+  transform: translate(4px, 4px) scale(1) !important;
+  box-shadow: 0px 0px 0 #000 !important;
+}
+
+/* Garante que telas médias e celular na horizontal não sejam sobrescritos pelo .home-header acima */
+@media (max-width: 860px) and (min-height: 501px) {
+  .home-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
-  .home-logo {
-    font-size: 48px;
+  .home-header {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
   }
 
-  .home-logo .carta-k-logo {
-    width: 42px;
-    height: 56px;
-    font-size: 38px;
-    border-width: 3.5px;
-    box-shadow: 3px 3px 0 #000;
+  .logo-kaos.home-logo {
+    font-size: 52px !important;
+    margin: 0 0 0 10px;
+  }
+
+  .logo-kaos.home-logo .carta-k-logo {
+    width: 44px !important;
+    height: 60px !important;
+    font-size: 40px !important;
+    border-width: 3.5px !important;
+    box-shadow: 3px 3px 0 #000 !important;
+    margin-right: 6px;
   }
 
   .home-perfil-card {
     max-width: 265px;
     padding: 5px 9px;
+    border-width: 3px;
+    border-radius: 12px;
+    box-shadow: 2px 2px 0 #000;
   }
 
   .home-perfil-foto {
     width: 28px;
     height: 28px;
+    border-width: 2px;
+  }
+
+  .home-footer-links {
+    gap: 12px;
   }
 }
