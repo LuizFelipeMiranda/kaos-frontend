@@ -2,8 +2,7 @@ import { useState } from 'react';
 import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
-  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle,
-  Info, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar
+  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar
 } from '@phosphor-icons/react';
 import { Carta } from '../components/Carta';
 
@@ -346,361 +345,364 @@ const renderBotoesTopo = () => (
             </div>
           </div>
         </>
-      ) : (
-        <>
-          {/* BOTÕES DO TOPO NA TELA DE SALA */}
-          <button
-            onClick={() => setModalRegrasAberto(true)}
-            style={{ position: 'absolute', top: '15px', left: '15px', background: '#3498db', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
-            title={t.regrasTitulo}
-          ><BookBookmark size={28} weight="bold" color="#fff" /></button>
+) : (
+        <div className="sala-layout">
+          {/* BOTÕES DO TOPO DIREITO (IGUAL À TELA INICIAL) */}
+          <div className="sala-topo-botoes">
+            {renderBotoesTopo()}
+          </div>
 
-          <button
-            onClick={() => setModalRankingAberto(true)}
-            style={{ position: 'absolute', top: '15px', left: '75px', background: '#ff7a1a', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
-            title="Ranking RanKaos"
-          ><ChartBar size={28} weight="bold" color="#fff" /></button>
+          <div className="sala-grid">
+            {/* COLUNA ESQUERDA: LOGO + BANNER (RANKAOS/LIGA) + CÓDIGO + CONFIGURAÇÕES */}
+            <div className="sala-col-esquerda">
+              <h1 className="logo-kaos sala-logo">
+                <div className="carta-k-logo k-animado">K</div>AOS
+              </h1>
 
-          <button
-            onClick={() => setModalCreditosAberto(true)}
-            style={{ position: 'absolute', top: '15px', right: '75px', background: '#9b59b6', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
-            title="Créditos"
-          ><Info size={28} weight="bold" color="#fff" /></button>
-
-          <button
-            onClick={() => setModalConfigAberto(true)}
-            style={{ position: 'absolute', top: '15px', right: '15px', background: '#f1c40f', border: '3px solid #000', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', boxShadow: '3px 3px 0 #000', zIndex: 10 }}
-            title={t.config}
-          ><Gear size={28} weight="bold" color="#000" /></button>
-
-          <h1 className="logo-kaos" style={{ marginTop: '20px' }}>
-            <div className="carta-k-logo k-animado">K</div>AOS
-          </h1>
-
-          {/* BANNER DO RANKAOS */}
-          {modoRanqueada && (
-            <div style={{ backgroundColor: emFilaRanqueada ? '#8e44ad' : '#c0392b', color: '#fff', padding: '14px 20px', borderRadius: '18px', border: '4px solid #000', boxShadow: '4px 4px 0 #000', marginBottom: '20px' }}>
-              <div style={{ fontSize: '22px', fontWeight: '900', color: '#f1c40f', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                <Sword size={24} weight="fill" /> RANKAOS — {formatoSelecionado === 'duplas' ? 'DUPLAS (2 vs 2)' : 'SOLO (4 JOGADORES)'}
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '5px' }}>
-                {emFilaRanqueada
-                  ? `Procurando partida... (${statusFilaRanqueada.naFila}/${statusFilaRanqueada.necessario} jogadores na fila)`
-                  : formatoSelecionado === 'duplas'
-                  ? 'Convide seu parceiro e cliquem em PRONTO para buscar partida!'
-                  : 'Clique em PRONTO para entrar na fila competitiva!'}
-              </div>
-            </div>
-          )}
-
-          {/* BANNER DA LIGA */}
-          {modoLiga && (
-            <div style={{ backgroundColor: ligaFinalizada ? '#27ae60' : emDesempate ? '#8e44ad' : '#2c3e50', color: '#fff', padding: '12px 20px', borderRadius: '18px', border: '4px solid #000', boxShadow: '4px 4px 0 #000', marginBottom: '20px' }}>
-              <div style={{ fontSize: '22px', fontWeight: '900', color: '#f1c40f', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                <Trophy size={24} weight="fill" /> {nomeLiga}
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: 'bold', marginTop: '4px' }}>
-                {ligaFinalizada
-                  ? 'Torneio Encerrado!'
-                  : emDesempate
-                  ? `DESEMPATE (MORTE SÚBITA) • ${nomesEmpatados.join(' vs ')}`
-                  : `Partida ${partidaAtual} de ${totalPartidas} • Sala Cheia Obrigatória (6 jogadores)`}
-              </div>
-            </div>
-          )}
-
-          {/* CÓDIGO E LINK DE CONVITE (oculto no RanKaos Solo) */}
-          {(!modoRanqueada || formatoSelecionado === 'duplas') && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '25px' }}>
-              <h2 style={{ margin: '0 0 10px 0' }}>{t.codigoSala} <span style={{ fontSize: '45px', color: '#ff4757', display: 'block' }}>{minhaSala}</span></h2>
-
-              {!ligaFinalizada && !emFilaRanqueada && (
-                <button
-                  onClick={copiarLinkSala}
-                  className={`btn ${linkCopiado ? 'btn-verde' : 'btn-azul'}`}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 20px', fontSize: '16px' }}
+              {/* BANNER DO RANKAOS */}
+              {modoRanqueada && (
+                <div
+                  className="sala-banner"
+                  style={{ backgroundColor: emFilaRanqueada ? '#8e44ad' : '#c0392b' }}
                 >
-                  {linkCopiado ? <Check size={20} weight="bold" /> : <Copy size={20} weight="bold" />}
-                  {linkCopiado ? 'Link Copiado!' : (modoRanqueada ? 'Convidar Parceiro via Link' : 'Convidar via Link')}
-                </button>
+                  <div className="sala-banner-titulo">
+                    <Sword size={20} weight="fill" /> RANKAOS — {formatoSelecionado === 'duplas' ? 'DUPLAS (2 vs 2)' : 'SOLO (4 JOG.)'}
+                  </div>
+                  <div className="sala-banner-sub">
+                    {emFilaRanqueada
+                      ? `Procurando partida... (${statusFilaRanqueada.naFila}/${statusFilaRanqueada.necessario} jogadores na fila)`
+                      : formatoSelecionado === 'duplas'
+                      ? 'Convide seu parceiro e cliquem em PRONTO para buscar partida!'
+                      : 'Clique em PRONTO para entrar na fila competitiva!'}
+                  </div>
+                </div>
               )}
-            </div>
-          )}
 
-          {podeEditarConfig ? (
-            <div style={{ padding: '20px', border: '4px dashed #000', borderRadius: '20px', margin: '0 auto 25px auto', backgroundColor: '#f9f9f9' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: '0 0 10px 0' }}>Modo de Jogo:</h3>
-                  <div className="modo-seletor-botoes" style={{ marginBottom: '5px', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', gap: '5px' }}>
-                      <button className={`btn btn-modo ${regrasSelecionadas === 'casual' ? 'btn-azul' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('casual')}>{t.casual}</button>
-                      <button className={`btn btn-modo ${regrasSelecionadas === 'kaos' ? 'btn-roxo' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('kaos')}>{t.kaos}</button>
+              {/* BANNER DA LIGA */}
+              {modoLiga && (
+                <div
+                  className="sala-banner"
+                  style={{ backgroundColor: ligaFinalizada ? '#27ae60' : emDesempate ? '#8e44ad' : '#2c3e50' }}
+                >
+                  <div className="sala-banner-titulo">
+                    <Trophy size={20} weight="fill" /> {nomeLiga}
+                  </div>
+                  <div className="sala-banner-sub">
+                    {ligaFinalizada
+                      ? 'Torneio Encerrado!'
+                      : emDesempate
+                      ? `DESEMPATE (MORTE SÚBITA) • ${nomesEmpatados.join(' vs ')}`
+                      : `Partida ${partidaAtual} de ${totalPartidas} • Sala Cheia Obrigatória (6 jogadores)`}
+                  </div>
+                </div>
+              )}
 
-                      <button
-                        className={`btn btn-modo ${regrasSelecionadas === 'kaos_aleatorio' ? 'btn-verde' : 'btn-cinza'}`}
-                        onClick={() => setRegrasSelecionadas('kaos_aleatorio')}
-                        style={{ color: '#fff' }}
-                      >
-                        Kaos Aleatório
-                      </button>
+              {/* CÓDIGO E LINK DE CONVITE (oculto no RanKaos Solo) */}
+              {(!modoRanqueada || formatoSelecionado === 'duplas') && (
+                <div className="sala-codigo-box">
+                  <h2 className="sala-codigo-label">
+                    {t.codigoSala}
+                    <span className="sala-codigo-numero">{minhaSala}</span>
+                  </h2>
+
+                  {!ligaFinalizada && !emFilaRanqueada && (
+                    <button
+                      onClick={copiarLinkSala}
+                      className={`btn ${linkCopiado ? 'btn-verde' : 'btn-azul'} sala-btn-convite`}
+                    >
+                      {linkCopiado ? <Check size={18} weight="bold" /> : <Copy size={18} weight="bold" />}
+                      {linkCopiado ? 'Link Copiado!' : (modoRanqueada ? 'Convidar Parceiro via Link' : 'Convidar via Link')}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* CAIXA DE CONFIGURAÇÕES (EDITÁVEL PARA O HOST OU LEITURA PARA CONVIDADOS / RANKAOS / LIGA) */}
+              {podeEditarConfig ? (
+                <div className="sala-config-box">
+                  <div className="sala-config-colunas">
+                    <div style={{ flex: 1 }}>
+                      <h3 className="sala-config-titulo">Modo de Jogo:</h3>
+                      <div className="modo-seletor-botoes" style={{ marginBottom: '5px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button className={`btn btn-modo ${regrasSelecionadas === 'casual' ? 'btn-azul' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('casual')}>{t.casual}</button>
+                          <button className={`btn btn-modo ${regrasSelecionadas === 'kaos' ? 'btn-roxo' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('kaos')}>{t.kaos}</button>
+                          <button
+                            className={`btn btn-modo ${regrasSelecionadas === 'kaos_aleatorio' ? 'btn-verde' : 'btn-cinza'}`}
+                            onClick={() => setRegrasSelecionadas('kaos_aleatorio')}
+                            style={{ color: '#fff' }}
+                          >
+                            Kaos Aleatório
+                          </button>
+                        </div>
+
+                        {!modoLiga && (
+                          <button
+                            className={`btn btn-modo ${regrasSelecionadas === 'boss' ? 'btn-vermelho' : 'btn-cinza'}`}
+                            onClick={() => setRegrasSelecionadas('boss')}
+                            style={{ width: '100%', margin: 0, backgroundColor: regrasSelecionadas === 'boss' ? '#e74c3c' : '', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                          >
+                            <Skull size={18} weight="bold" /> CHEFÃO (1 vs Todos)
+                          </button>
+                        )}
+                      </div>
                     </div>
 
-                    {!modoLiga && (
-                      <button
-                        className={`btn btn-modo ${regrasSelecionadas === 'boss' ? 'btn-vermelho' : 'btn-cinza'}`}
-                        onClick={() => setRegrasSelecionadas('boss')}
-                        style={{ width: '100%', marginTop: '5px', backgroundColor: regrasSelecionadas === 'boss' ? '#e74c3c' : '', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                      >
-                        <Skull size={20} weight="bold" /> CHEFÃO (1 vs Todos)
-                      </button>
-                    )}
+                    <div className="sala-config-divisor" />
+
+                    <div style={{ flex: 1 }}>
+                      <h3 className="sala-config-titulo">Formato:</h3>
+                      <div className="modo-seletor-botoes" style={{ marginBottom: '5px', flexDirection: 'column', gap: '6px' }}>
+                        <button
+                          disabled={regrasSelecionadas === 'boss'}
+                          className={`btn btn-modo ${formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss' ? 'btn-amarelo' : 'btn-cinza'}`}
+                          style={{
+                            margin: 0,
+                            backgroundColor: (formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss') ? '#f1c40f' : '',
+                            color: (formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss') ? '#000' : '#fff',
+                            opacity: regrasSelecionadas === 'boss' ? 0.6 : 1
+                          }}
+                          onClick={() => setFormatoSelecionado('pvp')}
+                        >
+                          {t.pvp}
+                        </button>
+                        <button
+                          disabled={regrasSelecionadas === 'boss'}
+                          className={`btn btn-modo ${formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' ? 'btn-verde' : 'btn-cinza'}`}
+                          style={{ margin: 0, opacity: regrasSelecionadas === 'boss' ? 0.6 : 1 }}
+                          onClick={() => setFormatoSelecionado('duplas')}
+                        >
+                          {t.duplas}
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div style={{ width: '4px', height: '90px', backgroundColor: '#000', margin: '0 15px', borderRadius: '2px' }}></div>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: '0 0 10px 0' }}>Formato:</h3>
-                  <div className="modo-seletor-botoes" style={{ marginBottom: '5px', flexDirection: 'column', gap: '5px' }}>
-                    <button disabled={regrasSelecionadas === 'boss'} className={`btn btn-modo ${formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss' ? 'btn-amarelo' : 'btn-cinza'}`} style={{ backgroundColor: (formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss') ? '#f1c40f' : '', color: (formatoSelecionado === 'pvp' || regrasSelecionadas === 'boss') ? '#000' : '#fff', opacity: regrasSelecionadas === 'boss' ? 0.6 : 1 }} onClick={() => setFormatoSelecionado('pvp')}>{t.pvp}</button>
-                    <button disabled={regrasSelecionadas === 'boss'} className={`btn btn-modo ${formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' ? 'btn-verde' : 'btn-cinza'}`} style={{ opacity: regrasSelecionadas === 'boss' ? 0.6 : 1 }} onClick={() => setFormatoSelecionado('duplas')}>{t.duplas}</button>
-                  </div>
-                </div>
-              </div>
 
-              {modoLiga && (
-                <div style={{ marginTop: '15px', paddingTop: '12px', borderTop: '3px dashed #ccc' }}>
-                  <h3 style={{ margin: '0 0 8px 0', fontSize: '16px' }}>Duração do Torneio:</h3>
-                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-                    <button
-                      className={`btn btn-modo ${totalPartidas === 3 ? 'btn-roxo' : 'btn-cinza'}`}
-                      onClick={() => alterarTotalPartidas(3)}
-                    >
-                      Melhor de 3 Partidas
-                    </button>
-                    <button
-                      className={`btn btn-modo ${totalPartidas === 5 ? 'btn-roxo' : 'btn-cinza'}`}
-                      onClick={() => alterarTotalPartidas(5)}
-                    >
-                      Melhor de 5 Partidas
-                    </button>
-                  </div>
+                  {modoLiga && (
+                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '3px dashed #ccc' }}>
+                      <h3 className="sala-config-titulo" style={{ fontSize: '15px' }}>Duração do Torneio:</h3>
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                        <button
+                          className={`btn btn-modo ${totalPartidas === 3 ? 'btn-roxo' : 'btn-cinza'}`}
+                          onClick={() => alterarTotalPartidas(3)}
+                        >
+                          Melhor de 3 Partidas
+                        </button>
+                        <button
+                          className={`btn btn-modo ${totalPartidas === 5 ? 'btn-roxo' : 'btn-cinza'}`}
+                          onClick={() => alterarTotalPartidas(5)}
+                        >
+                          Melhor de 5 Partidas
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="sala-config-desc">
+                    {getDescricaoFormato()}
+                  </p>
                 </div>
-              )}
+              ) : (
+                <div className="sala-config-box">
+                  {(ligaEmAndamento || modoRanqueada) && (
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecf0f1', border: '2px solid #000', borderRadius: '10px', padding: '4px 12px', fontSize: '12px', fontWeight: '900', color: '#2c3e50', marginBottom: '12px' }}>
+                      <Lock size={15} weight="bold" /> {modoRanqueada ? 'Regras oficiais do RanKaos' : ligaFinalizada ? 'Torneio encerrado' : 'Configurações bloqueadas durante o torneio'}
+                    </div>
+                  )}
 
-              <p style={{ fontSize: '13px', margin: '15px 0 0 0', fontWeight: 'bold', color: '#7f8c8d' }}>
-                {getDescricaoFormato()}
-              </p>
-            </div>
-          ) : (
-            <div style={{ padding: '18px 20px', border: '4px dashed #000', borderRadius: '20px', margin: '0 auto 25px auto', backgroundColor: '#f9f9f9' }}>
-              {(ligaEmAndamento || modoRanqueada) && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecf0f1', border: '2px solid #000', borderRadius: '10px', padding: '4px 12px', fontSize: '12px', fontWeight: '900', color: '#2c3e50', marginBottom: '12px' }}>
-                  <Lock size={15} weight="bold" /> {modoRanqueada ? 'Regras oficiais do RanKaos' : ligaFinalizada ? 'Torneio encerrado' : 'Configurações bloqueadas durante o torneio'}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
-                <div>
-                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Modo de Jogo:</span>
-                  <span style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 16px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', boxShadow: '2px 2px 0 #000', color: '#fff',
-                    backgroundColor: regrasSelecionadas === 'casual' ? '#3498db' : regrasSelecionadas === 'kaos' ? '#9b59b6' : regrasSelecionadas === 'kaos_aleatorio' ? '#2ecc71' : '#e74c3c'
-                  }}>
-                    {regrasSelecionadas === 'boss' && <Skull size={18} weight="bold" />}
-                    {regrasSelecionadas === 'casual' ? t.casual : regrasSelecionadas === 'kaos' ? t.kaos : regrasSelecionadas === 'kaos_aleatorio' ? 'Kaos Aleatório' : 'CHEFÃO (1 vs Todos)'}
-                  </span>
-                </div>
-
-                <div style={{ width: '3px', height: '45px', backgroundColor: '#000', borderRadius: '2px' }}></div>
-
-                <div>
-                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Formato:</span>
-                  <span style={{
-                    display: 'inline-block', padding: '6px 16px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', boxShadow: '2px 2px 0 #000',
-                    backgroundColor: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? '#2ecc71' : '#f1c40f',
-                    color: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? '#fff' : '#000'
-                  }}>
-                    {(formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? t.duplas : t.pvp}
-                  </span>
-                </div>
-
-                {modoLiga && (
-                  <>
-                    <div style={{ width: '3px', height: '45px', backgroundColor: '#000', borderRadius: '2px' }}></div>
+                  <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                     <div>
-                      <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Duração:</span>
+                      <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Modo de Jogo:</span>
                       <span style={{
-                        display: 'inline-block', padding: '6px 16px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', boxShadow: '2px 2px 0 #000',
-                        backgroundColor: '#9b59b6', color: '#fff'
+                        display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '14px', boxShadow: '2px 2px 0 #000', color: '#fff',
+                        backgroundColor: regrasSelecionadas === 'casual' ? '#3498db' : regrasSelecionadas === 'kaos' ? '#9b59b6' : regrasSelecionadas === 'kaos_aleatorio' ? '#2ecc71' : '#e74c3c'
                       }}>
-                        Melhor de {totalPartidas}
+                        {regrasSelecionadas === 'boss' && <Skull size={16} weight="bold" />}
+                        {regrasSelecionadas === 'casual' ? t.casual : regrasSelecionadas === 'kaos' ? t.kaos : regrasSelecionadas === 'kaos_aleatorio' ? 'Kaos Aleatório' : 'CHEFÃO (1 vs Todos)'}
                       </span>
                     </div>
-                  </>
+
+                    <div style={{ width: '3px', height: '42px', backgroundColor: '#000', borderRadius: '2px' }} />
+
+                    <div>
+                      <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Formato:</span>
+                      <span style={{
+                        display: 'inline-block', padding: '6px 14px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '14px', boxShadow: '2px 2px 0 #000',
+                        backgroundColor: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? '#2ecc71' : '#f1c40f',
+                        color: (formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? '#fff' : '#000'
+                      }}>
+                        {(formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss') ? t.duplas : t.pvp}
+                      </span>
+                    </div>
+
+                    {modoLiga && (
+                      <>
+                        <div style={{ width: '3px', height: '42px', backgroundColor: '#000', borderRadius: '2px' }} />
+                        <div>
+                          <span style={{ fontSize: '12.5px', fontWeight: 'bold', color: '#7f8c8d', display: 'block', marginBottom: '6px' }}>Duração:</span>
+                          <span style={{
+                            display: 'inline-block', padding: '6px 14px', borderRadius: '12px', border: '3px solid #000', fontWeight: '900', fontSize: '14px', boxShadow: '2px 2px 0 #000',
+                            backgroundColor: '#9b59b6', color: '#fff'
+                          }}>
+                            Melhor de {totalPartidas}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <p className="sala-config-desc">
+                    {getDescricaoFormato()}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* COLUNA DIREITA: HEADER JOGADORES + GRID DE JOGADORES + INICIAR/SAIR */}
+            <div className="sala-col-direita">
+              <div className="sala-jogadores-header">
+                <h3 style={{ margin: 0, fontSize: '19px' }}>
+                  {modoRanqueada
+                    ? (formatoSelecionado === 'duplas' ? `Sua Dupla (${jogadores.length}/2)` : 'Jogador (1/1)')
+                    : `${t.jogadores} (${jogadores.length}/6)`}
+                </h3>
+                {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
+                  <button className="btn btn-roxo btn-pequeno" onClick={adicionarBot} style={{ margin: 0, display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <UserPlus size={18} weight="bold" /> Adicionar Bot
+                  </button>
                 )}
               </div>
 
-              <p style={{ fontSize: '13px', margin: '15px 0 0 0', fontWeight: 'bold', color: '#7f8c8d' }}>
-                {getDescricaoFormato()}
-              </p>
-            </div>
-          )}
+              <div className="grid-jogadores sala-grid-jogadores">
+                {jogadores.map((jogador, index) => {
+                  const ehHost = index === 0;
+                  const euSouHost = jogadores[0]?.id === socket.id;
+                  const podeGerenciarJogador = euSouHost && !ligaEmAndamento && !emFilaRanqueada;
+                  let corEquipeLobby = 'transparent';
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '10px' }}>
-            <h3 style={{ margin: 0 }}>
-              {modoRanqueada
-                ? (formatoSelecionado === 'duplas' ? `Sua Dupla (${jogadores.length}/2)` : 'Jogador (1/1)')
-                : `${t.jogadores} (${jogadores.length}/6)`}
-            </h3>
-            {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
-              <button className="btn btn-roxo btn-pequeno" onClick={adicionarBot} style={{ margin: 0, display: 'flex', gap: '5px', alignItems: 'center' }}>
-                <UserPlus size={18} weight="bold" /> Adicionar Bot
-              </button>
-            )}
-          </div>
+                  if (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' && jogadores.length >= 4) {
+                    const deslocamento = Math.floor(jogadores.length / 2);
+                    const cores = ['#ff4757', '#f1c40f', '#3498db'];
+                    corEquipeLobby = cores[index % deslocamento];
+                  }
 
-          <div className="grid-jogadores">
-            {jogadores.map((jogador, index) => {
-              const ehHost = index === 0;
-              const euSouHost = jogadores[0]?.id === socket.id;
-              const podeGerenciarJogador = euSouHost && !ligaEmAndamento && !emFilaRanqueada;
-              let corEquipeLobby = 'transparent';
+                  return (
+                    <div
+                      key={jogador.id}
+                      className="card-jogador"
+                      draggable={!modoRanqueada && podeGerenciarJogador}
+                      onDragStart={() => (dragItem.current = index)}
+                      onDragEnter={() => (dragOverItem.current = index)}
+                      onDragEnd={handleSort}
+                      onDragOver={(e) => e.preventDefault()}
+                      style={{
+                        cursor: (!modoRanqueada && podeGerenciarJogador) ? 'grab' : 'default',
+                        backgroundColor: modoRanqueada && jogador.pronto
+                          ? '#eafaf1'
+                          : (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss')
+                          ? `${corEquipeLobby}22`
+                          : '#fff',
+                        borderColor: modoRanqueada && jogador.pronto ? '#27ae60' : '#000'
+                      }}
+                    >
+                      {ehHost && (
+                        <div className="host-badge" title="Host da Sala">
+                          <Crown size={22} weight="fill" color="#fff" />
+                        </div>
+                      )}
 
-              if (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss' && jogadores.length >= 4) {
-                const deslocamento = Math.floor(jogadores.length / 2);
-                const cores = ['#ff4757', '#f1c40f', '#3498db'];
-                corEquipeLobby = cores[index % deslocamento];
-              }
+                      <div style={{ padding: '4px', borderRadius: '50%', backgroundColor: corEquipeLobby !== 'transparent' ? corEquipeLobby : '#ecf0f1', marginBottom: '8px' }}>
+                        <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${jogador.avatar}`} width="64" height="64" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
+                      </div>
 
-              return (
-                <div
-                  key={jogador.id}
-                  className="card-jogador"
-                  draggable={!modoRanqueada && podeGerenciarJogador}
-                  onDragStart={() => (dragItem.current = index)}
-                  onDragEnter={() => (dragOverItem.current = index)}
-                  onDragEnd={handleSort}
-                  onDragOver={(e) => e.preventDefault()}
-                  style={{
-                    cursor: (!modoRanqueada && podeGerenciarJogador) ? 'grab' : 'default',
-                    backgroundColor: modoRanqueada && jogador.pronto
-                      ? '#eafaf1'
-                      : (!modoRanqueada && formatoSelecionado === 'duplas' && regrasSelecionadas !== 'boss')
-                      ? `${corEquipeLobby}22`
-                      : '#fff',
-                    borderColor: modoRanqueada && jogador.pronto ? '#27ae60' : '#000'
-                  }}
-                >
-                  {ehHost && (
-                    <div className="host-badge" title="Host da Sala">
-                      <Crown size={24} weight="fill" color="#fff" />
-                    </div>
-                  )}
+                      <span style={{ fontSize: '17px', fontWeight: '900', textAlign: 'center', lineHeight: '1.15' }}>
+                        {jogador.nome} {jogador.id === socket.id && <span style={{ color: '#3498db', display: 'block', fontSize: '13px' }}>{t.voce}</span>}
+                      </span>
 
-                  <div style={{ padding: '4px', borderRadius: '50%', backgroundColor: corEquipeLobby !== 'transparent' ? corEquipeLobby : '#ecf0f1', marginBottom: '10px' }}>
-                    <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${jogador.avatar}`} width="70" height="70" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
-                  </div>
+                      {jogador.logado && (
+                        <div style={{ display: 'flex', gap: '4px', marginTop: '5px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                          {jogador.nivel && (
+                            <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
+                              Nv. {jogador.nivel}
+                            </span>
+                          )}
+                          {modoRanqueada && (
+                            <span style={{ ...getEstiloPatente(jogador.patente || 'Bronze'), fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
+                              {jogador.patente || 'Bronze'}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
-                  <span style={{ fontSize: '18px', fontWeight: '900', textAlign: 'center', lineHeight: '1.1' }}>
-                    {jogador.nome} {jogador.id === socket.id && <span style={{ color: '#3498db', display: 'block', fontSize: '14px' }}>{t.voce}</span>}
-                  </span>
-
-                  {jogador.logado && (
-                    <div style={{ display: 'flex', gap: '4px', marginTop: '5px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                      {jogador.nivel && (
-                        <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
-                          Nv. {jogador.nivel}
+                      {modoRanqueada ? (
+                        <span style={{
+                          fontSize: '13px',
+                          fontWeight: '900',
+                          marginTop: '6px',
+                          color: jogador.pronto ? '#27ae60' : '#7f8c8d',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0'
+                        }}>
+                          {jogador.pronto ? <><CheckCircle size={16} weight="fill" /> PRONTO</> : 'Aguardando'}
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          {modoLiga ? <><Star size={14} weight="fill" /> {jogador.pontos || 0} pts</> : <><Trophy size={14} weight="fill" /> {jogador.vitorias || 0}</>}
                         </span>
                       )}
-                      {modoRanqueada && (
-                        <span style={{ ...getEstiloPatente(jogador.patente || 'Bronze'), fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '7px', border: '2px solid #000' }}>
-                          {jogador.patente || 'Bronze'}
-                        </span>
+
+                      {podeGerenciarJogador && !ehHost && (
+                        <button onClick={() => expulsarJogador(jogador.id)} style={{ position: 'absolute', bottom: '-10px', background: '#e74c3c', border: '3px solid #000', borderRadius: '10px', color: '#fff', padding: '2px 15px', cursor: 'pointer', fontWeight: '900', boxShadow: '2px 2px 0 #000' }} title="Expulsar">
+                          EXPULSAR
+                        </button>
                       )}
                     </div>
-                  )}
+                  );
+                })}
+              </div>
 
-                  {modoRanqueada ? (
-                    <span style={{
-                      fontSize: '13px',
-                      fontWeight: '900',
-                      marginTop: '6px',
-                      color: jogador.pronto ? '#27ae60' : '#7f8c8d',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0'
-                    }}>
-                      {jogador.pronto ? <><CheckCircle size={16} weight="fill" /> PRONTO</> : 'Aguardando'}
-                    </span>
-                  ) : (
-                    <span style={{ fontSize: '14px', color: modoLiga ? '#8e44ad' : '#f39c12', fontWeight: '900', marginTop: '5px', marginBottom: (podeGerenciarJogador && !ehHost) ? '15px' : '0', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      {modoLiga ? <><Star size={14} weight="fill" /> {jogador.pontos || 0} pts</> : <><Trophy size={14} weight="fill" /> {jogador.vitorias || 0}</>}
-                    </span>
-                  )}
-
-                  {podeGerenciarJogador && !ehHost && (
-                    <button onClick={() => expulsarJogador(jogador.id)} style={{ position: 'absolute', bottom: '-10px', background: '#e74c3c', border: '3px solid #000', borderRadius: '10px', color: '#fff', padding: '2px 15px', cursor: 'pointer', fontWeight: '900', boxShadow: '2px 2px 0 #000' }} title="Expulsar">
-                      EXPULSAR
+              <div className="sala-acoes">
+                {modoRanqueada ? (
+                  <button
+                    className={`btn ${estouPronto ? 'btn-vermelho' : 'btn-verde'} sala-btn-iniciar`}
+                    onClick={alternarProntoRanqueada}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
+                  >
+                    {estouPronto ? (
+                      <><XCircle size={26} weight="fill" /> {emFilaRanqueada ? 'Cancelar Busca' : 'Cancelar'}</>
+                    ) : (
+                      <><CheckCircle size={26} weight="fill" /> Pronto</>
+                    )}
+                  </button>
+                ) : !ligaFinalizada && (
+                  jogadores[0]?.id === socket.id ? (
+                    <button
+                      className="btn btn-vermelho sala-btn-iniciar"
+                      onClick={iniciarPartida}
+                      style={{ opacity: (modoLiga && jogadores.length !== 6) ? 0.65 : 1 }}
+                    >
+                      {modoLiga && jogadores.length !== 6
+                        ? `Aguardando 6/6 (${jogadores.length}/6)`
+                        : emDesempate
+                        ? 'Iniciar Desempate!'
+                        : t.iniciarPartida}
                     </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '35px', alignItems: 'center' }}>
-            {modoRanqueada ? (
-              <button
-                className={`btn ${estouPronto ? 'btn-vermelho' : 'btn-verde'}`}
-                onClick={alternarProntoRanqueada}
-                style={{
-                  fontSize: '24px',
-                  padding: '14px 40px',
-                  width: '100%',
-                  maxWidth: '350px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px'
-                }}
-              >
-                {estouPronto ? (
-                  <><XCircle size={26} weight="fill" /> {emFilaRanqueada ? 'Cancelar Busca' : 'Cancelar'}</>
-                ) : (
-                  <><CheckCircle size={26} weight="fill" /> Pronto</>
+                  ) : (
+                    <div className="sala-aguardando-host">
+                      {t.aguardandoHost}
+                    </div>
+                  )
                 )}
-              </button>
-            ) : !ligaFinalizada && (
-              jogadores[0]?.id === socket.id ? (
-                <button
-                  className="btn btn-vermelho"
-                  onClick={iniciarPartida}
-                  style={{
-                    fontSize: '26px',
-                    padding: '15px 40px',
-                    width: '100%',
-                    maxWidth: '350px',
-                    opacity: (modoLiga && jogadores.length !== 6) ? 0.65 : 1
-                  }}
-                >
-                  {modoLiga && jogadores.length !== 6
-                    ? `Aguardando 6/6 (${jogadores.length}/6)`
-                    : emDesempate
-                    ? 'Iniciar Desempate!'
-                    : t.iniciarPartida}
+                <button className="btn btn-cinza sala-btn-sair" onClick={sairDaSala}>
+                  {t.sairSala}
                 </button>
-              ) : (
-                <div style={{ padding: '15px', border: '4px solid #000', borderRadius: '15px', backgroundColor: '#ecf0f1', width: '100%', maxWidth: '350px', fontWeight: 'bold' }}>
-                  {t.aguardandoHost}
-                </div>
-              )
-            )}
-            <button className="btn btn-cinza" onClick={sairDaSala} style={{ marginTop: '10px' }}>{t.sairSala}</button>
+              </div>
+            </div>
           </div>
-        </>
+        </div>
       )}
-
       {/* MODAL DO RANKING RANKAOS */}
       {modalRankingAberto && (
         <div className="modal-overlay" style={{ zIndex: 1250, backdropFilter: 'blur(5px)' }}>
