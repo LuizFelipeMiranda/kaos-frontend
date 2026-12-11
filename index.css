@@ -611,7 +611,6 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 }
 
 .k-animado {
-  display: inline-block;
   animation: flutuarEgirar 4s ease-in-out infinite;
   transform-origin: center;
 }
@@ -1074,8 +1073,6 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 }
 
 .home-logo {
-  justify-content: flex-start;
-  font-size: 64px;
   margin: 4px 0 0 0;
 }
 
@@ -1448,14 +1445,14 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
     margin: 0 0 0 10px;
   }
 
-  .home-logo .carta-k-logo {
-    width: 36px;
-    height: 48px;
-    font-size: 32px;
+.home-logo .carta-k-logo {
     border-width: 3px;
-    box-shadow: 3px 3px 0 #000;
+    width: 45px;
+    height: 57px;
     margin-right: 4px;
-  }
+    font-size: 41px;
+    box-shadow: 3px 3px #000;
+}
 
   .home-perfil-card {
     max-width: 300px;
@@ -1593,7 +1590,7 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 .logo-kaos.home-logo .carta-k-logo {
   width: 82px !important;
   height: 110px !important;
-  font-size: 74px !important;
+  font-size: 80px !important;
   border-width: 6px !important;
   box-shadow: 6px 6px 0 #000 !important;
   margin-right: 10px;
@@ -1649,14 +1646,14 @@ a.btn:active {
   }
 
   .logo-kaos.home-logo {
-    font-size: 52px !important;
+    font-size: 60px !important;
     margin: 0 0 0 10px;
   }
 
   .logo-kaos.home-logo .carta-k-logo {
-    width: 44px !important;
-    height: 60px !important;
-    font-size: 40px !important;
+    width: 53px !important;
+    height: 69px !important;
+    font-size: 49px !important;
     border-width: 3.5px !important;
     box-shadow: 3px 3px 0 #000 !important;
     margin-right: 6px;
@@ -1678,5 +1675,368 @@ a.btn:active {
 
   .home-footer-links {
     gap: 12px;
+  }
+}
+
+/* =========================================
+   NOVO LOBBY DA SALA (2 COLUNAS — TODOS OS MODOS)
+========================================= */
+
+.sala-container {
+  max-width: 1180px;
+  width: 92%;
+  min-height: calc(100vh - 28px);
+  margin: 14px auto;
+  padding: 20px 36px 28px 36px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.sala-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sala-topo-botoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.sala-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) minmax(380px, 1.12fr);
+  gap: 44px;
+  align-items: center;
+}
+
+/* Coluna Esquerda */
+.sala-col-esquerda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.sala-logo {
+  font-size: 74px;
+  line-height: 1;
+  margin: 0 0 2px 0;
+}
+
+.sala-logo .carta-k-logo {
+  width: 64px;
+  height: 86px;
+  font-size: 58px;
+  border-width: 5px;
+  box-shadow: 5px 5px 0 #000;
+}
+
+.sala-banner {
+  width: 100%;
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  box-sizing: border-box;
+}
+
+.sala-banner-titulo {
+  font-size: 18px;
+  font-weight: 900;
+  color: #f1c40f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sala-banner-sub {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.sala-codigo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sala-codigo-label {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.sala-codigo-numero {
+  font-size: 46px;
+  font-weight: 900;
+  color: #ff4757;
+  display: block;
+  margin-top: 2px;
+}
+
+.sala-btn-convite {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 15px;
+  margin: 0;
+}
+
+.sala-config-box {
+  width: 100%;
+  padding: 18px 20px;
+  border: 4px dashed #000;
+  border-radius: 20px;
+  background-color: #f9f9f9;
+  box-sizing: border-box;
+}
+
+.sala-config-colunas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sala-config-titulo {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.sala-config-divisor {
+  width: 4px;
+  height: 92px;
+  background-color: #000;
+  margin: 0 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.sala-config-desc {
+  font-size: 12.5px;
+  margin: 14px 0 0 0;
+  font-weight: 700;
+  color: #7f8c8d;
+  line-height: 1.4;
+}
+
+/* Coluna Direita */
+.sala-col-direita {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  gap: 16px;
+}
+
+.sala-jogadores-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sala-grid-jogadores {
+  margin-top: 0;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.sala-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.sala-btn-iniciar {
+  font-size: 24px;
+  padding: 14px 36px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0;
+  border-width: 4px;
+  border-radius: 15px;
+}
+
+.sala-btn-sair {
+  margin: 0;
+  padding: 10px 24px;
+  font-size: 16px;
+  border-width: 3.5px;
+  border-radius: 13px;
+}
+
+.sala-aguardando-host {
+  padding: 14px 20px;
+  border: 4px solid #000;
+  border-radius: 15px;
+  background-color: #ecf0f1;
+  width: 100%;
+  max-width: 340px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+/* Janelas médias estreitas: empilha as 2 colunas */
+@media (max-width: 900px) and (min-height: 501px) {
+  .sala-container {
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .sala-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* Celular na horizontal (Landscape): mantém 2 colunas compactas */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sala-container {
+    width: 96%;
+    min-height: calc(100vh - 14px);
+    margin: 7px auto;
+    padding: 8px 14px 12px 14px;
+  }
+
+  .sala-topo-botoes {
+    margin-bottom: 2px;
+  }
+
+  .sala-grid {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sala-col-esquerda {
+    gap: 8px;
+  }
+
+  .sala-logo {
+    font-size: 38px;
+  }
+
+  .sala-logo .carta-k-logo {
+    width: 34px;
+    height: 46px;
+    font-size: 30px;
+    border-width: 3px;
+    box-shadow: 3px 3px 0 #000;
+  }
+
+  .sala-banner {
+    padding: 6px 10px;
+    border-width: 3px;
+    border-radius: 12px;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .sala-banner-titulo {
+    font-size: 13px;
+  }
+
+  .sala-banner-sub {
+    font-size: 10.5px;
+  }
+
+  .sala-codigo-label {
+    font-size: 13px;
+  }
+
+  .sala-codigo-numero {
+    font-size: 26px;
+  }
+
+  .sala-btn-convite {
+    padding: 5px 12px;
+    font-size: 12px;
+    border-width: 2.5px;
+  }
+
+  .sala-config-box {
+    padding: 10px 12px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .sala-config-titulo {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .sala-config-divisor {
+    width: 3px;
+    height: 60px;
+    margin: 0 8px;
+  }
+
+  .sala-config-box .btn-modo {
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+    border-width: 2px !important;
+    box-shadow: 2px 2px 0 #000 !important;
+  }
+
+  .sala-config-desc {
+    font-size: 10px;
+    margin-top: 8px;
+  }
+
+  .sala-col-direita {
+    gap: 10px;
+  }
+
+  .sala-jogadores-header h3 {
+    font-size: 14px !important;
+  }
+
+  .sala-grid-jogadores {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 8px;
+  }
+
+  .sala-grid-jogadores .card-jogador {
+    padding: 8px;
+    border-width: 3px;
+    border-radius: 14px;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .sala-grid-jogadores .card-jogador img {
+    width: 42px !important;
+    height: 42px !important;
+    border-width: 2px !important;
+  }
+
+  .sala-acoes {
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .sala-btn-iniciar {
+    font-size: 15px;
+    padding: 8px 18px;
+    border-width: 3px;
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 #000;
+  }
+
+  .sala-btn-sair {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-width: 2.5px;
+    border-radius: 10px;
   }
 }
