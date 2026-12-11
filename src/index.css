@@ -2040,3 +2040,133 @@ a.btn:active {
     border-radius: 10px;
   }
 }
+
+/* =========================================
+   AJUSTES DA SALA: TOPO ESQUERDO, CARD BOT E AÇÕES LADO A LADO
+========================================= */
+
+/* Botões circulares do topo alinhados à esquerda na sala */
+.sala-topo-botoes,
+.sala-topo-botoes .home-botoes-topo {
+  justify-content: flex-start;
+}
+
+/* Card de Adicionar Bot imitando o card do jogador */
+.card-adicionar-bot {
+  width: 100%;
+  min-height: 155px;
+  justify-content: center;
+  gap: 10px;
+  background-color: #faf5ff;
+  border: 4px dashed #9b59b6;
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+  font-family: 'Fredoka', sans-serif;
+  color: #8e44ad;
+  box-sizing: border-box;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.card-adicionar-bot:hover {
+  background-color: #f3e8ff;
+  transform: translateY(-5px);
+  box-shadow: 4px 9px 0 #000;
+}
+
+.card-adicionar-bot:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.card-adicionar-bot-icone {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #9b59b6;
+  color: #fff;
+  border: 3px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-adicionar-bot-texto {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+/* Iniciar Partida (verde) e Sair da Sala (vermelho) lado a lado */
+.sala-acoes {
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.sala-btn-iniciar {
+  flex: 1.5;
+  max-width: none;
+  font-size: 20px;
+  padding: 13px 20px;
+}
+
+.sala-aguardando-host {
+  flex: 1.5;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sala-btn-sair {
+  flex: 1;
+  font-size: 17px;
+  padding: 13px 16px;
+  white-space: nowrap;
+}
+
+/* Proporções no celular na horizontal */
+@media (max-height: 500px) and (orientation: landscape) {
+  .card-adicionar-bot {
+    min-height: 98px;
+    gap: 6px;
+    border-width: 3px;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .card-adicionar-bot-icone {
+    width: 42px;
+    height: 42px;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 #000;
+  }
+
+  .card-adicionar-bot-icone svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .card-adicionar-bot-texto {
+    font-size: 12px;
+  }
+
+  .sala-acoes {
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .sala-btn-iniciar {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .sala-btn-sair {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
