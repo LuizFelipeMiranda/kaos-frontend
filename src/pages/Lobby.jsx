@@ -191,7 +191,7 @@ export default function Lobby(props) {
     </div>
   );
 
-  const renderBotoesTopo = () => (
+const renderBotoesTopo = () => (
     <div className="home-botoes-topo">
       <button
         onClick={() => setModalRankingAberto(true)}
@@ -209,15 +209,6 @@ export default function Lobby(props) {
         title={t.regrasTitulo}
       >
         <BookBookmark size={26} weight="bold" color="#fff" />
-      </button>
-
-      <button
-        onClick={() => setModalCreditosAberto(true)}
-        className="btn-icone-topo"
-        style={{ background: '#9b59b6' }}
-        title="Créditos"
-      >
-        <Info size={26} weight="bold" color="#fff" />
       </button>
 
       <button
@@ -331,6 +322,13 @@ export default function Lobby(props) {
             </a>
 
             <div className="home-footer-links">
+              <button
+                type="button"
+                className="home-footer-link"
+                onClick={() => setModalCreditosAberto(true)}
+              >
+                Créditos
+              </button>
               <button
                 type="button"
                 className="home-footer-link"
