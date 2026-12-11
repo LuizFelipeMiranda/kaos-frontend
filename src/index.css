@@ -611,7 +611,6 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 }
 
 .k-animado {
-  display: inline-block;
   animation: flutuarEgirar 4s ease-in-out infinite;
   transform-origin: center;
 }
@@ -1591,7 +1590,7 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 .logo-kaos.home-logo .carta-k-logo {
   width: 82px !important;
   height: 110px !important;
-  font-size: 74px !important;
+  font-size: 80px !important;
   border-width: 6px !important;
   box-shadow: 6px 6px 0 #000 !important;
   margin-right: 10px;
@@ -1647,14 +1646,14 @@ a.btn:active {
   }
 
   .logo-kaos.home-logo {
-    font-size: 52px !important;
+    font-size: 60px !important;
     margin: 0 0 0 10px;
   }
 
   .logo-kaos.home-logo .carta-k-logo {
-    width: 44px !important;
-    height: 60px !important;
-    font-size: 40px !important;
+    width: 53px !important;
+    height: 69px !important;
+    font-size: 49px !important;
     border-width: 3.5px !important;
     box-shadow: 3px 3px 0 #000 !important;
     margin-right: 6px;
