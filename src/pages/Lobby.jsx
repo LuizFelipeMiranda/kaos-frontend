@@ -558,7 +558,7 @@ const renderBotoesTopo = () => (
               )}
             </div>
 
-            {/* COLUNA DIREITA: HEADER JOGADORES + GRID DE JOGADORES + INICIAR/SAIR */}
+{/* COLUNA DIREITA: HEADER JOGADORES + GRID DE JOGADORES + INICIAR/SAIR */}
             <div className="sala-col-direita">
               <div className="sala-jogadores-header">
                 <h3 style={{ margin: 0, fontSize: '19px' }}>
@@ -566,11 +566,6 @@ const renderBotoesTopo = () => (
                     ? (formatoSelecionado === 'duplas' ? `Sua Dupla (${jogadores.length}/2)` : 'Jogador (1/1)')
                     : `${t.jogadores} (${jogadores.length}/6)`}
                 </h3>
-                {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
-                  <button className="btn btn-roxo btn-pequeno" onClick={adicionarBot} style={{ margin: 0, display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <UserPlus size={18} weight="bold" /> Adicionar Bot
-                  </button>
-                )}
               </div>
 
               <div className="grid-jogadores sala-grid-jogadores">
@@ -661,25 +656,40 @@ const renderBotoesTopo = () => (
                     </div>
                   );
                 })}
+
+                {/* CARD DE ADICIONAR BOT (IMITANDO O CARD DO BOT NO PRÓXIMO SLOT LIVRE) */}
+                {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
+                  <button
+                    type="button"
+                    className="card-jogador card-adicionar-bot"
+                    onClick={adicionarBot}
+                    title="Adicionar Bot"
+                  >
+                    <div className="card-adicionar-bot-icone">
+                      <UserPlus size={32} weight="bold" />
+                    </div>
+                    <span className="card-adicionar-bot-texto">Adicionar Bot</span>
+                  </button>
+                )}
               </div>
 
               <div className="sala-acoes">
                 {modoRanqueada ? (
                   <button
-                    className={`btn ${estouPronto ? 'btn-vermelho' : 'btn-verde'} sala-btn-iniciar`}
+                    className={`btn ${estouPronto ? 'btn-amarelo' : 'btn-verde'} sala-btn-iniciar`}
                     onClick={alternarProntoRanqueada}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                   >
                     {estouPronto ? (
-                      <><XCircle size={26} weight="fill" /> {emFilaRanqueada ? 'Cancelar Busca' : 'Cancelar'}</>
+                      <><XCircle size={22} weight="fill" /> {emFilaRanqueada ? 'Cancelar Busca' : 'Cancelar'}</>
                     ) : (
-                      <><CheckCircle size={26} weight="fill" /> Pronto</>
+                      <><CheckCircle size={22} weight="fill" /> Pronto</>
                     )}
                   </button>
                 ) : !ligaFinalizada && (
                   jogadores[0]?.id === socket.id ? (
                     <button
-                      className="btn btn-vermelho sala-btn-iniciar"
+                      className="btn btn-verde sala-btn-iniciar"
                       onClick={iniciarPartida}
                       style={{ opacity: (modoLiga && jogadores.length !== 6) ? 0.65 : 1 }}
                     >
@@ -695,7 +705,7 @@ const renderBotoesTopo = () => (
                     </div>
                   )
                 )}
-                <button className="btn btn-cinza sala-btn-sair" onClick={sairDaSala}>
+                <button className="btn btn-vermelho sala-btn-sair" onClick={sairDaSala}>
                   {t.sairSala}
                 </button>
               </div>
