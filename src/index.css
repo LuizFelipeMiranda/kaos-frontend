@@ -2170,3 +2170,44 @@ a.btn:active {
     padding: 8px 10px;
   }
 }
+
+/* =========================================
+   CONTADOR FIXO DE CARTAS DOS OPONENTES
+========================================= */
+
+.cartas-oponente {
+  align-items: center;
+}
+
+.contador-cartas-oponente {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  margin-left: 6px;
+  background-color: #e74c3c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  border: 2.5px solid #000;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .contador-cartas-oponente {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 3px;
+    margin-left: 4px;
+    font-size: 10px;
+    border-width: 1.5px;
+    border-radius: 5px;
+    box-shadow: 1.5px 1.5px 0 #000;
+  }
+}
