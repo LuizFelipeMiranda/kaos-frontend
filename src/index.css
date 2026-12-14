@@ -2211,3 +2211,17 @@ a.btn:active {
     box-shadow: 1.5px 1.5px 0 #000;
   }
 }
+
+/* Alinha o indicador de cartas na mesma linha do nome do oponente */
+.oponente-nome-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: -5px;
+  z-index: 3;
+}
+
+.oponente-nome-row .contador-cartas-oponente {
+  margin-left: 0;
+}
