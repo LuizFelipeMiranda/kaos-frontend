@@ -2187,7 +2187,7 @@ a.btn:active {
   height: 26px;
   padding: 0 5px;
   margin-left: 6px;
-  background-color: #e74c3c;
+  background-color: rgb(155, 89, 182);
   color: #ffffff;
   font-size: 13px;
   font-weight: 900;
