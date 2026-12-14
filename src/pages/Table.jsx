@@ -32,13 +32,13 @@ export default function Table(props) {
 
   const mesaControls = useAnimationControls();
 
-    useEffect(() => {
-      if (!balanco67) return;
-      mesaControls.start({
-        rotate: [0, -30, 30, -18, 18, -6, 0],
-        transition: { duration: 1.5, ease: 'easeInOut' }
-      });
-    }, [balanco67, mesaControls]);
+  useEffect(() => {
+    if (!balanco67) return;
+    mesaControls.start({
+      rotate: [0, -30, 30, -18, 18, -6, 0],
+      transition: { duration: 1.5, ease: 'easeInOut' }
+    });
+  }, [balanco67, mesaControls]);
 
   const cartasOrdenadas = useMemo(() => {
     const ordemCores = { vermelho: 1, amarelo: 2, azul: 3, verde: 4, preto: 5 };
@@ -371,23 +371,37 @@ export default function Table(props) {
                 </div>
               )}
 
-            <div className="cartas-oponente">
-              {Array.from({ length: Math.min(op.qtdCartas, 10) }).map((_, idx) => (
-                <div key={idx} className="carta-verso">K</div>
-              ))}
-              {!op.posicaoPodio && (
-                <span className="contador-cartas-oponente">
-                  {op.qtdCartas}
-                </span>
-              )}
-            </div>
-              <div className="oponente-nome" style={{ color: ehVezDele ? '#27ae60' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                {op.logado && op.nivel && (
-                  <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
-                    Nv.{op.nivel}
+              <div className="cartas-oponente">
+                {Array.from({ length: Math.min(op.qtdCartas, 10) }).map((_, idx) => (
+                  <div key={idx} className="carta-verso">K</div>
+                ))}
+              </div>
+
+              <div className="oponente-nome-row">
+                <div
+                  className="oponente-nome"
+                  style={{
+                    color: ehVezDele ? '#27ae60' : '#000',
+                    opacity: jaBateu ? 0.65 : 1,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    marginTop: 0
+                  }}
+                >
+                  {op.logado && op.nivel && (
+                    <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
+                      Nv.{op.nivel}
+                    </span>
+                  )}
+                  {op.nome}
+                </div>
+
+                {!op.posicaoPodio && (
+                  <span className="contador-cartas-oponente">
+                    {op.qtdCartas}
                   </span>
                 )}
-                {op.nome}
               </div>
             </div>
           );
