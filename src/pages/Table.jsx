@@ -371,27 +371,16 @@ export default function Table(props) {
                 </div>
               )}
 
-              <div className="cartas-oponente" style={{ opacity: jaBateu ? 0.5 : 1 }}>
-                {Array.from({ length: Math.min(op.qtdCartas, 15) }).map((_, i) => (
-                  <div key={i} className="carta-verso">K</div>
-                ))}
-                {op.qtdCartas > 15 && (
-                  <span style={{
-                    backgroundColor: '#e74c3c',
-                    color: '#f7ca18',
-                    border: '2px solid #000',
-                    borderRadius: '8px',
-                    padding: '1px 6px',
-                    fontSize: '12px',
-                    fontWeight: '900',
-                    marginLeft: '6px',
-                    boxShadow: '2px 2px 0 #000',
-                    lineHeight: '1.2'
-                  }}>
-                    +{op.qtdCartas - 15}
-                  </span>
-                  )}
-              </div>
+            <div className="cartas-oponente">
+              {Array.from({ length: Math.min(op.qtdCartas, 10) }).map((_, idx) => (
+                <div key={idx} className="carta-verso">K</div>
+              ))}
+              {!op.posicaoPodio && (
+                <span className="contador-cartas-oponente">
+                  {op.qtdCartas}
+                </span>
+              )}
+            </div>
               <div className="oponente-nome" style={{ color: ehVezDele ? '#27ae60' : '#000', opacity: jaBateu ? 0.65 : 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                 {op.logado && op.nivel && (
                   <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
