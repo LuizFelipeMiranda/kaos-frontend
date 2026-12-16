@@ -2775,3 +2775,80 @@ a.btn:active {
     height: 74px !important;
   }
 }
+
+/* =========================================
+   PAGINAÇÃO DA MÃO E CONTADOR DE COMPRAS ROXO
+========================================= */
+
+.carta-paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.carta-paginacao:hover {
+  transform: translateY(-10px) scale(1.04);
+}
+
+.carta-paginacao:active {
+  transform: translateY(-2px) scale(0.98);
+}
+
+.carta-paginacao-miolo {
+  background: linear-gradient(145deg, #9b59b6, #8e44ad);
+  color: #ffffff;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.carta-paginacao-texto {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+}
+
+/* Contador de compras acumuladas: fundo roxo, texto branco e mais abaixo */
+.contador-compra-mesa {
+  background-color: rgb(155, 89, 182) !important;
+  color: #ffffff !important;
+  top: 64% !important;
+}
+
+.contador-compra-numero {
+  color: #ffffff !important;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .contador-compra-mesa {
+    top: 72% !important;
+    right: -20px !important;
+    transform: translateY(-50%) !important;
+  }
+
+  .carta-paginacao-miolo svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .carta-paginacao-texto {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .contador-compra-mesa {
+    top: 64% !important;
+  }
+
+  .carta-paginacao-miolo svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .carta-paginacao-texto {
+    font-size: 9px;
+  }
+}
