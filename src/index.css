@@ -2861,3 +2861,45 @@ a.btn:active {
     font-size: 9px;
   }
 }
+
+/* =========================================
+   MISSÕES DIÁRIAS E SEMANAIS
+========================================= */
+
+.badge-notificacao-missao {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 13px;
+  height: 13px;
+  background-color: #e74c3c;
+  border: 2.5px solid #000;
+  border-radius: 50%;
+}
+
+.missao-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: #f8fafc;
+  border: 3px solid #000;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.missao-barra-bg {
+  width: 100%;
+  height: 10px;
+  background-color: #dfe6e9;
+  border: 2px solid #000;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.missao-barra-fill {
+  height: 100%;
+  transition: width 0.35s ease;
+}
