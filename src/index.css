@@ -2903,3 +2903,171 @@ a.btn:active {
   height: 100%;
   transition: width 0.35s ease;
 }
+
+/* =========================================
+   COSMÉTICOS: FRENTE, VERSO E MOLDURAS
+========================================= */
+
+.carta-kaos-coroa-topo {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.carta-verso-conteudo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+/* --- FRENTES DAS CARTAS --- */
+.carta-kaos.tema-frente-noite {
+  background-color: #181c24;
+}
+
+.carta-kaos.tema-frente-neon {
+  background-color: #0b0e17;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35), 4px 5px 0 #000;
+}
+
+.carta-kaos.tema-frente-neon .carta-kaos-halftone {
+  opacity: 0.35;
+}
+
+.carta-kaos.tema-frente-ouro {
+  background: linear-gradient(135deg, #fff3b0 0%, #f1c40f 48%, #b8860b 100%);
+}
+
+.carta-kaos.tema-frente-ouro .carta-kaos-miolo {
+  border-color: #6b4e00;
+}
+
+.carta-kaos.tema-frente-vip {
+  background: linear-gradient(145deg, #2b2416 0%, #121015 50%, #3b2d0d 100%);
+  box-shadow: 0 0 12px rgba(241, 196, 15, 0.45), 4px 5px 0 #000;
+}
+
+.carta-kaos.tema-frente-vip .carta-kaos-miolo {
+  border-color: #f1c40f;
+}
+
+/* --- VERSOS DAS CARTAS --- */
+.carta-kaos.tema-verso-carbono {
+  background-color: #20242c;
+}
+
+.carta-kaos.tema-verso-carbono .carta-kaos-miolo {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+}
+
+.carta-kaos.tema-verso-galaxia {
+  background: linear-gradient(135deg, #241559, #0d1b4c);
+}
+
+.carta-kaos.tema-verso-galaxia .carta-kaos-miolo {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(0, 229, 255, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 75% 75%, rgba(224, 64, 251, 0.45) 0%, transparent 45%);
+}
+
+.carta-kaos.tema-verso-realeza {
+  background: linear-gradient(135deg, #fff3b0 0%, #f1c40f 50%, #b8860b 100%);
+}
+
+.carta-kaos.tema-verso-realeza .carta-kaos-miolo {
+  border-color: #f7ca18;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(241, 196, 15, 0.14) 0px,
+    rgba(241, 196, 15, 0.14) 6px,
+    transparent 6px,
+    transparent 14px
+  );
+}
+
+.carta-kaos.tema-verso-vip {
+  background: linear-gradient(135deg, #ffd700 0%, #1c1610 35%, #121015 65%, #ffd700 100%);
+  box-shadow: 0 0 12px rgba(241, 196, 15, 0.5), 4px 5px 0 #000;
+}
+
+.carta-kaos.tema-verso-vip .carta-kaos-miolo {
+  border-color: #ffd700;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.22) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(255, 215, 0, 0.22) 100%
+  );
+}
+
+/* --- MOLDURAS DE AVATAR (LOBBY, LOJA, INVENTÁRIO E MESA) --- */
+.avatar-moldura-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.avatar-moldura-wrap.moldura-padrao {
+  padding: 0;
+}
+
+.avatar-moldura-wrap.moldura-neon {
+  padding: 4px;
+  background: linear-gradient(135deg, #00f0ff, #0077ff, #00f0ff);
+  border: 3px solid #000;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.75), 3px 3px 0 #000;
+}
+
+.avatar-moldura-wrap.moldura-chamas {
+  padding: 4px;
+  background: linear-gradient(135deg, #ffea00, #ff6b00, #e63946);
+  border: 3px solid #000;
+  box-shadow: 0 0 14px rgba(255, 107, 0, 0.75), 3px 3px 0 #000;
+}
+
+.avatar-moldura-wrap.moldura-ouro {
+  padding: 4px;
+  background: linear-gradient(135deg, #fff5b8, #f1c40f, #b8860b, #f1c40f);
+  border: 3px solid #000;
+  box-shadow: 0 0 14px rgba(241, 196, 15, 0.8), 3px 3px 0 #000;
+}
+
+.avatar-moldura-wrap.moldura-vip {
+  padding: 5px;
+  background: linear-gradient(135deg, #ffd700, #ff9f1c, #9b59b6, #ffd700);
+  border: 3px solid #000;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.85), 3px 3px 0 #000;
+}
+
+/* --- INSÍGNIA VIP --- */
+.badge-vip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(135deg, #ffd700, #f39c12);
+  color: #000;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 2px solid #000;
+  box-shadow: 1.5px 1.5px 0 #000;
+  letter-spacing: 0.4px;
+  line-height: 1;
+}
