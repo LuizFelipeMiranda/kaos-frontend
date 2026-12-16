@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   HandPalm, Hourglass, Timer, Eye, Scales, Hash,
@@ -13,6 +13,35 @@ const BRILHO_MESA = {
   verde: 'rgba(46, 204, 113, 0.35)',
   amarelo: 'rgba(247, 202, 24, 0.38)',
   preto: 'rgba(155, 89, 182, 0.35)'
+};
+
+const getPosicaoOponenteRetrato = (index, total) => {
+  const layouts = {
+    1: [{ top: '0%', left: '50%' }],
+    2: [
+      { top: '14%', left: '14%' },
+      { top: '14%', left: '86%' }
+    ],
+    3: [
+      { top: '44%', left: '2%' },
+      { top: '0%', left: '50%' },
+      { top: '44%', left: '98%' }
+    ],
+    4: [
+      { top: '62%', left: '4%' },
+      { top: '14%', left: '14%' },
+      { top: '14%', left: '86%' },
+      { top: '62%', left: '96%' }
+    ],
+    5: [
+      { top: '66%', left: '4%' },
+      { top: '24%', left: '4%' },
+      { top: '0%', left: '50%' },
+      { top: '24%', left: '96%' },
+      { top: '66%', left: '96%' }
+    ]
+  };
+  return (layouts[total] && layouts[total][index]) || getPosicaoOponente(index, total);
 };
 
 export default function Table(props) {
@@ -31,6 +60,18 @@ export default function Table(props) {
   } = props;
 
   const mesaControls = useAnimationControls();
+
+  const [isPortrait, setIsPortrait] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 768px) and (orientation: portrait)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px) and (orientation: portrait)');
+    const atualizar = (e) => setIsPortrait(e.matches);
+    mq.addEventListener('change', atualizar);
+    return () => mq.removeEventListener('change', atualizar);
+  }, []);
 
   useEffect(() => {
     if (!balanco67) return;
@@ -253,7 +294,7 @@ export default function Table(props) {
   const corGlowAtual = BRILHO_MESA[cartaMesa?.cor] || 'rgba(255, 255, 255, 0.15)';
 
   return (
-    <div style={{ textAlign: 'center', marginTop: '10px' }}>
+    <div className="table-screen" style={{ textAlign: 'center', marginTop: '10px' }}>
 
       {eventoAleatorioAtivo && (
         <div className="modal-overlay" style={{ zIndex: 5000, backgroundColor: 'rgba(0,0,0,0.85)' }}>
@@ -340,7 +381,13 @@ export default function Table(props) {
           const ehVezDele = turnoAtual === op.id;
           const jaBateu = Boolean(op.posicaoPodio);
           return (
-            <div key={op.id} className="oponente-container" style={getPosicaoOponente(index, oponentesOrdenados.length)}>
+            <div
+              key={op.id}
+              className="oponente-container"
+              style={isPortrait
+                ? getPosicaoOponenteRetrato(index, oponentesOrdenados.length)
+                : getPosicaoOponente(index, oponentesOrdenados.length)}
+            >
               {emotesAtivos[op.id] && <div className="emote-anim">{emotesAtivos[op.id]}</div>}
 
               <div style={{ position: 'relative', display: 'inline-flex' }}>
@@ -372,7 +419,7 @@ export default function Table(props) {
               )}
 
               <div className="cartas-oponente">
-                {Array.from({ length: Math.min(op.qtdCartas, 10) }).map((_, idx) => (
+                {Array.from({ length: Math.min(op.qtdCartas, isPortrait ? 6 : 10) }).map((_, idx) => (
                   <div key={idx} className="carta-verso">K</div>
                 ))}
               </div>
@@ -501,6 +548,7 @@ export default function Table(props) {
             </AnimatePresence>
           </div>
         </div>
+
         {/* BOTÕES DE AÇÃO NA BORDA INFERIOR DA MESA (DE FRENTE PARA O JOGADOR) */}
         <div className="painel-acoes-mesa">
           {podeInteragir && cartasSelecionadas.length > 0 && (
@@ -684,9 +732,11 @@ export default function Table(props) {
             const total = cartasOrdenadas.length;
             const taSelecionada = Boolean(cartasSelecionadas.find(c => c.id === carta.id));
             const posNorm = total <= 1 ? 0 : (index / (total - 1)) - 0.5;
-            const anguloMaximo = total > 12 ? 12 : Math.min(total * 3.5, 28);
+            const anguloMaximo = isPortrait
+              ? (total > 8 ? 6 : Math.min(total * 2, 14))
+              : (total > 12 ? 12 : Math.min(total * 3.5, 28));
             const angulo = posNorm * anguloMaximo;
-            const arcoY = Math.round(posNorm * posNorm * 32);
+            const arcoY = Math.round(posNorm * posNorm * (isPortrait ? 14 : 32));
 
             return (
               <Carta
