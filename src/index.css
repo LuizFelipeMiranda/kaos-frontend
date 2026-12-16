@@ -2810,11 +2810,16 @@ a.btn:active {
   paint-order: stroke fill;
 }
 
-/* Contador de compras acumuladas: fundo roxo, texto branco e mais abaixo */
+/* Contador de compras acumuladas: centralizado logo acima da carta central */
 .contador-compra-mesa {
   background-color: rgb(155, 89, 182) !important;
   color: #ffffff !important;
-  top: 64% !important;
+  top: -16px !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  width: fit-content !important;
+  transform: none;
 }
 
 .contador-compra-numero {
@@ -2823,9 +2828,10 @@ a.btn:active {
 
 @media (max-width: 768px) and (orientation: portrait) {
   .contador-compra-mesa {
-    top: 72% !important;
-    right: -20px !important;
-    transform: translateY(-50%) !important;
+    top: -14px !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
   }
 
   .carta-paginacao-miolo svg {
@@ -2840,7 +2846,10 @@ a.btn:active {
 
 @media (max-height: 500px) and (orientation: landscape) {
   .contador-compra-mesa {
-    top: 64% !important;
+    top: -12px !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
   }
 
   .carta-paginacao-miolo svg {
