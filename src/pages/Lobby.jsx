@@ -2,10 +2,17 @@ import { useState } from 'react';
 import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
-  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar, Target
+  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank,
+  Cards, Lightning, Heart, Code, ChartBar, Target, GameController, Storefront, Backpack
 } from '@phosphor-icons/react';
 import { Carta } from '../components/Carta';
 import { FichaIcon } from '../components/FichaIcon';
+import {
+  EQUIPADO_PADRAO,
+  obterItemCosmetico,
+  usuarioEhVip,
+  gerarUrlAvatar
+} from '../data/catalogoCosmeticos';
 
 export default function Lobby(props) {
   const {
@@ -20,11 +27,13 @@ export default function Lobby(props) {
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate,
     nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
     perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle, resgatarMissao,
+    onAbrirLoja, onAbrirInventario,
     modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada,
     rankingTemporada = { temporada: '', jogadores: [], carregando: true }
   } = props;
 
   const [linkCopiado, setLinkCopiado] = useState(false);
+  const [modalJogarAberto, setModalJogarAberto] = useState(false);
   const [modalCriarLigaAberto, setModalCriarLigaAberto] = useState(false);
   const [inputNomeLiga, setInputNomeLiga] = useState('');
 
@@ -39,10 +48,16 @@ export default function Lobby(props) {
   const [modalCreditosAberto, setModalCreditosAberto] = useState(false);
   const [abaRegras, setAbaRegras] = useState('basico');
 
+  const ehVip = usuarioEhVip(perfilUsuario);
+  const equipado = { ...EQUIPADO_PADRAO, ...(perfilUsuario?.equipado || {}) };
+  const molduraEquipada = obterItemCosmetico(equipado.moldura);
+
   const missoes = perfilUsuario?.missoes || {};
   const temMissaoPronta = Boolean(perfilUsuario) && (
     ([2, 5, 7].some((meta, i) => (missoes.vitoriasDiarias || 0) >= meta && !(missoes.diariasResgatadas || []).includes(`d${i + 1}`))) ||
-    (!missoes.semanalResgatada && ((missoes.vitoriasKaosSemanal || 0) >= 15 || (missoes.torneiosVencidosSemanal || 0) >= 3))
+    (!missoes.semanalResgatada && ((missoes.vitoriasKaosSemanal || 0) >= 15 || (missoes.torneiosVencidosSemanal || 0) >= 3)) ||
+    (ehVip && (missoes.vitoriasQualquerDiaria || 0) >= 3 && !(missoes.diariasResgatadas || []).includes('vd1')) ||
+    (ehVip && (missoes.vitoriasQualquerSemanal || 0) >= 10 && !missoes.semanalVipResgatada)
   );
 
   const obterInfoTemporada = () => {
@@ -108,6 +123,7 @@ export default function Lobby(props) {
       setTimeout(() => setErro(''), 3000);
       return;
     }
+    setModalJogarAberto(false);
     setInputNomeLiga('');
     setModalCriarLigaAberto(true);
   };
@@ -118,6 +134,7 @@ export default function Lobby(props) {
       setTimeout(() => setErro(''), 4000);
       return;
     }
+    setModalJogarAberto(false);
     setRegrasRanKaos('kaos');
     setFormatoRanKaos('pvp');
     setModalRanKaosAberto(true);
@@ -149,8 +166,13 @@ export default function Lobby(props) {
                 </div>
               )}
               <div>
-                <div style={{ fontWeight: '900', fontSize: '15px', color: '#2c3e50', lineHeight: 1.15 }}>
-                  {perfilUsuario.nome}
+                <div style={{ fontWeight: '900', fontSize: '15px', color: '#2c3e50', lineHeight: 1.15, display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                  <span>{perfilUsuario.nome}</span>
+                  {ehVip && (
+                    <span className="badge-vip">
+                      <Crown size={11} weight="fill" /> VIP
+                    </span>
+                  )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px', flexWrap: 'wrap' }}>
                   <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
@@ -160,7 +182,7 @@ export default function Lobby(props) {
                     {perfilUsuario.patente || 'Bronze'} ({perfilUsuario.elo || 0} pts)
                   </span>
                   <span style={{ backgroundColor: '#fff8db', color: '#000', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    <FichaIcon size={14} /> {perfilUsuario.fichas || 0}
+                    <FichaIcon size={14} /> {(perfilUsuario.fichas || 0).toLocaleString('pt-BR')}
                   </span>
                 </div>
               </div>
@@ -201,9 +223,9 @@ export default function Lobby(props) {
     </div>
   );
 
-  const renderBotoesTopo = (mostrarRanking = true) => (
+  const renderBotoesTopo = (mostrarExtras = true) => (
     <div className="home-botoes-topo">
-      {mostrarRanking && (
+      {mostrarExtras && (
         <>
           <button
             onClick={() => setModalMissoesAberto(true)}
@@ -253,7 +275,7 @@ export default function Lobby(props) {
     >
       {!minhaSala ? (
         <>
-          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | ÍCONES */}
+          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | 4 ÍCONES */}
           <div className="home-header">
             <h1 className="logo-kaos home-logo">
               <div className="carta-k-logo k-animado">K</div>AOS
@@ -266,18 +288,20 @@ export default function Lobby(props) {
             {renderBotoesTopo()}
           </div>
 
-          {/* CORPO DA PÁGINA INICIAL: PERFIL/SALA À ESQUERDA | MODOS À DIREITA */}
+          {/* CORPO DA PÁGINA INICIAL: AVATAR/NOME/CÓDIGO À ESQUERDA | JOGAR / LOJA / INVENTÁRIO À DIREITA */}
           <div className="home-main">
             <div className="home-col-esquerda">
               <div className="avatar-seletor-container" style={{ marginBottom: '10px' }}>
                 <h3 style={{ margin: '0 0 8px 0', fontSize: '18px' }}>{t.seuAvatar}</h3>
-                <div className="avatar-display home-avatar" onClick={roletarAvatar}>
-                  <img
-                    src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${meuAvatarSeed}`}
-                    width="100%"
-                    height="100%"
-                    alt="Avatar"
-                  />
+                <div className={`avatar-moldura-wrap ${molduraEquipada?.classeCss || 'moldura-padrao'}`}>
+                  <div className="avatar-display home-avatar" onClick={roletarAvatar}>
+                    <img
+                      src={gerarUrlAvatar(meuAvatarSeed, equipado.avatar)}
+                      width="100%"
+                      height="100%"
+                      alt="Avatar"
+                    />
+                  </div>
                 </div>
                 <p style={{ fontSize: '12px', color: '#7f8c8d', margin: '6px 0 0 0', fontWeight: 'bold' }}>
                   Clique para alterar
@@ -318,16 +342,26 @@ export default function Lobby(props) {
             </div>
 
             <div className="home-col-acoes">
-              <button className="btn btn-verde home-btn-principal" onClick={criarSala}>
-                {t.criarSala}
+              <button
+                className="btn btn-verde home-btn-principal"
+                onClick={() => setModalJogarAberto(true)}
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
+              >
+                <GameController size={26} weight="fill" /> Jogar
               </button>
 
-              <button className="btn btn-vermelho home-btn-secundario" onClick={abrirModalRanKaos}>
-                <Sword size={24} weight="fill" /> RanKaos
+              <button
+                className="btn btn-vermelho home-btn-secundario"
+                onClick={onAbrirLoja}
+              >
+                <Storefront size={24} weight="fill" /> Loja
               </button>
 
-              <button className="btn btn-amarelo home-btn-liga" onClick={abrirModalLiga}>
-                <Trophy size={24} weight="fill" /> Liga do Kaos
+              <button
+                className="btn btn-amarelo home-btn-liga"
+                onClick={() => onAbrirInventario('frente')}
+              >
+                <Backpack size={24} weight="fill" /> Inventário
               </button>
             </div>
           </div>
@@ -363,7 +397,7 @@ export default function Lobby(props) {
               <button
                 type="button"
                 className="home-footer-link"
-                onClick={() => {}}
+                onClick={() => setModalRegrasAberto(true)}
               >
                 Como jogar?
               </button>
@@ -442,7 +476,7 @@ export default function Lobby(props) {
                 </div>
               )}
 
-              {/* CAIXA DE CONFIGURAÇÕES (EDITÁVEL PARA O HOST OU LEITURA PARA CONVIDADOS / RANKAOS / LIGA) */}
+              {/* CAIXA DE CONFIGURAÇÕES */}
               {podeEditarConfig ? (
                 <div className="sala-config-box">
                   <div className="sala-config-colunas">
@@ -606,6 +640,8 @@ export default function Lobby(props) {
                     corEquipeLobby = cores[index % deslocamento];
                   }
 
+                  const molduraJog = obterItemCosmetico(jogador.moldura || 'moldura_padrao');
+
                   return (
                     <div
                       key={jogador.id}
@@ -631,12 +667,31 @@ export default function Lobby(props) {
                         </div>
                       )}
 
-                      <div style={{ padding: '4px', borderRadius: '50%', backgroundColor: corEquipeLobby !== 'transparent' ? corEquipeLobby : '#ecf0f1', marginBottom: '8px' }}>
-                        <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${jogador.avatar}`} width="64" height="64" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
+                      <div
+                        className={`avatar-moldura-wrap ${molduraJog?.classeCss || 'moldura-padrao'}`}
+                        style={{ marginBottom: '8px' }}
+                      >
+                        <div style={{ padding: corEquipeLobby !== 'transparent' ? '4px' : '0px', borderRadius: '50%', backgroundColor: corEquipeLobby !== 'transparent' ? corEquipeLobby : 'transparent' }}>
+                          <img
+                            src={gerarUrlAvatar(jogador.avatar, jogador.avatarEstilo || 'avatar_padrao')}
+                            width="64"
+                            height="64"
+                            style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }}
+                            alt="Avatar"
+                          />
+                        </div>
                       </div>
 
-                      <span style={{ fontSize: '17px', fontWeight: '900', textAlign: 'center', lineHeight: '1.15' }}>
-                        {jogador.nome} {jogador.id === socket.id && <span style={{ color: '#3498db', display: 'block', fontSize: '13px' }}>{t.voce}</span>}
+                      <span style={{ fontSize: '17px', fontWeight: '900', textAlign: 'center', lineHeight: '1.15', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                          {jogador.nome}
+                          {jogador.ehVip && (
+                            <span className="badge-vip" style={{ fontSize: '9.5px', padding: '1px 5px' }}>
+                              <Crown size={10} weight="fill" /> VIP
+                            </span>
+                          )}
+                        </span>
+                        {jogador.id === socket.id && <span style={{ color: '#3498db', fontSize: '13px' }}>{t.voce}</span>}
                       </span>
 
                       {jogador.logado && (
@@ -682,7 +737,7 @@ export default function Lobby(props) {
                   );
                 })}
 
-                {/* CARD DE ADICIONAR BOT (IMITANDO O CARD DO BOT NO PRÓXIMO SLOT LIVRE) */}
+                {/* CARD DE ADICIONAR BOT */}
                 {!modoRanqueada && jogadores[0]?.id === socket.id && jogadores.length < 6 && !ligaFinalizada && (
                   <button
                     type="button"
@@ -739,10 +794,61 @@ export default function Lobby(props) {
         </div>
       )}
 
-      {/* MODAL DE MISSÕES DIÁRIAS E SEMANAIS */}
+      {/* MODAL DE ESCOLHA DO MODO DE JOGO (BOTÃO JOGAR) */}
+      {modalJogarAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1270, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '90%', maxWidth: '420px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000', padding: '24px' }}>
+            <h2 style={{ marginTop: 0, marginBottom: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#27ae60' }}>
+              <GameController size={28} weight="fill" /> Escolha o Modo
+            </h2>
+            <p style={{ fontSize: '13px', fontWeight: 'bold', color: '#7f8c8d', margin: '0 0 18px 0' }}>
+              Como você quer jogar hoje?
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <button
+                className="btn btn-verde"
+                style={{ width: '100%', margin: 0, padding: '14px 18px', fontSize: '18px' }}
+                onClick={() => {
+                  setModalJogarAberto(false);
+                  criarSala();
+                }}
+              >
+                {t.criarSala}
+              </button>
+
+              <button
+                className="btn btn-vermelho"
+                style={{ width: '100%', margin: 0, padding: '14px 18px', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                onClick={abrirModalRanKaos}
+              >
+                <Sword size={22} weight="fill" /> RanKaos (Ranqueada)
+              </button>
+
+              <button
+                className="btn btn-amarelo"
+                style={{ width: '100%', margin: 0, padding: '14px 18px', fontSize: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                onClick={abrirModalLiga}
+              >
+                <Trophy size={22} weight="fill" /> Liga do Kaos (Torneio)
+              </button>
+            </div>
+
+            <button
+              className="btn btn-cinza"
+              onClick={() => setModalJogarAberto(false)}
+              style={{ marginTop: '16px', width: '100%', marginLeft: 0, marginRight: 0 }}
+            >
+              {t.fechar}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE MISSÕES DIÁRIAS E SEMANAIS (+ EXTRAS VIP) */}
       {modalMissoesAberto && (
         <div className="modal-overlay" style={{ zIndex: 1260, backdropFilter: 'blur(5px)' }}>
-          <div className="modal-content" style={{ width: '92%', maxWidth: '500px', maxHeight: '85vh', overflowY: 'auto', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000', textAlign: 'left' }}>
+          <div className="modal-content" style={{ width: '92%', maxWidth: '520px', maxHeight: '85vh', overflowY: 'auto', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000', textAlign: 'left' }}>
             <h2 style={{ marginTop: 0, marginBottom: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#27ae60' }}>
               <Target size={28} weight="bold" /> Missões
             </h2>
@@ -756,12 +862,12 @@ export default function Lobby(props) {
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '16px', fontSize: '14px', fontWeight: '900' }}>
                   <span>Seu saldo:</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#fff8db', border: '2.5px solid #000', borderRadius: '10px', padding: '3px 10px', boxShadow: '2px 2px 0 #000' }}>
-                    <FichaIcon size={18} /> {perfilUsuario.fichas || 0} Fichas
+                    <FichaIcon size={18} /> {(perfilUsuario.fichas || 0).toLocaleString('pt-BR')} Fichas
                   </span>
                 </div>
 
                 <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#2980b9' }}>Missões Diárias (50 fichas cada)</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                   {[
                     { id: 'd1', meta: 2, titulo: 'Vença 2 partidas (Casual ou Torneio)', fichas: 50, xp: 30 },
                     { id: 'd2', meta: 5, titulo: 'Vença 5 partidas (Casual ou Torneio)', fichas: 50, xp: 40 },
@@ -806,7 +912,7 @@ export default function Lobby(props) {
                   const pct = Math.max(Math.round((atualKaos / 15) * 100), Math.round((atualTorneios / 3) * 100));
 
                   return (
-                    <div className="missao-card" style={{ backgroundColor: '#faf5ff', borderColor: '#8e44ad' }}>
+                    <div className="missao-card" style={{ backgroundColor: '#faf5ff', borderColor: '#8e44ad', marginBottom: '16px' }}>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: '900', fontSize: '13.5px', color: '#2c3e50' }}>
                           Vença 15 partidas (Kaos / Aleatório) OU 3 Torneios
@@ -830,6 +936,70 @@ export default function Lobby(props) {
                     </div>
                   );
                 })()}
+
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#d35400', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Crown size={18} weight="fill" color="#f39c12" /> Missões Extras VIP
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {[
+                    {
+                      id: 'vd1',
+                      meta: 3,
+                      atual: Math.min(missoes.vitoriasQualquerDiaria || 0, 3),
+                      resgatada: (missoes.diariasResgatadas || []).includes('vd1'),
+                      titulo: 'Diária VIP: Vença 3 partidas em qualquer modo',
+                      fichas: 100,
+                      xp: 50
+                    },
+                    {
+                      id: 'vs1',
+                      meta: 10,
+                      atual: Math.min(missoes.vitoriasQualquerSemanal || 0, 10),
+                      resgatada: Boolean(missoes.semanalVipResgatada),
+                      titulo: 'Semanal VIP: Vença 10 partidas em qualquer modo',
+                      fichas: 500,
+                      xp: 200
+                    }
+                  ].map((m) => {
+                    const pronta = ehVip && m.atual >= m.meta && !m.resgatada;
+                    const pct = Math.round((m.atual / m.meta) * 100);
+                    return (
+                      <div key={m.id} className="missao-card" style={{ backgroundColor: '#fffdf0', borderColor: '#f39c12', opacity: ehVip ? 1 : 0.78 }}>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: '900', fontSize: '13.5px', color: '#2c3e50' }}>{m.titulo}</div>
+                          <div style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#7f8c8d', margin: '3px 0' }}>
+                            {ehVip ? `Progresso: ${m.atual}/${m.meta} • +${m.xp} XP` : 'Exclusivo para assinantes do Passe VIP'}
+                          </div>
+                          <div className="missao-barra-bg">
+                            <div className="missao-barra-fill" style={{ width: `${ehVip ? pct : 0}%`, backgroundColor: m.resgatada ? '#95a5a6' : '#f39c12' }} />
+                          </div>
+                        </div>
+
+                        {!ehVip ? (
+                          <button
+                            className="btn btn-pequeno btn-amarelo"
+                            onClick={() => {
+                              setModalMissoesAberto(false);
+                              onAbrirLoja();
+                            }}
+                            style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                          >
+                            <Lock size={14} weight="bold" /> VIP
+                          </button>
+                        ) : (
+                          <button
+                            className={`btn btn-pequeno ${m.resgatada ? 'btn-cinza' : pronta ? 'btn-verde' : 'btn-amarelo'}`}
+                            disabled={!pronta}
+                            onClick={() => resgatarMissao(m.id)}
+                            style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '4px', opacity: (!pronta && !m.resgatada) ? 0.65 : 1 }}
+                          >
+                            {m.resgatada ? 'Resgatada' : (<><FichaIcon size={15} /> {pronta ? 'Resgatar' : `+${m.fichas}`}</>)}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </>
             )}
 
@@ -882,8 +1052,13 @@ export default function Lobby(props) {
                         >
                           {idx + 1}º
                         </span>
-                        <span className="home-ranking-nome" title={jog.nome}>
+                        <span className="home-ranking-nome" title={jog.nome} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                           {jog.nome}
+                          {jog.ehVip && (
+                            <span className="badge-vip" style={{ fontSize: '9px', padding: '1px 5px' }}>
+                              <Crown size={9} weight="fill" /> VIP
+                            </span>
+                          )}
                         </span>
                       </div>
 
@@ -1179,13 +1354,12 @@ export default function Lobby(props) {
 
               <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '14px', padding: '12px' }}>
                 <div style={{ fontWeight: '900', fontSize: '15px', marginBottom: '4px' }}>
-                  Avatares (CC BY 4.0)
+                  Avatares (DiceBear)
                 </div>
                 <div>
-                  Estilo <strong>Adventurer Neutral</strong> criado por <strong>Lisa Wischofsky</strong>, gerado via{' '}
-                  <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>DiceBear</a>.
-                  Licenciado sob{' '}
-                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>CC BY 4.0</a>.
+                  Estilos gerados via{' '}
+                  <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>DiceBear</a>{' '}
+                  (Adventurer Neutral, Bottts Neutral, Pixel Art Neutral e Lorelei Neutral — licenças CC BY 4.0 / CC0).
                 </div>
               </div>
 
