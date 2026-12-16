@@ -199,6 +199,11 @@ function App() {
     }
   };
 
+  const resgatarMissao = (missaoId) => {
+    if (!perfilUsuario?.uid) return;
+    socket.emit('resgatar_missao', { uid: perfilUsuario.uid, missaoId });
+  };
+
   useEffect(() => {
     let interval;
     if (jogoIniciado && !vencedor && !campeoesLiga) {
@@ -284,6 +289,18 @@ function App() {
       setPerfilUsuario(perfil);
       setCarregandoAuth(false);
       setNome((nomeAtual) => nomeAtual || perfil?.nome || '');
+    });
+
+    socket.on('missoes_atualizadas', (missoes) => {
+      setPerfilUsuario((prev) => (prev ? { ...prev, missoes } : prev));
+    });
+
+    socket.on('missao_resgatada', (res) => {
+      if (res.perfilAtualizado) {
+        setPerfilUsuario((prev) => ({ ...prev, ...res.perfilAtualizado }));
+      }
+      setErro(`+${res.fichasGanhas} Fichas e +${res.xpGanho} XP resgatados!`);
+      setTimeout(() => setErro(''), 3500);
     });
 
     socket.on('xp_ganho', (dadosXp) => {
@@ -563,7 +580,8 @@ function App() {
     });
 
     return () => {
-      socket.off('perfil_atualizado'); socket.off('xp_ganho'); socket.off('elo_atualizado');
+      socket.off('perfil_atualizado'); socket.off('missoes_atualizadas'); socket.off('missao_resgatada');
+      socket.off('xp_ganho'); socket.off('elo_atualizado');
       socket.off('ranking_temporada_atualizado');
       socket.off('status_fila_ranqueada'); socket.off('partida_ranqueada_encontrada'); socket.off('retornou_pre_lobby_ranqueada');
       socket.off('sala_criada'); socket.off('entrou_na_sala'); socket.off('config_sala_atualizada'); socket.off('atualizar_jogadores');
@@ -773,7 +791,7 @@ function App() {
     adicionarBot, sairDaSala, expulsarJogador, handleSort, dragItem, dragOverItem, modalRegrasAberto, setModalRegrasAberto, modalConfigAberto,
     setModalConfigAberto, musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos, setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
-    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle, resgatarMissao,
     modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada, rankingTemporada
   };
 
