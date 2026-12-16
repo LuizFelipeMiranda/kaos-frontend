@@ -9,33 +9,136 @@ import {
   HashIcon
 } from '@phosphor-icons/react';
 
-const PALETA_CARTAS = {
-  vermelho: {
-    fundo: '#e63946',
-    pontos: '#b71c2b',
-    simbolo: '#e63946'
+const PALETAS_FRENTE = {
+  frente_padrao: {
+    classeCss: 'tema-frente-padrao',
+    explosaoFill: '#ffffff',
+    explosaoStroke: '#000000',
+    explosaoSombra: '#000000',
+    cantoCor: '#ffffff',
+    cores: {
+      vermelho: { fundo: '#e63946', pontos: '#b71c2b', simbolo: '#e63946' },
+      azul: { fundo: '#1e88e5', pontos: '#125ea3', simbolo: '#1e88e5' },
+      verde: { fundo: '#2ecc71', pontos: '#1d9750', simbolo: '#27ae60' },
+      amarelo: { fundo: '#f7ca18', pontos: '#cca100', simbolo: '#f7ca18' },
+      preto: { fundo: '#22262e', pontos: '#111419', simbolo: '#9b59b6' }
+    }
   },
-  azul: {
-    fundo: '#1e88e5',
-    pontos: '#125ea3',
-    simbolo: '#1e88e5'
+
+  frente_noite: {
+    classeCss: 'tema-frente-noite',
+    explosaoFill: '#151821',
+    explosaoSombra: '#000000',
+    cantoCor: '#f1f5f9',
+    cores: {
+      vermelho: { fundo: '#8c1d28', pontos: '#590d16', simbolo: '#ff5c6a', explosaoStroke: '#ff4d5a' },
+      azul: { fundo: '#124880', pontos: '#0a2b4f', simbolo: '#4db2ff', explosaoStroke: '#38a3ff' },
+      verde: { fundo: '#146338', pontos: '#0b3d22', simbolo: '#3ee685', explosaoStroke: '#2ecc71' },
+      amarelo: { fundo: '#8f6d00', pontos: '#5c4600', simbolo: '#ffe066', explosaoStroke: '#ffd43b' },
+      preto: { fundo: '#1b1026', pontos: '#0d0714', simbolo: '#d896ff', explosaoStroke: '#c77dff' }
+    }
   },
-  verde: {
-    fundo: '#2ecc71',
-    pontos: '#1d9750',
-    simbolo: '#27ae60'
+
+  frente_neon: {
+    classeCss: 'tema-frente-neon',
+    explosaoFill: '#090b12',
+    explosaoSombra: '#000000',
+    cores: {
+      vermelho: { fundo: '#2b0816', pontos: '#ff1e56', simbolo: '#ff2a6d', explosaoStroke: '#ff2a6d', cantoCor: '#ff85a8' },
+      azul: { fundo: '#061f33', pontos: '#00e5ff', simbolo: '#00f0ff', explosaoStroke: '#00f0ff', cantoCor: '#80f7ff' },
+      verde: { fundo: '#06291a', pontos: '#00ff88', simbolo: '#05ffa1', explosaoStroke: '#05ffa1', cantoCor: '#8cffd1' },
+      amarelo: { fundo: '#2e2404', pontos: '#ffe600', simbolo: '#fff01f', explosaoStroke: '#fff01f', cantoCor: '#fff799' },
+      preto: { fundo: '#19092e', pontos: '#d500f9', simbolo: '#e040fb', explosaoStroke: '#e040fb', cantoCor: '#f39cff' }
+    }
   },
-  amarelo: {
-    fundo: '#f7ca18',
-    pontos: '#cca100',
-    simbolo: '#f7ca18'
+
+  frente_ouro: {
+    classeCss: 'tema-frente-ouro',
+    explosaoFill: '#fff9db',
+    explosaoStroke: '#9a6f00',
+    explosaoSombra: '#000000',
+    cantoCor: '#fff9db',
+    cores: {
+      vermelho: { fundo: '#b81d2c', pontos: '#f1c40f', simbolo: '#c02434' },
+      azul: { fundo: '#155fa0', pontos: '#f1c40f', simbolo: '#1565c0' },
+      verde: { fundo: '#1a7a42', pontos: '#f1c40f', simbolo: '#1e874b' },
+      amarelo: { fundo: '#cca000', pontos: '#fff3b0', simbolo: '#b8860b' },
+      preto: { fundo: '#1c1c1c', pontos: '#f1c40f', simbolo: '#d4a000' }
+    }
   },
-  preto: {
-    fundo: '#22262e',
-    pontos: '#111419',
-    simbolo: '#9b59b6'
+
+  frente_vip_imperial: {
+    classeCss: 'tema-frente-vip',
+    explosaoFill: '#16141a',
+    explosaoStroke: '#f1c40f',
+    explosaoSombra: '#000000',
+    cantoCor: '#ffeaa7',
+    temCoroa: true,
+    cores: {
+      vermelho: { fundo: '#9e192d', pontos: '#f1c40f', simbolo: '#ff6b7a' },
+      azul: { fundo: '#123c7d', pontos: '#f1c40f', simbolo: '#5dade2' },
+      verde: { fundo: '#115e3b', pontos: '#f1c40f', simbolo: '#58d68d' },
+      amarelo: { fundo: '#b58100', pontos: '#fff3b0', simbolo: '#ffd700' },
+      preto: { fundo: '#1c1427', pontos: '#f1c40f', simbolo: '#f1c40f' }
+    }
   }
 };
+
+const TEMAS_VERSO = {
+  verso_padrao: {
+    classeCss: 'tema-verso-padrao',
+    fundo: '#bdc3c7',
+    pontos: '#95a5a6',
+    corK: '#7f8c8d',
+    temCoroa: false
+  },
+  verso_carbono: {
+    classeCss: 'tema-verso-carbono',
+    fundo: '#1c2028',
+    pontos: '#0f1217',
+    corK: '#ff4757',
+    temCoroa: false
+  },
+  verso_galaxia: {
+    classeCss: 'tema-verso-galaxia',
+    fundo: '#1b1145',
+    pontos: '#7c4dff',
+    corK: '#00e5ff',
+    temCoroa: false
+  },
+  verso_realeza: {
+    classeCss: 'tema-verso-realeza',
+    fundo: '#6b0f1a',
+    pontos: '#d4a000',
+    corK: '#f7ca18',
+    temCoroa: true
+  },
+  verso_vip_imperial: {
+    classeCss: 'tema-verso-vip',
+    fundo: '#141218',
+    pontos: '#f1c40f',
+    corK: '#ffd700',
+    temCoroa: true
+  }
+};
+
+function CoroaMiniSvg({ cor = '#f1c40f', size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={cor}
+      stroke="#000"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ display: 'block' }}
+    >
+      <path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z" />
+    </svg>
+  );
+}
 
 function renderSimbolo(valor, ehCanto = false) {
   const peso = ehCanto ? 'bold' : 'fill';
@@ -61,6 +164,7 @@ function renderSimbolo(valor, ehCanto = false) {
 
 export function Carta({
   carta,
+  tema = 'frente_padrao',
   onClick,
   selecionada = false,
   desabilitada = false,
@@ -76,7 +180,13 @@ export function Carta({
   layout = false
 }) {
   const corChave = carta?.cor || 'preto';
-  const paleta = PALETA_CARTAS[corChave] || PALETA_CARTAS.preto;
+  const temaConfig = PALETAS_FRENTE[tema] || PALETAS_FRENTE.frente_padrao;
+  const paleta = temaConfig.cores[corChave] || temaConfig.cores.preto;
+  const corExplosaoFill = paleta.explosaoFill || temaConfig.explosaoFill || '#ffffff';
+  const corExplosaoStroke = paleta.explosaoStroke || temaConfig.explosaoStroke || '#000000';
+  const corExplosaoSombra = temaConfig.explosaoSombra || '#000000';
+  const corCanto = paleta.cantoCor || temaConfig.cantoCor || '#ffffff';
+
   const valorTexto = carta?.valor?.toString() || '';
   const ehTextoLongo = valorTexto.length >= 2 && !isNaN(valorTexto.replace('+', ''));
   const precisaSublinhado = valorTexto === '6' || valorTexto === '9';
@@ -84,6 +194,7 @@ export function Carta({
   const classes = [
     'carta-kaos',
     `carta-kaos-${tamanho}`,
+    temaConfig.classeCss,
     selecionada ? 'selecionada' : '',
     desabilitada ? 'desabilitada' : '',
     className
@@ -114,29 +225,34 @@ export function Carta({
         {/* Textura de pontinhos (Halftone) no mesmo tom da carta */}
         <div className="carta-kaos-halftone" />
 
+        {/* Coroa sutil exclusiva do tema VIP Imperial */}
+        {temaConfig.temCoroa && (
+          <div className="carta-kaos-coroa-topo">
+            <CoroaMiniSvg size={tamanho === 'mini' ? 11 : 14} />
+          </div>
+        )}
+
         {/* Canto Superior Esquerdo */}
-        <div className="carta-kaos-canto topo-esquerdo">
+        <div className="carta-kaos-canto topo-esquerdo" style={{ color: corCanto }}>
           {renderSimbolo(valorTexto, true)}
         </div>
 
-        {/* Explosão Pop Art Padronizada (sem borda amarela) */}
+        {/* Explosão Pop Art Padronizada */}
         <svg
           className="carta-kaos-explosao"
           viewBox="0 0 100 140"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {/* Sombra dura estilo HQ */}
           <polygon
             points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
-            fill="#000000"
+            fill={corExplosaoSombra}
             transform="translate(3, 4)"
           />
-          {/* Explosão branca limpa com contorno preto */}
           <polygon
             points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
-            fill="#ffffff"
-            stroke="#000000"
+            fill={corExplosaoFill}
+            stroke={corExplosaoStroke}
             strokeWidth="3.8"
             strokeLinejoin="miter"
           />
@@ -153,7 +269,7 @@ export function Carta({
         </div>
 
         {/* Canto Inferior Direito (invertido) */}
-        <div className="carta-kaos-canto baixo-direito">
+        <div className="carta-kaos-canto baixo-direito" style={{ color: corCanto }}>
           {renderSimbolo(valorTexto, true)}
         </div>
       </div>
@@ -162,30 +278,39 @@ export function Carta({
 }
 
 export function CartaVerso({
+  tema = 'verso_padrao',
   onClick,
-  tamanho = 'mesa', // 'mesa' | 'oponente'
+  tamanho = 'mesa', // 'mesa' | 'mao' | 'mini'
   className = '',
   style = {},
   ativo = false
 }) {
+  const temaConfig = TEMAS_VERSO[tema] || TEMAS_VERSO.verso_padrao;
+
   return (
     <motion.div
       whileHover={ativo ? { scale: 1.06, rotate: -2 } : undefined}
       whileTap={ativo ? { scale: 0.94 } : undefined}
       onClick={onClick}
-      className={`carta-kaos carta-kaos-${tamanho} carta-kaos-verso ${className}`}
+      className={`carta-kaos carta-kaos-${tamanho} carta-kaos-verso ${temaConfig.classeCss} ${className}`}
       style={{ cursor: ativo ? 'pointer' : 'default', ...style }}
     >
       <div
         className="carta-kaos-miolo"
         style={{
-          backgroundColor: '#bdc3c7',
-          '--cor-halftone': '#95a5a6'
+          backgroundColor: temaConfig.fundo,
+          '--cor-halftone': temaConfig.pontos
         }}
       >
         <div className="carta-kaos-halftone" />
-        <div className="carta-kaos-centro" style={{ color: '#7f8c8d' }}>
-          <span>K</span>
+
+        <div className="carta-verso-conteudo">
+          {temaConfig.temCoroa && (
+            <CoroaMiniSvg cor="#ffd700" size={tamanho === 'mini' ? 14 : 20} />
+          )}
+          <div className="carta-kaos-centro" style={{ color: temaConfig.corK }}>
+            <span>K</span>
+          </div>
         </div>
       </div>
     </motion.div>
