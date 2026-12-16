@@ -2,9 +2,10 @@ import { useState } from 'react';
 import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
-  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar
+  GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank, Cards, Lightning, Heart, Code, ChartBar, Target
 } from '@phosphor-icons/react';
 import { Carta } from '../components/Carta';
+import { FichaIcon } from '../components/FichaIcon';
 
 export default function Lobby(props) {
   const {
@@ -18,7 +19,7 @@ export default function Lobby(props) {
     setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate,
     nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
-    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle,
+    perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle, resgatarMissao,
     modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada,
     rankingTemporada = { temporada: '', jogadores: [], carregando: true }
   } = props;
@@ -32,10 +33,17 @@ export default function Lobby(props) {
   const [regrasRanKaos, setRegrasRanKaos] = useState('kaos');
   const [formatoRanKaos, setFormatoRanKaos] = useState('pvp');
 
-  // Estados dos modais de Ranking, Créditos e abas do Livro de Regras
+  // Estados dos modais de Ranking, Missões, Créditos e abas do Livro de Regras
   const [modalRankingAberto, setModalRankingAberto] = useState(false);
+  const [modalMissoesAberto, setModalMissoesAberto] = useState(false);
   const [modalCreditosAberto, setModalCreditosAberto] = useState(false);
   const [abaRegras, setAbaRegras] = useState('basico');
+
+  const missoes = perfilUsuario?.missoes || {};
+  const temMissaoPronta = Boolean(perfilUsuario) && (
+    ([2, 5, 7].some((meta, i) => (missoes.vitoriasDiarias || 0) >= meta && !(missoes.diariasResgatadas || []).includes(`d${i + 1}`))) ||
+    (!missoes.semanalResgatada && ((missoes.vitoriasKaosSemanal || 0) >= 15 || (missoes.torneiosVencidosSemanal || 0) >= 3))
+  );
 
   const obterInfoTemporada = () => {
     const agora = new Date();
@@ -151,6 +159,9 @@ export default function Lobby(props) {
                   <span style={{ ...getEstiloPatente(perfilUsuario.patente || 'Bronze'), fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000' }}>
                     {perfilUsuario.patente || 'Bronze'} ({perfilUsuario.elo || 0} pts)
                   </span>
+                  <span style={{ backgroundColor: '#fff8db', color: '#000', fontSize: '11px', fontWeight: '900', padding: '2px 7px', borderRadius: '8px', border: '2px solid #000', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <FichaIcon size={14} /> {perfilUsuario.fichas || 0}
+                  </span>
                 </div>
               </div>
             </div>
@@ -190,17 +201,29 @@ export default function Lobby(props) {
     </div>
   );
 
-const renderBotoesTopo = (mostrarRanking = true) => (
+  const renderBotoesTopo = (mostrarRanking = true) => (
     <div className="home-botoes-topo">
       {mostrarRanking && (
-        <button
-          onClick={() => setModalRankingAberto(true)}
-          className="btn-icone-topo"
-          style={{ background: '#ff7a1a' }}
-          title="Ranking RanKaos"
-        >
-          <ChartBar size={26} weight="bold" color="#fff" />
-        </button>
+        <>
+          <button
+            onClick={() => setModalMissoesAberto(true)}
+            className="btn-icone-topo"
+            style={{ background: '#2ecc71', position: 'relative' }}
+            title="Missões Diárias e Semanais"
+          >
+            <Target size={26} weight="bold" color="#fff" />
+            {temMissaoPronta && <span className="badge-notificacao-missao" />}
+          </button>
+
+          <button
+            onClick={() => setModalRankingAberto(true)}
+            className="btn-icone-topo"
+            style={{ background: '#ff7a1a' }}
+            title="Ranking RanKaos"
+          >
+            <ChartBar size={26} weight="bold" color="#fff" />
+          </button>
+        </>
       )}
 
       <button
@@ -230,7 +253,7 @@ const renderBotoesTopo = (mostrarRanking = true) => (
     >
       {!minhaSala ? (
         <>
-          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | 4 ÍCONES */}
+          {/* CABEÇALHO DA PÁGINA INICIAL: LOGO | PERFIL | ÍCONES */}
           <div className="home-header">
             <h1 className="logo-kaos home-logo">
               <div className="carta-k-logo k-animado">K</div>AOS
@@ -347,9 +370,9 @@ const renderBotoesTopo = (mostrarRanking = true) => (
             </div>
           </div>
         </>
-) : (
+      ) : (
         <div className="sala-layout">
-          {/* BOTÕES DO TOPO DIREITO (IGUAL À TELA INICIAL) */}
+          {/* BOTÕES DO TOPO (SEM RANKING E MISSÕES NA SALA) */}
           <div className="sala-topo-botoes">
             {renderBotoesTopo(false)}
           </div>
@@ -560,7 +583,7 @@ const renderBotoesTopo = (mostrarRanking = true) => (
               )}
             </div>
 
-{/* COLUNA DIREITA: HEADER JOGADORES + GRID DE JOGADORES + INICIAR/SAIR */}
+            {/* COLUNA DIREITA: HEADER JOGADORES + GRID DE JOGADORES + INICIAR/SAIR */}
             <div className="sala-col-direita">
               <div className="sala-jogadores-header">
                 <h3 style={{ margin: 0, fontSize: '19px' }}>
@@ -715,6 +738,112 @@ const renderBotoesTopo = (mostrarRanking = true) => (
           </div>
         </div>
       )}
+
+      {/* MODAL DE MISSÕES DIÁRIAS E SEMANAIS */}
+      {modalMissoesAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1260, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '92%', maxWidth: '500px', maxHeight: '85vh', overflowY: 'auto', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000', textAlign: 'left' }}>
+            <h2 style={{ marginTop: 0, marginBottom: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#27ae60' }}>
+              <Target size={28} weight="bold" /> Missões
+            </h2>
+
+            {!perfilUsuario ? (
+              <p style={{ textAlign: 'center', fontWeight: 'bold', color: '#7f8c8d', margin: '20px 0' }}>
+                Faça login com o Google para acompanhar e resgatar suas missões diárias e semanais!
+              </p>
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '16px', fontSize: '14px', fontWeight: '900' }}>
+                  <span>Seu saldo:</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#fff8db', border: '2.5px solid #000', borderRadius: '10px', padding: '3px 10px', boxShadow: '2px 2px 0 #000' }}>
+                    <FichaIcon size={18} /> {perfilUsuario.fichas || 0} Fichas
+                  </span>
+                </div>
+
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#2980b9' }}>Missões Diárias (50 fichas cada)</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '18px' }}>
+                  {[
+                    { id: 'd1', meta: 2, titulo: 'Vença 2 partidas (Casual ou Torneio)', fichas: 50, xp: 30 },
+                    { id: 'd2', meta: 5, titulo: 'Vença 5 partidas (Casual ou Torneio)', fichas: 50, xp: 40 },
+                    { id: 'd3', meta: 7, titulo: 'Vença 7 partidas (Casual ou Torneio)', fichas: 50, xp: 50 }
+                  ].map((m) => {
+                    const atual = Math.min(missoes.vitoriasDiarias || 0, m.meta);
+                    const resgatada = (missoes.diariasResgatadas || []).includes(m.id);
+                    const pronta = atual >= m.meta && !resgatada;
+                    const pct = Math.round((atual / m.meta) * 100);
+
+                    return (
+                      <div key={m.id} className="missao-card">
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: '900', fontSize: '13.5px', color: '#2c3e50' }}>{m.titulo}</div>
+                          <div style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#7f8c8d', margin: '3px 0' }}>
+                            Progresso: {atual}/{m.meta} • +{m.xp} XP
+                          </div>
+                          <div className="missao-barra-bg">
+                            <div className="missao-barra-fill" style={{ width: `${pct}%`, backgroundColor: resgatada ? '#95a5a6' : '#2ecc71' }} />
+                          </div>
+                        </div>
+
+                        <button
+                          className={`btn btn-pequeno ${resgatada ? 'btn-cinza' : pronta ? 'btn-verde' : 'btn-amarelo'}`}
+                          disabled={!pronta}
+                          onClick={() => resgatarMissao(m.id)}
+                          style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '4px', opacity: (!pronta && !resgatada) ? 0.65 : 1 }}
+                        >
+                          {resgatada ? 'Resgatada' : (<><FichaIcon size={15} /> {pronta ? 'Resgatar' : `+${m.fichas}`}</>)}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#8e44ad' }}>Missão Semanal (500 fichas)</h3>
+                {(() => {
+                  const atualKaos = Math.min(missoes.vitoriasKaosSemanal || 0, 15);
+                  const atualTorneios = Math.min(missoes.torneiosVencidosSemanal || 0, 3);
+                  const resgatada = Boolean(missoes.semanalResgatada);
+                  const pronta = !resgatada && (atualKaos >= 15 || atualTorneios >= 3);
+                  const pct = Math.max(Math.round((atualKaos / 15) * 100), Math.round((atualTorneios / 3) * 100));
+
+                  return (
+                    <div className="missao-card" style={{ backgroundColor: '#faf5ff', borderColor: '#8e44ad' }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: '900', fontSize: '13.5px', color: '#2c3e50' }}>
+                          Vença 15 partidas (Kaos / Aleatório) OU 3 Torneios
+                        </div>
+                        <div style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#7f8c8d', margin: '3px 0' }}>
+                          Kaos: {atualKaos}/15 • Torneios: {atualTorneios}/3 • +150 XP
+                        </div>
+                        <div className="missao-barra-bg">
+                          <div className="missao-barra-fill" style={{ width: `${pct}%`, backgroundColor: resgatada ? '#95a5a6' : '#9b59b6' }} />
+                        </div>
+                      </div>
+
+                      <button
+                        className={`btn btn-pequeno ${resgatada ? 'btn-cinza' : pronta ? 'btn-roxo' : 'btn-amarelo'}`}
+                        disabled={!pronta}
+                        onClick={() => resgatarMissao('s1')}
+                        style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '4px', opacity: (!pronta && !resgatada) ? 0.65 : 1 }}
+                      >
+                        {resgatada ? 'Resgatada' : (<><FichaIcon size={15} /> {pronta ? 'Resgatar' : '+500'}</>)}
+                      </button>
+                    </div>
+                  );
+                })()}
+              </>
+            )}
+
+            <button
+              className="btn btn-azul"
+              onClick={() => setModalMissoesAberto(false)}
+              style={{ marginTop: '18px', width: '100%', marginLeft: 0, marginRight: 0 }}
+            >
+              {t.fechar}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* MODAL DO RANKING RANKAOS */}
       {modalRankingAberto && (
         <div className="modal-overlay" style={{ zIndex: 1250, backdropFilter: 'blur(5px)' }}>
