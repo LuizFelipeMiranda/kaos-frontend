@@ -2,7 +2,7 @@ import { useMemo, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   HandPalm, Hourglass, Timer, Eye, Scales, Hash,
-  Smiley, Skull, Medal, Trophy, Star, Sword
+  Smiley, Skull, Medal, Trophy, Star, Sword, CaretLeft, CaretRight
 } from '@phosphor-icons/react';
 import { getCorCss, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
 import { Carta, CartaVerso } from '../components/Carta';
@@ -60,6 +60,7 @@ export default function Table(props) {
   } = props;
 
   const mesaControls = useAnimationControls();
+  const [paginaMao, setPaginaMao] = useState(0);
 
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' &&
@@ -89,14 +90,59 @@ export default function Table(props) {
     });
   }, [minhaMao]);
 
-  // Fator de sobreposição dinâmico para o leque caber sempre na tela (inclusive no modo Chefão e mobile)
+  // Paginação da mão exclusiva para o modo vertical no celular
+  const paginasMao = useMemo(() => {
+    if (!isPortrait) {
+      return [cartasOrdenadas];
+    }
+
+    const limite = 8;
+    if (cartasOrdenadas.length <= limite) {
+      return [cartasOrdenadas];
+    }
+
+    const paginas = [];
+    let i = 0;
+    while (i < cartasOrdenadas.length) {
+      const ehPrimeira = paginas.length === 0;
+      const restantes = cartasOrdenadas.length - i;
+
+      if (ehPrimeira) {
+        const qtd = limite - 1;
+        paginas.push(cartasOrdenadas.slice(i, i + qtd));
+        i += qtd;
+      } else if (restantes <= limite - 1) {
+        paginas.push(cartasOrdenadas.slice(i));
+        break;
+      } else {
+        const qtd = limite - 2;
+        paginas.push(cartasOrdenadas.slice(i, i + qtd));
+        i += qtd;
+      }
+    }
+    return paginas;
+  }, [cartasOrdenadas, isPortrait]);
+
+  const paginaSegura = Math.min(paginaMao, Math.max(0, paginasMao.length - 1));
+  const cartasPaginaAtual = paginasMao[paginaSegura] || [];
+  const temPaginaAnterior = isPortrait && paginasMao.length > 1 && paginaSegura > 0;
+  const temProximaPagina = isPortrait && paginasMao.length > 1 && paginaSegura < paginasMao.length - 1;
+
+  // Fator de sobreposição dinâmico para o leque caber sempre na tela
   const fatorSobreposicao = useMemo(() => {
-    const total = cartasOrdenadas.length;
-    if (total <= 6) return 0.08;
-    if (total <= 10) return 0.22;
-    if (total <= 14) return 0.34;
-    return 0.40;
-  }, [cartasOrdenadas.length]);
+    if (!isPortrait) {
+      const total = cartasOrdenadas.length;
+      if (total <= 6) return 0.08;
+      if (total <= 10) return 0.22;
+      if (total <= 14) return 0.34;
+      return 0.40;
+    }
+
+    const totalVisivel = cartasPaginaAtual.length + (temPaginaAnterior ? 1 : 0) + (temProximaPagina ? 1 : 0);
+    if (totalVisivel <= 6) return 0.08;
+    if (totalVisivel <= 8) return 0.22;
+    return 0.28;
+  }, [isPortrait, cartasOrdenadas.length, cartasPaginaAtual.length, temPaginaAnterior, temProximaPagina]);
 
   const getEstiloPatente = (patente) => {
     const estilos = {
@@ -722,21 +768,38 @@ export default function Table(props) {
         </div>
       )}
 
-      {/* MÃO DO JOGADOR EM LEQUE COM ANIMAÇÕES DE COMPRA E DESCARTE */}
+      {/* MÃO DO JOGADOR EM LEQUE (COM PAGINAÇÃO APENAS NO VERTICAL) */}
       <div
         className="mao-container mao-leque"
         style={{ '--fator-sobreposicao': fatorSobreposicao }}
       >
+        {temPaginaAnterior && (
+          <button
+            type="button"
+            className="carta-kaos carta-paginacao"
+            onClick={() => setPaginaMao(Math.max(0, paginaSegura - 1))}
+            title="Mão anterior"
+            style={{ zIndex: 1 }}
+          >
+            <div className="carta-kaos-miolo carta-paginacao-miolo">
+              <CaretLeft size={28} weight="bold" />
+              <span className="carta-paginacao-texto">
+                {paginaSegura}/{paginasMao.length}
+              </span>
+            </div>
+          </button>
+        )}
+
         <AnimatePresence initial={false}>
-          {cartasOrdenadas.map((carta, index) => {
-            const total = cartasOrdenadas.length;
+          {cartasPaginaAtual.map((carta, index) => {
+            const total = cartasPaginaAtual.length;
             const taSelecionada = Boolean(cartasSelecionadas.find(c => c.id === carta.id));
             const posNorm = total <= 1 ? 0 : (index / (total - 1)) - 0.5;
             const anguloMaximo = isPortrait
-              ? (total > 8 ? 6 : Math.min(total * 2, 14))
+              ? (total > 6 ? 6 : Math.min(total * 2, 12))
               : (total > 12 ? 12 : Math.min(total * 3.5, 28));
             const angulo = posNorm * anguloMaximo;
-            const arcoY = Math.round(posNorm * posNorm * (isPortrait ? 14 : 32));
+            const arcoY = Math.round(posNorm * posNorm * (isPortrait ? 12 : 32));
 
             return (
               <Carta
@@ -768,11 +831,28 @@ export default function Table(props) {
                   zIndex: 80
                 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                style={{ zIndex: taSelecionada ? 70 + index : index + 1 }}
+                style={{ zIndex: taSelecionada ? 70 + index : index + 2 }}
               />
             );
           })}
         </AnimatePresence>
+
+        {temProximaPagina && (
+          <button
+            type="button"
+            className="carta-kaos carta-paginacao"
+            onClick={() => setPaginaMao(Math.min(paginasMao.length - 1, paginaSegura + 1))}
+            title="Próxima mão"
+            style={{ zIndex: 40 }}
+          >
+            <div className="carta-kaos-miolo carta-paginacao-miolo">
+              <CaretRight size={28} weight="bold" />
+              <span className="carta-paginacao-texto">
+                {paginaSegura + 2}/{paginasMao.length}
+              </span>
+            </div>
+          </button>
+        )}
       </div>
 
     </div>
