@@ -483,7 +483,12 @@ export default function Table(props) {
 
               <div className="cartas-oponente">
                 {Array.from({ length: Math.min(op.qtdCartas, isPortrait ? 6 : 10) }).map((_, idx) => (
-                  <div key={idx} className="carta-verso">K</div>
+                  <div
+                    key={idx}
+                    className={`carta-verso ${op.temaVerso || 'verso_padrao'}`}
+                  >
+                    K
+                  </div>
                 ))}
               </div>
 
@@ -587,7 +592,7 @@ export default function Table(props) {
                   <Carta
                     key={cartaMesa.id}
                     carta={cartaMesa}
-                    tema={temaFrente}
+                    tema={cartaMesa.temaFrente || 'frente_padrao'}
                     tamanho="mesa"
                     initial={{ y: 110, scale: 1.25, rotate: -10, opacity: 0 }}
                     animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
