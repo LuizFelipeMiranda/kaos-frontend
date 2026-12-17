@@ -3655,3 +3655,29 @@ a.btn:active {
     padding: 10px 6px;
   }
 }
+
+/* --- MINI-VERSOS NA MÃO DOS OPONENTES --- */
+.carta-verso.verso_carbono {
+  background-color: #1c2028;
+  color: #ff4757;
+  border-color: #000;
+}
+
+.carta-verso.verso_galaxia {
+  background: linear-gradient(135deg, #1b1145, #4a148c);
+  color: #00e5ff;
+  border-color: #000;
+}
+
+.carta-verso.verso_realeza {
+  background: linear-gradient(135deg, #6b0f1a, #9e192d);
+  color: #f7ca18;
+  border-color: #d4a000;
+}
+
+.carta-verso.verso_vip_imperial {
+  background: linear-gradient(135deg, #141218, #2b2416);
+  color: #ffd700;
+  border-color: #ffd700;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6), 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
