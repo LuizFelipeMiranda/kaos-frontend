@@ -4,10 +4,13 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth, loginComGoogle, logoutGoogle } from './firebase';
 import { dic } from './utils/dictionary';
 import { gerarSeedAleatoria } from './utils/gameUtils';
+import { gerarUrlAvatar } from './data/catalogoCosmeticos';
 import { DeviceMobile, Skull, Trophy } from '@phosphor-icons/react';
 
 import Lobby from './pages/Lobby';
 import Table from './pages/Table';
+import Loja from './pages/Loja';
+import Inventario from './pages/Inventario';
 
 import musicaTema from './assets/tema.mp3';
 import musicaJogo from './assets/jogo.mp3';
@@ -24,6 +27,12 @@ function App() {
 
   const [nome, setNome] = useState('');
   const [meuAvatarSeed, setMeuAvatarSeed] = useState(() => gerarSeedAleatoria());
+
+  // NAVEGAÇÃO ENTRE LOBBY, LOJA E INVENTÁRIO
+  const [telaAtiva, setTelaAtiva] = useState('lobby'); // 'lobby' | 'loja' | 'inventario'
+  const [categoriaInventario, setCategoriaInventario] = useState('frente');
+  const [comprandoId, setComprandoId] = useState(null);
+  const [equipandoId, setEquipandoId] = useState(null);
 
   // ESTADOS DE CONTA E PROGRESSÃO (FIREBASE)
   const [perfilUsuario, setPerfilUsuario] = useState(null);
@@ -193,6 +202,7 @@ function App() {
       setPerfilUsuario(null);
       setXpGanhoPartida(null);
       setEloResultadoPartida(null);
+      setTelaAtiva('lobby');
     } catch {
       setErro('Erro ao sair da conta.');
       setTimeout(() => setErro(''), 3000);
@@ -202,6 +212,38 @@ function App() {
   const resgatarMissao = (missaoId) => {
     if (!perfilUsuario?.uid) return;
     socket.emit('resgatar_missao', { uid: perfilUsuario.uid, missaoId });
+  };
+
+  const comprarCosmetico = (itemId) => {
+    if (!perfilUsuario?.uid) {
+      setErro('Faça login com o Google para comprar itens na Loja!');
+      setTimeout(() => setErro(''), 3500);
+      return;
+    }
+    setComprandoId(itemId);
+    socket.emit('comprar_cosmetico', { itemId });
+  };
+
+  const equiparCosmetico = (categoria, itemId) => {
+    if (!perfilUsuario?.uid) return;
+    setEquipandoId(itemId);
+    socket.emit('equipar_cosmetico', { categoria, itemId });
+  };
+
+  const handleAssinarVip = () => {
+    if (!perfilUsuario?.uid) {
+      setErro('Faça login com o Google para assinar o Passe VIP!');
+      setTimeout(() => setErro(''), 3500);
+      return;
+    }
+    setErro('O pagamento automático via PIX para o Passe VIP será liberado em breve!');
+    setTimeout(() => setErro(''), 4500);
+  };
+
+  const abrirLoja = () => setTelaAtiva('loja');
+  const abrirInventario = (categoria = 'frente') => {
+    setCategoriaInventario(categoria);
+    setTelaAtiva('inventario');
   };
 
   useEffect(() => {
@@ -303,6 +345,24 @@ function App() {
       setTimeout(() => setErro(''), 3500);
     });
 
+    socket.on('cosmetico_comprado', (res) => {
+      setComprandoId(null);
+      if (res.perfilAtualizado) {
+        setPerfilUsuario((prev) => ({ ...prev, ...res.perfilAtualizado }));
+      }
+      setErro(`Item "${res.nomeItem}" comprado com sucesso!`);
+      setTimeout(() => setErro(''), 3500);
+    });
+
+    socket.on('cosmetico_equipado', (res) => {
+      setEquipandoId(null);
+      if (res.equipado) {
+        setPerfilUsuario((prev) => (prev ? { ...prev, equipado: res.equipado } : prev));
+      }
+      setErro('Cosmético equipado!');
+      setTimeout(() => setErro(''), 2500);
+    });
+
     socket.on('xp_ganho', (dadosXp) => {
       setXpGanhoPartida(dadosXp);
     });
@@ -328,6 +388,7 @@ function App() {
     });
 
     socket.on('partida_ranqueada_encontrada', (dados) => {
+      setTelaAtiva('lobby');
       setPartidaEncontrada(dados);
       setMinhaSala(dados.codigoSala);
       setEmFilaRanqueada(false);
@@ -372,11 +433,15 @@ function App() {
 
     socket.on('sala_criada', (dados) => {
       const codigo = typeof dados === 'string' ? dados : dados.codigo;
+      setTelaAtiva('lobby');
       setMinhaSala(codigo);
       setJogadores([{
         id: socket.id,
         nome: nome || perfilUsuario?.nome || 'Jogador',
         avatar: meuAvatarSeed,
+        avatarEstilo: perfilUsuario?.equipado?.avatar || 'avatar_padrao',
+        moldura: perfilUsuario?.equipado?.moldura || 'moldura_padrao',
+        ehVip: Boolean(perfilUsuario?.vipAte && Number(perfilUsuario.vipAte) > Date.now()),
         vitorias: 0,
         pontos: 0,
         posicaoPodio: null,
@@ -417,6 +482,7 @@ function App() {
     });
 
     socket.on('entrou_na_sala', (codigo) => {
+      setTelaAtiva('lobby');
       setMinhaSala(codigo);
       localStorage.setItem('kaos_sala_ativa', codigo);
     });
@@ -572,7 +638,12 @@ function App() {
       localStorage.removeItem('kaos_sala_ativa');
     });
 
-    socket.on('erro', (mensagem) => { setErro(mensagem); setTimeout(() => setErro(''), 4000); });
+    socket.on('erro', (mensagem) => {
+      setComprandoId(null);
+      setEquipandoId(null);
+      setErro(mensagem);
+      setTimeout(() => setErro(''), 4000);
+    });
 
     socket.on('disconnect', () => {
       setErro('Aviso: Conexão perdida! O ecrã será atualizado em instantes...');
@@ -581,6 +652,7 @@ function App() {
 
     return () => {
       socket.off('perfil_atualizado'); socket.off('missoes_atualizadas'); socket.off('missao_resgatada');
+      socket.off('cosmetico_comprado'); socket.off('cosmetico_equipado');
       socket.off('xp_ganho'); socket.off('elo_atualizado');
       socket.off('ranking_temporada_atualizado');
       socket.off('status_fila_ranqueada'); socket.off('partida_ranqueada_encontrada'); socket.off('retornou_pre_lobby_ranqueada');
@@ -792,6 +864,7 @@ function App() {
     setModalConfigAberto, musicaAtiva, setMusicaAtiva, volumeMusica, setVolumeMusica, efeitosAtivos, setEfeitosAtivos, volumeEfeitos, setVolumeEfeitos,
     modoLiga, nomeLiga, totalPartidas, alterarTotalPartidas, partidaAtual, emDesempate, nomesEmpatados, ligaEmAndamento, ligaFinalizada, setErro,
     perfilUsuario, carregandoAuth, handleLoginGoogle, handleLogoutGoogle, resgatarMissao,
+    onAbrirLoja: abrirLoja, onAbrirInventario: abrirInventario,
     modoRanqueada, emFilaRanqueada, statusFilaRanqueada, criarSalaRanqueada, alternarProntoRanqueada, rankingTemporada
   };
 
@@ -804,6 +877,8 @@ function App() {
     perfilUsuario, xpGanhoPartida, setXpGanhoPartida,
     modoRanqueada, eloResultadoPartida, setEloResultadoPartida, voltarAoLobbyPosPartida, balanco67
   };
+
+  const mostrarMesa = Boolean(vencedor || campeoesLiga || jogoIniciado);
 
   return (
     <div>
@@ -848,7 +923,7 @@ function App() {
               {(partidaEncontrada.jogadores || []).map(j => (
                 <div key={j.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '90px' }}>
                   <div style={{ padding: '3px', borderRadius: '50%', backgroundColor: j.corEquipe || '#2c3e50' }}>
-                    <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${j.avatar}`} width="56" height="56" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
+                    <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="56" height="56" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '3px solid #000', display: 'block' }} alt="Avatar" />
                   </div>
                   <span style={{ fontSize: '13px', fontWeight: '900', marginTop: '5px', color: '#2c3e50' }}>{j.nome}</span>
                 </div>
@@ -865,7 +940,7 @@ function App() {
           <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
             {jogadores.map((j, i) => (
               <div key={j.id} style={{ transform: roletaIndex === i ? 'scale(1.3)' : 'scale(1)', opacity: roletaIndex === i ? 1 : 0.4, transition: 'all 0.1s', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${j.avatar}`} width="80" height="80" style={{ borderRadius: '50%', border: j.isBoss ? '4px solid #e74c3c' : '4px solid #000', backgroundColor: '#fff', boxShadow: roletaIndex === i ? '0 0 20px #f1c40f' : 'none' }} alt="Avatar" />
+                <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="80" height="80" style={{ borderRadius: '50%', border: j.isBoss ? '4px solid #e74c3c' : '4px solid #000', backgroundColor: '#fff', boxShadow: roletaIndex === i ? '0 0 20px #f1c40f' : 'none' }} alt="Avatar" />
                 <span style={{ color: '#fff', fontWeight: 'bold', marginTop: '10px', textShadow: '2px 2px 0 #000', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   {j.isBoss && <Skull size={16} weight="bold" color="#e74c3c" />} {j.nome}
                 </span>
@@ -877,7 +952,31 @@ function App() {
 
       <div className="ocultar-no-retrato">
         {erro && <div className="notificacao-topo-esquerdo" style={{ top: jogoIniciado ? '75px' : '20px' }}>{erro}</div>}
-        {vencedor || campeoesLiga || jogoIniciado ? <Table {...tableProps} /> : <Lobby {...lobbyProps} />}
+
+        {mostrarMesa ? (
+          <Table {...tableProps} />
+        ) : !minhaSala && telaAtiva === 'loja' ? (
+          <Loja
+            perfilUsuario={perfilUsuario}
+            meuAvatarSeed={meuAvatarSeed}
+            comprarCosmetico={comprarCosmetico}
+            onVoltar={() => setTelaAtiva('lobby')}
+            onAbrirInventario={abrirInventario}
+            onAssinarVip={handleAssinarVip}
+            comprandoId={comprandoId}
+          />
+        ) : !minhaSala && telaAtiva === 'inventario' ? (
+          <Inventario
+            perfilUsuario={perfilUsuario}
+            meuAvatarSeed={meuAvatarSeed}
+            categoriaInicial={categoriaInventario}
+            equiparCosmetico={equiparCosmetico}
+            onVoltar={() => setTelaAtiva('lobby')}
+            equipandoId={equipandoId}
+          />
+        ) : (
+          <Lobby {...lobbyProps} />
+        )}
       </div>
     </div>
   );
