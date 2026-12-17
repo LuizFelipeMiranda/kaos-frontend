@@ -2,10 +2,15 @@ import { useMemo, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
   HandPalm, Hourglass, Timer, Eye, Scales, Hash,
-  Smiley, Skull, Medal, Trophy, Star, Sword, CaretLeft, CaretRight
+  Smiley, Skull, Medal, Trophy, Star, Sword, CaretLeft, CaretRight, Crown
 } from '@phosphor-icons/react';
 import { getCorCss, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
 import { Carta, CartaVerso } from '../components/Carta';
+import {
+  EQUIPADO_PADRAO,
+  obterItemCosmetico,
+  gerarUrlAvatar
+} from '../data/catalogoCosmeticos';
 
 const BRILHO_MESA = {
   vermelho: 'rgba(230, 57, 70, 0.38)',
@@ -61,6 +66,9 @@ export default function Table(props) {
 
   const mesaControls = useAnimationControls();
   const [paginaMao, setPaginaMao] = useState(0);
+
+  const temaFrente = perfilUsuario?.equipado?.frente || EQUIPADO_PADRAO.frente;
+  const temaVerso = perfilUsuario?.equipado?.verso || EQUIPADO_PADRAO.verso;
 
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' &&
@@ -213,6 +221,11 @@ export default function Table(props) {
           <span style={{ fontWeight: '900', fontSize: '18px', color: xpGanhoPartida.xpGanho > 0 ? '#27ae60' : '#7f8c8d', display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Star size={20} weight="fill" color="#f1c40f" />
             {xpGanhoPartida.xpGanho > 0 ? `+${xpGanhoPartida.xpGanho} XP` : '+0 XP'}
+            {xpGanhoPartida.bonusVip && (
+              <span className="badge-vip" style={{ marginLeft: '4px' }}>
+                <Crown size={10} weight="fill" /> +50% VIP
+              </span>
+            )}
           </span>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -426,6 +439,8 @@ export default function Table(props) {
         {oponentesOrdenados.map((op, index) => {
           const ehVezDele = turnoAtual === op.id;
           const jaBateu = Boolean(op.posicaoPodio);
+          const molduraOp = obterItemCosmetico(op.moldura || 'moldura_padrao');
+
           return (
             <div
               key={op.id}
@@ -439,22 +454,24 @@ export default function Table(props) {
               <div style={{ position: 'relative', display: 'inline-flex' }}>
                 {renderMedalhaPodio(op.posicaoPodio)}
 
-                <div className="oponente-avatar" style={{
-                  position: 'relative',
-                  borderColor: op.isBoss ? '#e74c3c' : (ehVezDele ? '#2ecc71' : '#000'),
-                  boxShadow: ehVezDele ? '0 0 18px #2ecc71, 4px 4px 0 #000' : (op.isBoss ? '0 0 18px #e74c3c, 4px 4px 0 #000' : '4px 4px 0 #000'),
-                  borderWidth: '3px', borderStyle: 'solid', borderRadius: '50%',
-                  backgroundColor: op.corEquipe || 'transparent', padding: op.corEquipe ? '4px' : '0px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  opacity: jaBateu ? 0.45 : 1,
-                  filter: jaBateu ? 'grayscale(65%)' : 'none',
-                  transition: 'all 0.3s'
-                }}>
-                  <img
-                    src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${op.avatar}`}
-                    style={{ width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fff', border: op.corEquipe ? '2px solid #000' : 'none', boxSizing: 'border-box', display: 'block' }}
-                    alt="Avatar"
-                  />
+                <div className={`avatar-moldura-wrap ${molduraOp?.classeCss || 'moldura-padrao'}`}>
+                  <div className="oponente-avatar" style={{
+                    position: 'relative',
+                    borderColor: op.isBoss ? '#e74c3c' : (ehVezDele ? '#2ecc71' : '#000'),
+                    boxShadow: ehVezDele ? '0 0 18px #2ecc71, 4px 4px 0 #000' : (op.isBoss ? '0 0 18px #e74c3c, 4px 4px 0 #000' : '4px 4px 0 #000'),
+                    borderWidth: '3px', borderStyle: 'solid', borderRadius: '50%',
+                    backgroundColor: op.corEquipe || 'transparent', padding: op.corEquipe ? '4px' : '0px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    opacity: jaBateu ? 0.45 : 1,
+                    filter: jaBateu ? 'grayscale(65%)' : 'none',
+                    transition: 'all 0.3s'
+                  }}>
+                    <img
+                      src={gerarUrlAvatar(op.avatar, op.avatarEstilo || 'avatar_padrao')}
+                      style={{ width: '100%', height: '100%', borderRadius: '50%', backgroundColor: '#fff', border: op.corEquipe ? '2px solid #000' : 'none', boxSizing: 'border-box', display: 'block' }}
+                      alt="Avatar"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -478,10 +495,15 @@ export default function Table(props) {
                     opacity: jaBateu ? 0.65 : 1,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '5px',
+                    gap: '4px',
                     marginTop: 0
                   }}
                 >
+                  {op.ehVip && (
+                    <span className="badge-vip" style={{ fontSize: '8.5px', padding: '1px 4px' }}>
+                      <Crown size={9} weight="fill" />
+                    </span>
+                  )}
                   {op.logado && op.nivel && (
                     <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '10px', fontWeight: '900', padding: '1px 5px', borderRadius: '6px', border: '1.5px solid #000' }}>
                       Nv.{op.nivel}
@@ -504,6 +526,7 @@ export default function Table(props) {
         <div className="centro-mesa centro-mesa-popart">
           <div className="coluna-baralho">
             <CartaVerso
+              tema={temaVerso}
               onClick={comprarCarta}
               tamanho="mesa"
               ativo={podeInteragir && !jaComprou}
@@ -529,7 +552,6 @@ export default function Table(props) {
                 viewBox="0 0 220 220"
                 fill="none"
               >
-                {/* Arco Superior (sentido horário) */}
                 <path
                   d="M 48 56 A 84 84 0 0 1 174 58"
                   stroke="rgba(255,255,255,0.68)"
@@ -543,7 +565,6 @@ export default function Table(props) {
                   strokeWidth="3"
                   strokeLinejoin="round"
                 />
-                {/* Arco Inferior (sentido horário) */}
                 <path
                   d="M 172 164 A 84 84 0 0 1 46 162"
                   stroke="rgba(255,255,255,0.68)"
@@ -566,6 +587,7 @@ export default function Table(props) {
                   <Carta
                     key={cartaMesa.id}
                     carta={cartaMesa}
+                    tema={temaFrente}
                     tamanho="mesa"
                     initial={{ y: 110, scale: 1.25, rotate: -10, opacity: 0 }}
                     animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
@@ -661,7 +683,7 @@ export default function Table(props) {
             <div className="grid-opcoes-zero">
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-azul" onClick={() => resolverPasso({ alvoTroca: j.id })} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                  <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${j.avatar}`} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
+                  <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
                   {j.nome} ({j.qtdCartas})
                 </button>
               ))}
@@ -677,7 +699,7 @@ export default function Table(props) {
             <div className="grid-opcoes-zero">
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-roxo" onClick={() => { socket.emit('espiar_cartas_alvo', { codigoSala: minhaSala, alvoId: j.id }); props.setPayloadJogada(prev => ({ ...prev, alvoTroca: j.id })); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                  <img src={`https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=${j.avatar}`} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
+                  <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
                   {j.nome} ({j.qtdCartas})
                 </button>
               ))}
@@ -695,6 +717,7 @@ export default function Table(props) {
                 <Carta
                   key={c.id}
                   carta={{ ...c, cor: c.originalCor || c.cor, valor: c.originalCor ? c.originalValor : c.valor }}
+                  tema={temaFrente}
                   tamanho="mini"
                 />
               ))}
@@ -799,12 +822,13 @@ export default function Table(props) {
               ? (total > 6 ? 6 : Math.min(total * 2, 12))
               : (total > 12 ? 12 : Math.min(total * 3.5, 28));
             const angulo = posNorm * anguloMaximo;
-            const arcoY = Math.round(posNorm * posNorm * (isPortrait ? 12 : 32));
+            const arcoY = Math.round(posNorm * posNorm * (isPortrait ? 12 : 28));
 
             return (
               <Carta
                 key={carta.id}
                 carta={carta}
+                tema={temaFrente}
                 tamanho="mao"
                 selecionada={taSelecionada}
                 desabilitada={!podeInteragir}
