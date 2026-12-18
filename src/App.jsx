@@ -19,7 +19,11 @@ import somAlarme from './assets/alarme.mp3';
 import somVitoria from './assets/vitoria.mp3';
 import somKaosAleatorio from './assets/kaos_evento.mp3';
 
-const socket = io('https://kaos-backend-83du.onrender.com');
+const socket = io('https://kaos-backend-83du.onrender.com', {
+  transports: ['websocket'],
+  reconnectionAttempts: 5,
+  reconnectionDelay: 2000
+});
 
 function App() {
   const [idioma, setIdioma] = useState('pt');
