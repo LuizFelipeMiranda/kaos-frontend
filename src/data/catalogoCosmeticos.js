@@ -14,7 +14,7 @@ export const VIP_CONFIG = {
 };
 
 export const RARIDADES = {
-  comum: { label: 'Padrão', cor: '#95a5a6', texto: '#fff' },
+  comum: { label: 'Comum', cor: '#95a5a6', texto: '#fff' },
   raro: { label: 'Raro', cor: '#3498db', texto: '#fff' },
   epico: { label: 'Épico', cor: '#9b59b6', texto: '#fff' },
   lendario: { label: 'Lendário', cor: '#f1c40f', texto: '#000' },
@@ -36,7 +36,7 @@ export const EQUIPADO_PADRAO = {
 };
 
 export const CATALOGO_COSMETICOS = [
-  // ================= FRENTE DAS CARTAS (3.000 - 7.000) =================
+  // ================= FRENTE DAS CARTAS (1.000 - 7.000) =================
   {
     id: 'frente_padrao',
     categoria: 'frente',
@@ -45,6 +45,14 @@ export const CATALOGO_COSMETICOS = [
     preco: 0,
     padrao: true,
     classeCss: 'tema-frente-padrao'
+  },
+  {
+    id: 'frente_minimalista',
+    categoria: 'frente',
+    nome: 'Minimalista',
+    raridade: 'comum',
+    preco: 1000,
+    classeCss: 'tema-frente-minimalista'
   },
   {
     id: 'frente_noite',
@@ -168,7 +176,7 @@ export const CATALOGO_COSMETICOS = [
     classeCss: 'moldura-vip'
   },
 
-  // ================= ESTILOS DE AVATAR (1.500 - 5.000) =================
+  // ================= ESTILOS DE AVATAR (1.000 - 5.000) =================
   {
     id: 'avatar_padrao',
     categoria: 'avatar',
@@ -177,6 +185,14 @@ export const CATALOGO_COSMETICOS = [
     preco: 0,
     padrao: true,
     dicebearStyle: 'adventurer-neutral'
+  },
+  {
+    id: 'avatar_big_ears',
+    categoria: 'avatar',
+    nome: 'Big Ears',
+    raridade: 'comum',
+    preco: 1000,
+    dicebearStyle: 'big-ears-neutral'
   },
   {
     id: 'avatar_bottts',
