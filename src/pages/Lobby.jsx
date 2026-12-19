@@ -225,18 +225,18 @@ export default function Lobby(props) {
 
   const renderBotoesTopo = (mostrarExtras = true) => (
     <div className="home-botoes-topo">
+      <button
+        onClick={() => setModalMissoesAberto(true)}
+        className="btn-icone-topo"
+        style={{ background: '#2ecc71', position: 'relative' }}
+        title="Missões Diárias e Semanais"
+      >
+        <Target size={26} weight="bold" color="#fff" />
+        {temMissaoPronta && <span className="badge-notificacao-missao" />}
+      </button>
+
       {mostrarExtras && (
         <>
-          <button
-            onClick={() => setModalMissoesAberto(true)}
-            className="btn-icone-topo"
-            style={{ background: '#2ecc71', position: 'relative' }}
-            title="Missões Diárias e Semanais"
-          >
-            <Target size={26} weight="bold" color="#fff" />
-            {temMissaoPronta && <span className="badge-notificacao-missao" />}
-          </button>
-
           <button
             onClick={() => setModalRankingAberto(true)}
             className="btn-icone-topo"
@@ -245,17 +245,17 @@ export default function Lobby(props) {
           >
             <ChartBar size={26} weight="bold" color="#fff" />
           </button>
+
+          <button
+            onClick={() => setModalRegrasAberto(true)}
+            className="btn-icone-topo"
+            style={{ background: '#3498db' }}
+            title={t.regrasTitulo}
+          >
+            <BookBookmark size={26} weight="bold" color="#fff" />
+          </button>
         </>
       )}
-
-      <button
-        onClick={() => setModalRegrasAberto(true)}
-        className="btn-icone-topo"
-        style={{ background: '#3498db' }}
-        title={t.regrasTitulo}
-      >
-        <BookBookmark size={26} weight="bold" color="#fff" />
-      </button>
 
       <button
         onClick={() => setModalConfigAberto(true)}
@@ -406,7 +406,7 @@ export default function Lobby(props) {
         </>
       ) : (
         <div className="sala-layout">
-          {/* BOTÕES DO TOPO (SEM RANKING E MISSÕES NA SALA) */}
+          {/* BOTÕES DO TOPO (MISSÕES E CONFIGURAÇÕES NA SALA) */}
           <div className="sala-topo-botoes">
             {renderBotoesTopo(false)}
           </div>
