@@ -1358,8 +1358,19 @@ export default function Lobby(props) {
                 </div>
                 <div>
                   Estilos gerados via{' '}
-                  <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>DiceBear</a>{' '}
-                  (Adventurer Neutral, Bottts Neutral, Pixel Art Neutral e Lorelei Neutral — licenças CC BY 4.0 / CC0).
+                  <a href="https://www.dicebear.com" target="_blank" rel="noreferrer" style={{ color: '#2980b9', fontWeight: 'bold' }}>DiceBear</a>:
+                  <div style={{ marginTop: '4px', fontSize: '12.5px' }}>
+                    • <strong>Adventurer Neutral</strong> e <strong>Lorelei Neutral:</strong> Lisa Wischofsky (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: '#2980b9' }}>CC BY 4.0</a> / CC0 1.0)
+                  </div>
+                  <div style={{ fontSize: '12.5px' }}>
+                    • <strong>Big Ears Neutral:</strong> The Visual Team (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: '#2980b9' }}>CC BY 4.0</a>)
+                  </div>
+                  <div style={{ fontSize: '12.5px' }}>
+                    • <strong>Bottts Neutral:</strong> Pablo Stanley (uso pessoal e comercial gratuito)
+                  </div>
+                  <div style={{ fontSize: '12.5px' }}>
+                    • <strong>Pixel Art Neutral:</strong> DiceBear (CC0 1.0)
+                  </div>
                 </div>
               </div>
 
