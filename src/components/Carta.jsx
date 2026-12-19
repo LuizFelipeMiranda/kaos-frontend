@@ -25,6 +25,20 @@ const PALETAS_FRENTE = {
     }
   },
 
+  frente_minimalista: {
+    classeCss: 'tema-frente-minimalista',
+    semExplosao: true,
+    semHalftone: true,
+    cantoCor: '#ffffff',
+    cores: {
+      vermelho: { fundo: '#e63946', pontos: 'transparent', simbolo: '#ffffff' },
+      azul: { fundo: '#1e88e5', pontos: 'transparent', simbolo: '#ffffff' },
+      verde: { fundo: '#2ecc71', pontos: 'transparent', simbolo: '#ffffff' },
+      amarelo: { fundo: '#f7ca18', pontos: 'transparent', simbolo: '#1f2937', cantoCor: '#1f2937' },
+      preto: { fundo: '#1f2937', pontos: 'transparent', simbolo: '#ffffff' }
+    }
+  },
+
   frente_noite: {
     classeCss: 'tema-frente-noite',
     explosaoFill: '#151821',
@@ -223,7 +237,7 @@ export function Carta({
         }}
       >
         {/* Textura de pontinhos (Halftone) no mesmo tom da carta */}
-        <div className="carta-kaos-halftone" />
+        {!temaConfig.semHalftone && <div className="carta-kaos-halftone" />}
 
         {/* Coroa sutil exclusiva do tema VIP Imperial */}
         {temaConfig.temCoroa && (
@@ -238,25 +252,27 @@ export function Carta({
         </div>
 
         {/* Explosão Pop Art Padronizada */}
-        <svg
-          className="carta-kaos-explosao"
-          viewBox="0 0 100 140"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polygon
-            points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
-            fill={corExplosaoSombra}
-            transform="translate(3, 4)"
-          />
-          <polygon
-            points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
-            fill={corExplosaoFill}
-            stroke={corExplosaoStroke}
-            strokeWidth="3.8"
-            strokeLinejoin="miter"
-          />
-        </svg>
+        {!temaConfig.semExplosao && (
+          <svg
+            className="carta-kaos-explosao"
+            viewBox="0 0 100 140"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polygon
+              points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
+              fill={corExplosaoSombra}
+              transform="translate(3, 4)"
+            />
+            <polygon
+              points="50,22 58,43 76,27 71,49 92,50 78,68 92,82 72,86 71,99 58,96 50,118 42,97 24,113 29,91 8,90 22,72 8,58 28,54 29,41 42,44"
+              fill={corExplosaoFill}
+              stroke={corExplosaoStroke}
+              strokeWidth="3.8"
+              strokeLinejoin="miter"
+            />
+          </svg>
+        )}
 
         {/* Símbolo ou Número Central */}
         <div
