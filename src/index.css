@@ -2927,6 +2927,35 @@ a.btn:active {
 }
 
 /* --- FRENTES DAS CARTAS --- */
+.carta-kaos.tema-frente-minimalista {
+  background-color: #ffffff;
+}
+
+.carta-kaos.tema-frente-minimalista .carta-kaos-miolo {
+  border: none;
+  border-radius: 9px;
+}
+
+.carta-kaos.tema-frente-minimalista .carta-kaos-canto {
+  -webkit-text-stroke: 0;
+  filter: none;
+  font-weight: 800;
+}
+
+.carta-kaos.tema-frente-minimalista .carta-kaos-centro {
+  -webkit-text-stroke: 0;
+  filter: none;
+  font-weight: 800;
+}
+
+.carta-kaos.tema-frente-minimalista .carta-kaos-centro svg {
+  filter: none;
+}
+
+.carta-kaos.tema-frente-minimalista .carta-sublinhado {
+  border-bottom-color: currentColor;
+}
+
 .carta-kaos.tema-frente-noite {
   background-color: #181c24;
 }
