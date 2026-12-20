@@ -869,9 +869,9 @@ export default function Lobby(props) {
                 <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#2980b9' }}>Missões Diárias (50 fichas cada)</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                   {[
-                    { id: 'd1', meta: 2, titulo: 'Vença 2 partidas (Casual ou Torneio)', fichas: 50, xp: 30 },
-                    { id: 'd2', meta: 5, titulo: 'Vença 5 partidas (Casual ou Torneio)', fichas: 50, xp: 40 },
-                    { id: 'd3', meta: 7, titulo: 'Vença 7 partidas (Casual ou Torneio)', fichas: 50, xp: 50 }
+                    { id: 'd1', meta: 2, titulo: 'Vença 2 partidas (qualquer modo)', fichas: 50, xp: 30 },
+                    { id: 'd2', meta: 5, titulo: 'Vença 5 partidas (qualquer modo)', fichas: 50, xp: 40 },
+                    { id: 'd3', meta: 7, titulo: 'Vença 7 partidas (qualquer modo)', fichas: 50, xp: 50 }
                   ].map((m) => {
                     const atual = Math.min(missoes.vitoriasDiarias || 0, m.meta);
                     const resgatada = (missoes.diariasResgatadas || []).includes(m.id);
