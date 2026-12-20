@@ -2513,14 +2513,24 @@ a.btn:active {
   }
 
   .emote-anim {
-    font-size: 42px;
-    line-height: 1.25;
-    padding: 4px;
+    padding: 0;
     animation-name: flutuarEmoteMobile;
   }
 
   .emote-anim.emote-topo {
-    top: 20px;
+    top: 18px;
+  }
+
+  .menu-emote-popup {
+    bottom: 54px;
+    padding: 8px;
+    width: 178px;
+  }
+
+  .btn-emote {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px;
   }
 
   /* HUD Topo Esquerdo */
@@ -3724,4 +3734,305 @@ a.btn:active {
   color: #ffd700;
   border-color: #ffd700;
   box-shadow: 0 0 6px rgba(255, 215, 0, 0.6), 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================
+   EMOJIS / STICKERS POP ART + 6 SLOTS
+========================================= */
+
+.emote-sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.85));
+  transform-origin: center center;
+}
+
+.emote-sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.menu-emote-popup {
+  position: absolute;
+  bottom: 65px;
+  right: 0;
+  background: #ffffff;
+  border: 3.5px solid #000;
+  border-radius: 16px;
+  padding: 10px;
+  width: 196px;
+  box-shadow: 4px 4px 0 #000;
+  z-index: 6100;
+}
+
+.loja-previa-emote,
+.inv-palco-emote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 92px;
+}
+
+.inv-slots-bloco {
+  margin-top: 14px;
+  background: #fffdf0;
+  border: 3.5px solid #000;
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.inv-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inv-slot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 3px solid #000;
+  border-radius: 14px;
+  padding: 10px 6px 8px 6px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #000;
+  font-family: 'Fredoka', sans-serif;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.inv-slot-card:hover {
+  transform: translateY(-2px);
+  background: #f4f9ff;
+}
+
+.inv-slot-card.ativo {
+  background: #fff3b0;
+  border-color: #9b59b6;
+  box-shadow: 0 0 0 2px #9b59b6, 3px 3px 0 #000;
+}
+
+.inv-slot-numero {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2c3e50;
+  color: #fff;
+  border: 2px solid #000;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.inv-slot-card.ativo .inv-slot-numero {
+  background: #9b59b6;
+}
+
+.inv-slot-nome {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #2c3e50;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Animações exclusivas de cada sticker --- */
+@keyframes kaEmoteBeat {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.16); }
+  42% { transform: scale(0.95); }
+  62% { transform: scale(1.1); }
+}
+
+@keyframes kaEmoteLike {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-10deg) translateY(-4px); }
+  55% { transform: rotate(8deg) translateY(-2px); }
+}
+
+@keyframes kaEmoteDislike {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(10deg) translateY(3px); }
+  55% { transform: rotate(-8deg) translateY(2px); }
+}
+
+@keyframes kaEmotePopShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-12deg) scale(1.12); }
+  40% { transform: rotate(12deg) scale(1.12); }
+  60% { transform: rotate(-8deg) scale(1.06); }
+  80% { transform: rotate(6deg) scale(1.04); }
+}
+
+@keyframes kaEmoteRage {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  15% { transform: translate(-2.5px, 1px) scale(1.06); }
+  30% { transform: translate(2.5px, -1px) scale(1.08); }
+  45% { transform: translate(-2px, -1.5px) scale(1.05); }
+  60% { transform: translate(2px, 1px) scale(1.07); }
+  75% { transform: translate(-1.5px, 0) scale(1.04); }
+}
+
+@keyframes kaEmotePanic {
+  0%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translate(-2px, -3px) scale(1.05, 0.96); }
+  40% { transform: translate(2px, 0) scale(0.96, 1.06); }
+  60% { transform: translate(-2px, -2px) scale(1.06, 0.95); }
+  80% { transform: translate(2px, -1px) scale(0.98, 1.04); }
+}
+
+@keyframes kaEmoteCool {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.08); }
+}
+
+@keyframes kaEmoteWobble {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(1.08, 0.92) rotate(-4deg); }
+  50% { transform: scale(0.94, 1.08) rotate(4deg); }
+  75% { transform: scale(1.05, 0.96) rotate(-2deg); }
+}
+
+@keyframes kaEmoteSleepy {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-3px); }
+}
+
+@keyframes kaEmoteWideEyes {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.18, 1.12); }
+  36% { transform: scale(0.96, 1.04); }
+  54% { transform: scale(1.14, 1.1); }
+}
+
+@keyframes kaSteamPuff {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.95; }
+  50% { transform: translateY(-3px) scale(1.15); opacity: 0.6; }
+}
+
+@keyframes kaBubbleBreath {
+  0%, 100% { transform: scale(0.85); transform-origin: 44px 48px; }
+  50% { transform: scale(1.25); transform-origin: 44px 48px; }
+}
+
+.emote-anim-emote_coracao_vermelho,
+.emote-anim-emote_coracao_amarelo,
+.emote-anim-emote_coracao_azul,
+.emote-anim-emote_coracao_verde {
+  animation: kaEmoteBeat 1.1s ease-in-out infinite;
+}
+
+.emote-anim-emote_like {
+  animation: kaEmoteLike 1.0s ease-in-out infinite;
+}
+
+.emote-anim-emote_dislike {
+  animation: kaEmoteDislike 1.0s ease-in-out infinite;
+}
+
+.emote-anim-emote_dedo_meio {
+  animation: kaEmotePopShake 1.1s ease-in-out infinite;
+}
+
+.emote-anim-emote_bravo {
+  animation: kaEmoteRage 0.45s linear infinite;
+}
+
+.emote-anim-emote_bravo .emote-steam-esq,
+.emote-anim-emote_bravo .emote-steam-dir {
+  animation: kaSteamPuff 0.7s ease-in-out infinite;
+}
+
+.emote-anim-emote_desesperado {
+  animation: kaEmotePanic 0.55s ease-in-out infinite;
+}
+
+.emote-anim-emote_oculos {
+  animation: kaEmoteCool 1.4s ease-in-out infinite;
+}
+
+.emote-anim-emote_coco {
+  animation: kaEmoteWobble 1.1s ease-in-out infinite;
+}
+
+.emote-anim-emote_coco .emote-stink {
+  animation: kaSteamPuff 1.0s ease-in-out infinite;
+}
+
+.emote-anim-emote_sono {
+  animation: kaEmoteSleepy 2.0s ease-in-out infinite;
+}
+
+.emote-anim-emote_sono .emote-bolha-sono {
+  animation: kaBubbleBreath 1.8s ease-in-out infinite;
+}
+
+.emote-anim-emote_arregalar_olhos {
+  animation: kaEmoteWideEyes 0.9s ease-in-out infinite;
+}
+
+@keyframes kaLaughBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.emote-anim-emote_risos {
+  animation: kaEmoteCool 1.2s ease-in-out infinite;
+}
+
+.emote-anim-emote_risos .emote-k-1 { animation: kaLaughBounce 0.55s ease-in-out infinite; }
+.emote-anim-emote_risos .emote-k-2 { animation: kaLaughBounce 0.55s ease-in-out 0.12s infinite; }
+.emote-anim-emote_risos .emote-k-3 { animation: kaLaughBounce 0.55s ease-in-out 0.24s infinite; }
+.emote-anim-emote_risos .emote-k-4 { animation: kaLaughBounce 0.55s ease-in-out 0.36s infinite; }
+
+@keyframes kaEmote67 {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  25% { transform: rotate(6deg) translateY(-3px); }
+  50% { transform: rotate(-6deg) translateY(0); }
+  75% { transform: rotate(6deg) translateY(-3px); }
+}
+
+.emote-anim-emote_67 {
+  animation: kaEmote67 0.9s ease-in-out infinite;
+}
+
+@media (max-width: 768px) {
+  .inv-slots-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 8px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu-emote-popup {
+    bottom: 46px;
+    padding: 6px;
+    width: 164px;
+  }
+
+  .btn-emote {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 3px;
+  }
 }

@@ -228,10 +228,10 @@ function App() {
     socket.emit('comprar_cosmetico', { itemId });
   };
 
-  const equiparCosmetico = (categoria, itemId) => {
+  const equiparCosmetico = (categoria, itemId, slotIndex = null) => {
     if (!perfilUsuario?.uid) return;
     setEquipandoId(itemId);
-    socket.emit('equipar_cosmetico', { categoria, itemId });
+    socket.emit('equipar_cosmetico', { categoria, itemId, slotIndex });
   };
 
   const handleAssinarVip = () => {
@@ -604,11 +604,12 @@ function App() {
       setEmotesAtivos(prev => ({ ...prev, [id]: emote }));
       setTimeout(() => {
         setEmotesAtivos(prev => {
+          if (prev[id] !== emote) return prev;
           const next = { ...prev };
           delete next[id];
           return next;
         });
-      }, 2500);
+      }, 2600);
     });
 
     socket.on('iniciar_evento_nove', () => {
@@ -887,12 +888,13 @@ function App() {
   return (
     <div>
       <style>{`
-        @keyframes flutuarEmote { 0% { opacity: 0; transform: translate(-50%, -20px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -20px) scale(1.2); } 30% { opacity: 1; transform: translate(-50%, -20px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -60px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -100px) scale(1.5); } }
-        @keyframes flutuarEmoteMobile { 0% { opacity: 0; transform: translate(-50%, -4px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); } 30% { opacity: 1; transform: translate(-50%, -14px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -34px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(1.18); } }
-        .emote-anim { position: absolute; top: 0px; left: 50%; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 60px; font-style: normal; line-height: 1.25; padding: 6px; white-space: nowrap; overflow: visible; animation: flutuarEmote 2.5s ease-out forwards; will-change: transform, opacity; z-index: 5000; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45)); }
-        .botoes-emotes-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .btn-emote { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 24px; font-style: normal; line-height: 1.3; padding: 4px; margin: 0; min-height: 36px; display: flex; align-items: center; justify-content: center; overflow: visible; -webkit-appearance: none; appearance: none; background: transparent; border: none; cursor: pointer; transition: transform 0.1s; }
-        .btn-emote:hover { transform: scale(1.25); }
+        @keyframes flutuarEmote { 0% { opacity: 0; transform: translate(-50%, -12px) scale(0.45); } 14% { opacity: 1; transform: translate(-50%, -22px) scale(1.16); } 26% { opacity: 1; transform: translate(-50%, -24px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -56px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -86px) scale(1.12); } }
+        @keyframes flutuarEmoteMobile { 0% { opacity: 0; transform: translate(-50%, -2px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); } 28% { opacity: 1; transform: translate(-50%, -14px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -32px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.08); } }
+        .emote-anim { position: absolute; top: -6px; left: 50%; display: flex; align-items: center; justify-content: center; overflow: visible; animation: flutuarEmote 2.6s ease-out forwards; will-change: transform, opacity; z-index: 5000; pointer-events: none; }
+        .botoes-emotes-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .btn-emote { padding: 6px; margin: 0; min-height: 48px; min-width: 48px; display: flex; align-items: center; justify-content: center; overflow: visible; -webkit-appearance: none; appearance: none; background: #fffdf0; border: 2.5px solid #000; border-radius: 12px; box-shadow: 2px 2px 0 #000; cursor: pointer; transition: transform 0.12s, background-color 0.12s; }
+        .btn-emote:hover { transform: scale(1.1) translateY(-2px); background: #fff3b0; }
+        .btn-emote:active { transform: scale(0.95); }
         .status-turno-box { padding: 10px 30px; border-radius: 20px; font-size: 16px; }
         .status-turno-box .tempo { font-size: 15px; margin-top: 4px; }
         @media (max-width: 600px) { .status-turno-box { min-width: 140px !important; padding: 5px 15px !important; font-size: 13px !important; } .status-turno-box .tempo { font-size: 12px !important; margin-top: 2px !important; } }
