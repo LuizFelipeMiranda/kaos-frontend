@@ -107,7 +107,7 @@ export default function Lobby(props) {
         return `MORTE SÚBITA (DESEMPATE): ${nomesEmpatados.join(' vs ')} — Quem bater primeiro dentre os empatados vence a Liga na hora!`;
       }
       if (formatoSelecionado === 'duplas') {
-        return `LIGA DO KAOS (DUPLAS - 6 JOGADORES): 1ª dupla a bater ganha 1000 pts cada e 2ª dupla ganha 700 pts cada. Vence a dupla com mais pontos ao fim de ${totalPartidas} partidas!`;
+        return `LIGA DO KAOS (DUPLAS - 6 JOGADORES): 1ª dupla ganha 1000 pts cada, 2ª dupla ganha 700 pts cada e 3ª dupla ganha 500 pts cada. Vence a dupla com mais pontos ao fim de ${totalPartidas} partidas!`;
       }
       return `LIGA DO KAOS (SOLO - 6 JOGADORES): 1º ganha 1000 pts, 2º ganha 700 pts e 3º ganha 500 pts. Vence quem somar mais pontos ao fim de ${totalPartidas} partidas!`;
     }
