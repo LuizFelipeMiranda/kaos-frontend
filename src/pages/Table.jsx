@@ -147,9 +147,10 @@ export default function Table(props) {
     }
 
     const totalVisivel = cartasPaginaAtual.length + (temPaginaAnterior ? 1 : 0) + (temProximaPagina ? 1 : 0);
-    if (totalVisivel <= 6) return 0.08;
-    if (totalVisivel <= 8) return 0.22;
-    return 0.28;
+    if (totalVisivel <= 5) return 0.06;
+    if (totalVisivel <= 6) return 0.16;
+    if (totalVisivel <= 7) return 0.24;
+    return 0.34;
   }, [isPortrait, cartasOrdenadas.length, cartasPaginaAtual.length, temPaginaAnterior, temProximaPagina]);
 
   const getEstiloPatente = (patente) => {
@@ -440,16 +441,23 @@ export default function Table(props) {
           const ehVezDele = turnoAtual === op.id;
           const jaBateu = Boolean(op.posicaoPodio);
           const molduraOp = obterItemCosmetico(op.moldura || 'moldura_padrao');
+          const posOp = isPortrait
+            ? getPosicaoOponenteRetrato(index, oponentesOrdenados.length)
+            : getPosicaoOponente(index, oponentesOrdenados.length);
+          const temEmote = Boolean(emotesAtivos[op.id]);
+          const opNoTopo = isPortrait && posOp.top === '0%';
 
           return (
             <div
               key={op.id}
-              className="oponente-container"
-              style={isPortrait
-                ? getPosicaoOponenteRetrato(index, oponentesOrdenados.length)
-                : getPosicaoOponente(index, oponentesOrdenados.length)}
+              className={`oponente-container${temEmote ? ' com-emote' : ''}`}
+              style={posOp}
             >
-              {emotesAtivos[op.id] && <div className="emote-anim">{emotesAtivos[op.id]}</div>}
+              {temEmote && (
+                <div className={`emote-anim${opNoTopo ? ' emote-topo' : ''}`}>
+                  {emotesAtivos[op.id]}
+                </div>
+              )}
 
               <div style={{ position: 'relative', display: 'inline-flex' }}>
                 {renderMedalhaPodio(op.posicaoPodio)}
@@ -655,7 +663,7 @@ export default function Table(props) {
         }}
       >
         <div style={{ position: 'relative' }}>
-          {emotesAtivos[socket.id] && <div className="emote-anim" style={{ zIndex: 1200 }}>{emotesAtivos[socket.id]}</div>}
+          {emotesAtivos[socket.id] && <div className="emote-anim" style={{ zIndex: 5000 }}>{emotesAtivos[socket.id]}</div>}
           <button
             className="btn-emote-toggle"
             onClick={() => setMenuEmoteAberto(!menuEmoteAberto)}
