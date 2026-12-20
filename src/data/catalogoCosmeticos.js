@@ -25,14 +25,25 @@ export const CATEGORIAS_COSMETICOS = [
   { id: 'frente', label: 'Frente das Cartas' },
   { id: 'verso', label: 'Verso das Cartas' },
   { id: 'moldura', label: 'Molduras' },
-  { id: 'avatar', label: 'Avatares' }
+  { id: 'avatar', label: 'Avatares' },
+  { id: 'emote', label: 'Emojis' }
+];
+
+export const EMOTES_PADRAO = [
+  'emote_coracao_vermelho',
+  'emote_coracao_amarelo',
+  'emote_coracao_azul',
+  'emote_coracao_verde',
+  'emote_like',
+  'emote_dislike'
 ];
 
 export const EQUIPADO_PADRAO = {
   frente: 'frente_padrao',
   verso: 'verso_padrao',
   moldura: 'moldura_padrao',
-  avatar: 'avatar_padrao'
+  avatar: 'avatar_padrao',
+  emotes: [...EMOTES_PADRAO]
 };
 
 export const CATALOGO_COSMETICOS = [
@@ -217,8 +228,34 @@ export const CATALOGO_COSMETICOS = [
     raridade: 'lendario',
     preco: 5000,
     dicebearStyle: 'lorelei-neutral'
-  }
+  },
+
+  // ================= EMOJIS / STICKERS POP ART (800 - 1.800) =================
+  { id: 'emote_coracao_vermelho', categoria: 'emote', nome: 'Coração Vermelho', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_coracao_amarelo', categoria: 'emote', nome: 'Coração Amarelo', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_coracao_azul', categoria: 'emote', nome: 'Coração Azul', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_coracao_verde', categoria: 'emote', nome: 'Coração Verde', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_like', categoria: 'emote', nome: 'Polegar pra Cima', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_dislike', categoria: 'emote', nome: 'Polegar pra Baixo', raridade: 'comum', preco: 0, padrao: true },
+  { id: 'emote_sono', categoria: 'emote', nome: 'Sono', raridade: 'comum', preco: 800 },
+  { id: 'emote_coco', categoria: 'emote', nome: 'Cocôzinho', raridade: 'comum', preco: 1000 },
+  { id: 'emote_bravo', categoria: 'emote', nome: 'Bravo', raridade: 'raro', preco: 1000 },
+  { id: 'emote_oculos', categoria: 'emote', nome: 'Estiloso', raridade: 'raro', preco: 1200 },
+  { id: 'emote_dedo_meio', categoria: 'emote', nome: 'Dedo do Meio', raridade: 'raro', preco: 1200 },
+  { id: 'emote_desesperado', categoria: 'emote', nome: 'Desesperado', raridade: 'epico', preco: 1500 },
+  { id: 'emote_arregalar_olhos', categoria: 'emote', nome: 'Entediado', raridade: 'epico', preco: 1800 },
+  { id: 'emote_risos', categoria: 'emote', nome: 'Risos', raridade: 'raro', preco: 1200 },
+  { id: 'emote_67', categoria: 'emote', nome: '67', raridade: 'raro', preco: 1200 }
 ];
+
+export function normalizarEmotesEquipados(emotesSalvos) {
+  return EMOTES_PADRAO.map((padraoId, idx) => {
+    const id = Array.isArray(emotesSalvos) ? emotesSalvos[idx] : null;
+    if (!id) return padraoId;
+    const item = obterItemCosmetico(id);
+    return item && item.categoria === 'emote' ? item.id : padraoId;
+  });
+}
 
 export function obterItemCosmetico(itemId) {
   return CATALOGO_COSMETICOS.find((i) => i.id === itemId) || null;
