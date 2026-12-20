@@ -888,10 +888,11 @@ function App() {
     <div>
       <style>{`
         @keyframes flutuarEmote { 0% { opacity: 0; transform: translate(-50%, -20px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -20px) scale(1.2); } 30% { opacity: 1; transform: translate(-50%, -20px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -60px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -100px) scale(1.5); } }
-        .emote-anim { position: absolute; top: 0px; left: 50%; font-size: 60px; animation: flutuarEmote 2.5s ease-out forwards; z-index: 5000; pointer-events: none; text-shadow: 2px 2px 0 #000; }
-        .botoes-emotes-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
-        .btn-emote { font-size: 24px; background: transparent; border: none; cursor: pointer; transition: 0.1s; }
-        .btn-emote:hover { transform: scale(1.3); }
+        @keyframes flutuarEmoteMobile { 0% { opacity: 0; transform: translate(-50%, -4px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); } 30% { opacity: 1; transform: translate(-50%, -14px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -34px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(1.18); } }
+        .emote-anim { position: absolute; top: 0px; left: 50%; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 60px; font-style: normal; line-height: 1.25; padding: 6px; white-space: nowrap; overflow: visible; animation: flutuarEmote 2.5s ease-out forwards; will-change: transform, opacity; z-index: 5000; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45)); }
+        .botoes-emotes-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .btn-emote { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 24px; font-style: normal; line-height: 1.3; padding: 4px; margin: 0; min-height: 36px; display: flex; align-items: center; justify-content: center; overflow: visible; -webkit-appearance: none; appearance: none; background: transparent; border: none; cursor: pointer; transition: transform 0.1s; }
+        .btn-emote:hover { transform: scale(1.25); }
         .status-turno-box { padding: 10px 30px; border-radius: 20px; font-size: 16px; }
         .status-turno-box .tempo { font-size: 15px; margin-top: 4px; }
         @media (max-width: 600px) { .status-turno-box { min-width: 140px !important; padding: 5px 15px !important; font-size: 13px !important; } .status-turno-box .tempo { font-size: 12px !important; margin-top: 2px !important; } }

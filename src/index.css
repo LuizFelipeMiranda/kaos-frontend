@@ -878,15 +878,15 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
   justify-content: center;
 }
 
-/* Contador Pop Art de compras acumuladas (+2, +4, +6...) */
+/* Contador Pop Art de compras acumuladas (+2, +4, +6...) ao lado direito, um pouco acima do meio da carta central */
 .contador-compra-mesa {
   position: absolute;
-  right: -54px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: -34px;
+  top: 20%;
+  left: auto;
   z-index: 15;
-  background-color: #e63946;
-  color: #f7ca18;
+  background-color: rgb(155, 89, 182);
+  color: #ffffff;
   border: 4px solid #000;
   border-radius: 16px;
   padding: 6px 12px;
@@ -897,11 +897,13 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
   justify-content: center;
   line-height: 1;
   pointer-events: none;
+  width: fit-content;
 }
 
 .contador-compra-numero {
   font-size: clamp(22px, 3vw, 30px);
   font-weight: 900;
+  color: #ffffff;
   -webkit-text-stroke: 2.5px #000;
   paint-order: stroke fill;
 }
@@ -932,16 +934,23 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
 .mao-leque {
   --largura-carta-leque: clamp(72px, 9.5vw, 96px);
   display: flex;
-  justify-content: safe center !important;
+  justify-content: center;
   align-items: flex-end;
   flex-wrap: nowrap;
-  padding: 40px 24px 36px 24px !important;
+  padding: 44px 24px calc(36px + env(safe-area-inset-bottom, 0px)) 24px !important;
   max-width: 96vw;
   margin: 24px auto 0 auto !important;
   min-height: clamp(120px, 16vw, 165px);
   overflow-x: auto !important;
-  overflow-y: hidden !important;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
+}
+
+@supports (justify-content: safe center) {
+  .mao-leque {
+    justify-content: safe center;
+  }
 }
 
 .mao-leque .carta-kaos {
@@ -968,7 +977,9 @@ input:focus { transform: translateY(-2px); box-shadow: 6px 6px 0 #000; }
   }
 
   .contador-compra-mesa {
-    right: -40px !important;
+    right: -18px !important;
+    left: auto !important;
+    top: 24% !important;
     padding: 3px 7px !important;
     border-width: 2.5px !important;
     border-radius: 10px !important;
@@ -2483,15 +2494,33 @@ a.btn:active {
 
   /* --- MESA DE JOGO NO VERTICAL --- */
   .table-screen {
+    min-height: 100vh;
     min-height: 100dvh;
     margin-top: 0 !important;
     padding-top: 68px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .oponente-container.com-emote {
+    z-index: 60;
+  }
+
+  .emote-anim {
+    font-size: 42px;
+    line-height: 1.25;
+    padding: 4px;
+    animation-name: flutuarEmoteMobile;
+  }
+
+  .emote-anim.emote-topo {
+    top: 20px;
   }
 
   /* HUD Topo Esquerdo */
@@ -2552,6 +2581,7 @@ a.btn:active {
   .mesa-popart {
     width: 72vw !important;
     max-width: 330px !important;
+    height: 43vh !important;
     height: 43dvh !important;
     min-height: 255px !important;
     max-height: 365px !important;
@@ -2662,9 +2692,10 @@ a.btn:active {
   }
 
   .contador-compra-mesa {
-    right: -12px !important;
-    top: -12px !important;
-    transform: none !important;
+    right: -14px !important;
+    left: auto !important;
+    top: 21% !important;
+    transform: none;
     padding: 3px 7px !important;
     border-width: 2.5px !important;
     border-radius: 10px !important;
@@ -2694,14 +2725,14 @@ a.btn:active {
 
   /* HUD Inferior Esquerdo (Sala / RanKaos / Liga) — acima da mão */
   .hud-inferior-esquerdo {
-    bottom: 146px !important;
+    bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important;
     left: 10px !important;
     gap: 4px !important;
   }
 
   /* Controles Direitos (Emote + KAOS! lado a lado) — acima da mão */
   .hud-controles-direita {
-    bottom: 140px !important;
+    bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important;
     right: 10px !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -2734,9 +2765,12 @@ a.btn:active {
     width: 100%;
     max-width: 100vw !important;
     margin: 0 !important;
-    padding: 28px 14px 14px 14px !important;
-    min-height: 126px !important;
+    padding: 36px 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px !important;
+    min-height: 144px !important;
     box-sizing: border-box;
+    overflow-x: auto !important;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
   }
 
   .mao-leque .carta-kaos {
@@ -2810,16 +2844,11 @@ a.btn:active {
   paint-order: stroke fill;
 }
 
-/* Contador de compras acumuladas: centralizado logo acima da carta central */
+/* Contador de compras acumuladas: cor roxa mantida; posicionamento definido por viewport acima */
 .contador-compra-mesa {
   background-color: rgb(155, 89, 182) !important;
   color: #ffffff !important;
-  top: -16px !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin: 0 auto !important;
   width: fit-content !important;
-  transform: none;
 }
 
 .contador-compra-numero {
@@ -2827,13 +2856,6 @@ a.btn:active {
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
-  .contador-compra-mesa {
-    top: -14px !important;
-    left: 0 !important;
-    right: 0 !important;
-    margin: 0 auto !important;
-  }
-
   .carta-paginacao-miolo svg {
     width: 22px;
     height: 22px;
@@ -2845,13 +2867,6 @@ a.btn:active {
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .contador-compra-mesa {
-    top: -12px !important;
-    left: 0 !important;
-    right: 0 !important;
-    margin: 0 auto !important;
-  }
-
   .carta-paginacao-miolo svg {
     width: 18px;
     height: 18px;
