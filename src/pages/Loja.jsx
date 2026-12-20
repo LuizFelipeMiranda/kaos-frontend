@@ -3,6 +3,7 @@ import {
   ArrowLeft, Crown, Check, Sparkle, Storefront, Lock, Backpack
 } from '@phosphor-icons/react';
 import { Carta, CartaVerso } from '../components/Carta';
+import { EmoteSticker } from '../components/EmoteSticker';
 import { FichaIcon } from '../components/FichaIcon';
 import {
   VIP_CONFIG,
@@ -86,6 +87,14 @@ const [categoriaAtiva, setCategoriaAtiva] = useState('todos');
             alt={item.nome}
             className="loja-previa-avatar-img"
           />
+        </div>
+      );
+    }
+
+    if (item.categoria === 'emote') {
+      return (
+        <div className="loja-previa-emote">
+          <EmoteSticker id={item.id} size={72} />
         </div>
       );
     }

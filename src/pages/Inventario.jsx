@@ -3,6 +3,7 @@ import {
   ArrowLeft, Backpack, Check, Sparkle, Crown
 } from '@phosphor-icons/react';
 import { Carta, CartaVerso } from '../components/Carta';
+import { EmoteSticker } from '../components/EmoteSticker';
 import {
   RARIDADES,
   CATEGORIAS_COSMETICOS,
@@ -10,7 +11,8 @@ import {
   EQUIPADO_PADRAO,
   obterItemCosmetico,
   jogadorPossuiItem,
-  gerarUrlAvatar
+  gerarUrlAvatar,
+  normalizarEmotesEquipados
 } from '../data/catalogoCosmeticos';
 
 export default function Inventario({
@@ -23,18 +25,23 @@ export default function Inventario({
 }) {
   const [categoriaAtiva, setCategoriaAtiva] = useState(categoriaInicial);
   const [itemSelecionadoId, setItemSelecionadoId] = useState(null);
+  const [slotEmoteAtivo, setSlotEmoteAtivo] = useState(0);
 
   const equipadoAtual = {
     ...EQUIPADO_PADRAO,
     ...(perfilUsuario?.equipado || {})
   };
+  const emotesEquipados = normalizarEmotesEquipados(equipadoAtual.emotes);
+  const ehCategoriaEmote = categoriaAtiva === 'emote';
 
  // Filtra apenas os itens que o jogador possui na categoria ativa
   const itensPossuidos = CATALOGO_COSMETICOS.filter(
     (item) => item.categoria === categoriaAtiva && jogadorPossuiItem(perfilUsuario, item)
   );
 
-  const idEquipadoNaCategoria = equipadoAtual[categoriaAtiva] || EQUIPADO_PADRAO[categoriaAtiva];
+  const idEquipadoNaCategoria = ehCategoriaEmote
+    ? emotesEquipados[slotEmoteAtivo]
+    : (equipadoAtual[categoriaAtiva] || EQUIPADO_PADRAO[categoriaAtiva]);
 
   // Se o jogador clicou num item da lista e ele pertence à categoria atual, mostra-o; caso contrário mostra o equipado
   const itemEmDestaque = (() => {
@@ -45,7 +52,9 @@ export default function Inventario({
     return obterItemCosmetico(idEquipadoNaCategoria) || itensPossuidos[0] || null;
   })();
   const raridadeDestaque = RARIDADES[itemEmDestaque?.raridade] || RARIDADES.comum;
-  const jaEstaEquipado = itemEmDestaque?.id === idEquipadoNaCategoria;
+  const jaEstaEquipado = ehCategoriaEmote
+    ? emotesEquipados[slotEmoteAtivo] === itemEmDestaque?.id
+    : itemEmDestaque?.id === idEquipadoNaCategoria;
   const estaEquipando = equipandoId === itemEmDestaque?.id;
 
   const trocarCategoria = (novaCat) => {
@@ -112,6 +121,14 @@ export default function Inventario({
       );
     }
 
+    if (item.categoria === 'emote') {
+      return (
+        <div className="inv-palco-emote">
+          <EmoteSticker id={item.id} size={96} />
+        </div>
+      );
+    }
+
     return null;
   };
 
@@ -149,6 +166,9 @@ export default function Inventario({
           />
         </div>
       );
+    }
+    if (item.categoria === 'emote') {
+      return <EmoteSticker id={item.id} size={52} animar={false} />;
     }
     return null;
   };
@@ -202,19 +222,58 @@ export default function Inventario({
           <div className="inv-acao-destaque">
             {jaEstaEquipado ? (
               <span className="inv-selo-equipado">
-                <Check size={16} weight="bold" /> Equipado
+                <Check size={16} weight="bold" />
+                {ehCategoriaEmote ? `Equipado no Slot ${slotEmoteAtivo + 1}` : 'Equipado'}
               </span>
             ) : (
               <button
                 type="button"
                 className="btn btn-verde btn-pequeno inv-btn-equipar"
                 disabled={!perfilUsuario || estaEquipando}
-                onClick={() => equiparCosmetico(categoriaAtiva, itemEmDestaque.id)}
+                onClick={() => equiparCosmetico(
+                  categoriaAtiva,
+                  itemEmDestaque.id,
+                  ehCategoriaEmote ? slotEmoteAtivo : null
+                )}
               >
                 <Sparkle size={16} weight="fill" />
-                {estaEquipando ? 'A equipar...' : 'Equipar Item'}
+                {estaEquipando
+                  ? 'Equipando...'
+                  : ehCategoriaEmote
+                  ? `Equipar no Slot ${slotEmoteAtivo + 1}`
+                  : 'Equipar Item'}
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* 6 SLOTS DE EMOJI */}
+      {ehCategoriaEmote && (
+        <div className="inv-slots-bloco">
+          <div className="inv-prateleira-titulo">
+            Seus 6 slots na partida (clique em um slot para trocar)
+          </div>
+          <div className="inv-slots-grid">
+            {emotesEquipados.map((emoteId, idx) => {
+              const info = obterItemCosmetico(emoteId);
+              const ativo = idx === slotEmoteAtivo;
+              return (
+                <button
+                  key={`slot-${idx}`}
+                  type="button"
+                  className={`inv-slot-card ${ativo ? 'ativo' : ''}`}
+                  onClick={() => {
+                    setSlotEmoteAtivo(idx);
+                    setItemSelecionadoId(emoteId);
+                  }}
+                >
+                  <span className="inv-slot-numero">{idx + 1}</span>
+                  <EmoteSticker id={emoteId} size={46} animar={ativo} />
+                  <span className="inv-slot-nome">{info?.nome || 'Emoji'}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -227,7 +286,9 @@ export default function Inventario({
 
         <div className="inv-lista-horizontal">
           {itensPossuidos.map((item) => {
-            const estaEquipadoEste = item.id === idEquipadoNaCategoria;
+            const estaEquipadoEste = ehCategoriaEmote
+              ? emotesEquipados.includes(item.id)
+              : item.id === idEquipadoNaCategoria;
             const estaSelecionadoEste = item.id === itemEmDestaque?.id;
 
             return (

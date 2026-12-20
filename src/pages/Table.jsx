@@ -4,12 +4,14 @@ import {
   HandPalm, Hourglass, Timer, Eye, Scales, Hash,
   Smiley, Skull, Medal, Trophy, Star, Sword, CaretLeft, CaretRight, Crown
 } from '@phosphor-icons/react';
-import { getCorCss, getPosicaoOponente, arrayEmojis } from '../utils/gameUtils';
+import { getCorCss, getPosicaoOponente } from '../utils/gameUtils';
 import { Carta, CartaVerso } from '../components/Carta';
+import { EmoteSticker } from '../components/EmoteSticker';
 import {
   EQUIPADO_PADRAO,
   obterItemCosmetico,
-  gerarUrlAvatar
+  gerarUrlAvatar,
+  normalizarEmotesEquipados
 } from '../data/catalogoCosmeticos';
 
 const BRILHO_MESA = {
@@ -69,6 +71,7 @@ export default function Table(props) {
 
   const temaFrente = perfilUsuario?.equipado?.frente || EQUIPADO_PADRAO.frente;
   const temaVerso = perfilUsuario?.equipado?.verso || EQUIPADO_PADRAO.verso;
+  const emotesEquipados = normalizarEmotesEquipados(perfilUsuario?.equipado?.emotes);
 
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' &&
@@ -455,7 +458,7 @@ export default function Table(props) {
             >
               {temEmote && (
                 <div className={`emote-anim${opNoTopo ? ' emote-topo' : ''}`}>
-                  {emotesAtivos[op.id]}
+                  <EmoteSticker id={emotesAtivos[op.id]} size={isPortrait ? 46 : 64} />
                 </div>
               )}
 
@@ -663,7 +666,11 @@ export default function Table(props) {
         }}
       >
         <div style={{ position: 'relative' }}>
-          {emotesAtivos[socket.id] && <div className="emote-anim" style={{ zIndex: 5000 }}>{emotesAtivos[socket.id]}</div>}
+          {emotesAtivos[socket.id] && (
+            <div className="emote-anim" style={{ zIndex: 5000 }}>
+              <EmoteSticker id={emotesAtivos[socket.id]} size={isPortrait ? 46 : 64} />
+            </div>
+          )}
           <button
             className="btn-emote-toggle"
             onClick={() => setMenuEmoteAberto(!menuEmoteAberto)}
@@ -672,9 +679,19 @@ export default function Table(props) {
             onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
           ><Smiley size={36} weight="fill" color="#f1c40f" /></button>
           {menuEmoteAberto && (
-            <div style={{ position: 'absolute', bottom: '65px', right: '0', background: '#fff', border: '3px solid #000', borderRadius: '15px', padding: '10px', width: '210px', boxShadow: '4px 4px 0 #000' }}>
+            <div className="menu-emote-popup">
               <div className="botoes-emotes-menu">
-                {arrayEmojis.map(emo => (<button key={emo} className="btn-emote" onClick={() => enviarEmote(emo)}>{emo}</button>))}
+                {emotesEquipados.map((emoteId, idx) => (
+                  <button
+                    key={`${emoteId}-${idx}`}
+                    type="button"
+                    className="btn-emote"
+                    title={obterItemCosmetico(emoteId)?.nome || 'Emoji'}
+                    onClick={() => enviarEmote(emoteId)}
+                  >
+                    <EmoteSticker id={emoteId} size={38} animar={false} />
+                  </button>
+                ))}
               </div>
             </div>
           )}
