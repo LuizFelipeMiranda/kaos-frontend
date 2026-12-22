@@ -188,7 +188,7 @@ export default function Table(props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             {eloResultadoPartida.subiuPatente && (
               <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '3px 8px', borderRadius: '8px', border: '2px solid #000' }}>
-                🎉 SUBIU DE PATENTE!
+                ⬆️ SUBIU DE PATENTE!
               </span>
             )}
             {eloResultadoPartida.caiuPatente && (
@@ -235,7 +235,7 @@ export default function Table(props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             {xpGanhoPartida.subiuDeNivel && (
               <span style={{ backgroundColor: '#f1c40f', color: '#000', fontSize: '12px', fontWeight: '900', padding: '3px 8px', borderRadius: '8px', border: '2px solid #000' }}>
-                🎉 SUBIU DE NÍVEL!
+                ⬆️ SUBIU DE NÍVEL!
               </span>
             )}
             <span style={{ backgroundColor: '#9b59b6', color: '#fff', fontSize: '13px', fontWeight: '900', padding: '3px 10px', borderRadius: '8px', border: '2px solid #000' }}>
