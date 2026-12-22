@@ -101,6 +101,7 @@ function App() {
   const [posicaoNove, setPosicaoNove] = useState({ top: '50%', left: '50%' });
 
   const [eventoAleatorioAtivo, setEventoAleatorioAtivo] = useState(null);
+  const [invisibilidadeAtiva, setInvisibilidadeAtiva] = useState(false);
 
   const [balanco67, setBalanco67] = useState(0);
 
@@ -412,6 +413,7 @@ function App() {
       setXpGanhoPartida(null);
       setEloResultadoPartida(null);
       setJogoIniciado(false);
+      setInvisibilidadeAtiva(false);
       setTempoPartida(0);
       setBalanco67(0);
       setPartidaEncontrada(null);
@@ -540,6 +542,7 @@ function App() {
       setLigaFinalizada(false);
       setTempoPartida(0);
       setEventoAleatorioAtivo(null);
+      setInvisibilidadeAtiva(Boolean(dados.invisibilidadeAtiva));
       setBalanco67(0);
       setTempoReferencia(Date.now());
       setTempoTurnoRestante(25);
@@ -558,6 +561,7 @@ function App() {
       setSentido(dados.sentido || 1);
       setInfoJogadores(dados.infoJogadores || []);
       if (dados.jogadaBossAtiva) setJogadaBossAtiva(dados.jogadaBossAtiva);
+      if (dados.invisibilidadeAtiva !== undefined) setInvisibilidadeAtiva(Boolean(dados.invisibilidadeAtiva));
       setCartasSelecionadas([]);
 
       if (dados.turnoAtual !== socket.id) {
@@ -624,9 +628,10 @@ function App() {
       setTimeout(() => setErro(''), 6000);
     });
 
-    socket.on('fim_de_jogo', (nomeGanhador) => { setVencedor(nomeGanhador); });
+    socket.on('fim_de_jogo', (nomeGanhador) => { setVencedor(nomeGanhador); setInvisibilidadeAtiva(false); });
     socket.on('fim_da_liga', (dadosCampeao) => {
       setLigaFinalizada(true);
+      setInvisibilidadeAtiva(false);
       setCampeoesLiga(dadosCampeao);
     });
 
@@ -640,6 +645,7 @@ function App() {
       setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
       setModoRanqueada(false); setEmFilaRanqueada(false); setStatusFilaRanqueada({ naFila: 0, necessario: 4 }); setPartidaEncontrada(null);
       setTempoPartida(0); setMostrandoSorteio(false);
+      setInvisibilidadeAtiva(false);
       localStorage.removeItem('kaos_sala_ativa');
     });
 
@@ -808,7 +814,7 @@ function App() {
     setJogoIniciado(false); setVencedor(null); setCampeoesLiga(null); setXpGanhoPartida(null); setEloResultadoPartida(null);
     setModoLiga(false); setNomeLiga(''); setEmDesempate(false); setNomesEmpatados([]); setLigaFinalizada(false);
     setModoRanqueada(false); setEmFilaRanqueada(false); setStatusFilaRanqueada({ naFila: 0, necessario: 4 }); setPartidaEncontrada(null);
-    setTempoPartida(0); setMostrandoSorteio(false); setBalanco67(0); localStorage.removeItem('kaos_sala_ativa');
+    setTempoPartida(0); setMostrandoSorteio(false); setBalanco67(0); setInvisibilidadeAtiva(false); localStorage.removeItem('kaos_sala_ativa');
   };
 
   const toggleSelecao = (cartaClicada) => {
@@ -877,7 +883,7 @@ function App() {
     t, idioma, socket, tempoPartida, meuJogadorInfo, turnoAtual, eventoNoveAtivo, tempoTurnoRestante, oponentesOrdenados, emotesAtivos, menuEmoteAberto,
     setMenuEmoteAberto, enviarEmote, minhaSala, baterNaMesa, euJaBati, posicaoNove, minhaMao, cartasSelecionadas, toggleSelecao, tentarJogarSelecionadas,
     comprasAcumuladas, comprarCarta, jaComprou, passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia, setMaoEspiadaPrevia,
-    setPayloadJogada, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
+    setPayloadJogada, vencedor, setVencedor, setJogoIniciado, setTempoPartida, jogadorDaVez, jogadaBossAtiva, eventoAleatorioAtivo, invisibilidadeAtiva, regrasSelecionadas, tempoEventoRestante,
     modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga, setCampeoesLiga,
     perfilUsuario, xpGanhoPartida, setXpGanhoPartida,
     modoRanqueada, eloResultadoPartida, setEloResultadoPartida, voltarAoLobbyPosPartida, balanco67
