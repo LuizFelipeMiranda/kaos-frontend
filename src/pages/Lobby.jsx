@@ -3,7 +3,7 @@ import {
   BookBookmark, Gear, MusicNote, SpeakerHigh, SpeakerSlash,
   Copy, Check, Crown, UserPlus, Skull, Trophy, Lock,
   GoogleLogo, SignOut, Star, Sword, CheckCircle, XCircle, CalendarBlank,
-  Cards, Lightning, Heart, Code, ChartBar, Target, GameController, Storefront, Backpack
+  Cards, Lightning, Heart, Code, ChartBar, Target, GameController, Storefront, Backpack, ShieldCheck
 } from '@phosphor-icons/react';
 import { Carta } from '../components/Carta';
 import { FichaIcon } from '../components/FichaIcon';
@@ -46,6 +46,7 @@ export default function Lobby(props) {
   const [modalRankingAberto, setModalRankingAberto] = useState(false);
   const [modalMissoesAberto, setModalMissoesAberto] = useState(false);
   const [modalCreditosAberto, setModalCreditosAberto] = useState(false);
+  const [modalPrivacidadeAberto, setModalPrivacidadeAberto] = useState(false);
   const [abaRegras, setAbaRegras] = useState('basico');
 
   const ehVip = usuarioEhVip(perfilUsuario);
@@ -192,14 +193,14 @@ export default function Lobby(props) {
               onClick={handleLogoutGoogle}
               className="btn btn-vermelho btn-pequeno"
               style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 11px', fontSize: '13px' }}
-              title="Sair da conta Google"
+              title={t.sairConta}
             >
-              <SignOut size={15} weight="bold" /> Sair
+              <SignOut size={15} weight="bold" /> {t.sairConta}
             </button>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 'bold', color: '#2c3e50', marginBottom: '3px' }}>
-            <span>Progresso de Nível</span>
+            <span>{t.progressoNivel}</span>
             <span>{xpAtual} / {xpNec} XP</span>
           </div>
           <div style={{ width: '100%', height: '12px', backgroundColor: '#dfe6e9', borderRadius: '10px', border: '2px solid #000', overflow: 'hidden' }}>
@@ -213,10 +214,10 @@ export default function Lobby(props) {
             onClick={handleLoginGoogle}
             style={{ backgroundColor: '#fff', color: '#2c3e50', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '15px', padding: '7px 18px', margin: 0 }}
           >
-            <GoogleLogo size={20} weight="bold" color="#e74c3c" /> Entrar com Google
+            <GoogleLogo size={20} weight="bold" color="#e74c3c" /> {t.entrarGoogle}
           </button>
           <span style={{ fontSize: '11.5px', fontWeight: 'bold', color: '#7f8c8d' }}>
-            Salve seu XP, Nível e jogue o RanKaos — ou jogue como Convidado
+            {t.salveProgresso}
           </span>
         </div>
       )}
@@ -304,7 +305,7 @@ export default function Lobby(props) {
                   </div>
                 </div>
                 <p style={{ fontSize: '12px', color: '#7f8c8d', margin: '6px 0 0 0', fontWeight: 'bold' }}>
-                  Clique para alterar
+                  {t.cliqueAlterar}
                 </p>
               </div>
 
@@ -336,7 +337,7 @@ export default function Lobby(props) {
                   onClick={handleReconectar}
                   style={{ width: '100%', maxWidth: '275px', margin: '4px 0 0 0' }}
                 >
-                  Voltar para partida em andamento
+                  {t.voltarPartida}
                 </button>
               )}
             </div>
@@ -347,21 +348,21 @@ export default function Lobby(props) {
                 onClick={() => setModalJogarAberto(true)}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
               >
-                <GameController size={26} weight="fill" /> Jogar
+                <GameController size={26} weight="fill" /> {t.jogarBtn}
               </button>
 
               <button
                 className="btn btn-vermelho home-btn-secundario"
                 onClick={onAbrirLoja}
               >
-                <Storefront size={24} weight="fill" /> Loja
+                <Storefront size={24} weight="fill" /> {t.loja}
               </button>
 
               <button
                 className="btn btn-amarelo home-btn-liga"
                 onClick={() => onAbrirInventario('frente')}
               >
-                <Backpack size={24} weight="fill" /> Inventário
+                <Backpack size={24} weight="fill" /> {t.inventario}
               </button>
             </div>
           </div>
@@ -376,7 +377,7 @@ export default function Lobby(props) {
               rel="noreferrer"
               className="btn btn-amarelo home-btn-ajude"
             >
-              Ajude o KAOS
+              {t.ajudeKaos}
             </a>
 
             <div className="home-footer-links">
@@ -385,21 +386,21 @@ export default function Lobby(props) {
                 className="home-footer-link"
                 onClick={() => setModalCreditosAberto(true)}
               >
-                Créditos
+                {t.creditos}
               </button>
               <button
                 type="button"
                 className="home-footer-link"
-                onClick={() => {}}
+                onClick={() => setModalPrivacidadeAberto(true)}
               >
-                Política de privacidade
+                {t.politicaPrivacidade}
               </button>
               <button
                 type="button"
                 className="home-footer-link"
                 onClick={() => setModalRegrasAberto(true)}
               >
-                Como jogar?
+                {t.comoJogar}
               </button>
             </div>
           </div>
@@ -470,7 +471,7 @@ export default function Lobby(props) {
                       className={`btn ${linkCopiado ? 'btn-verde' : 'btn-azul'} sala-btn-convite`}
                     >
                       {linkCopiado ? <Check size={18} weight="bold" /> : <Copy size={18} weight="bold" />}
-                      {linkCopiado ? 'Link Copiado!' : (modoRanqueada ? 'Convidar Parceiro via Link' : 'Convidar via Link')}
+                      {linkCopiado ? t.linkCopiado : (modoRanqueada ? t.convidarParceiro : t.convidarLink)}
                     </button>
                   )}
                 </div>
@@ -481,7 +482,7 @@ export default function Lobby(props) {
                 <div className="sala-config-box">
                   <div className="sala-config-colunas">
                     <div style={{ flex: 1 }}>
-                      <h3 className="sala-config-titulo">Modo de Jogo:</h3>
+                      <h3 className="sala-config-titulo">{t.modoJogoLabel}</h3>
                       <div className="modo-seletor-botoes" style={{ marginBottom: '5px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         <div style={{ display: 'flex', gap: '6px' }}>
                           <button className={`btn btn-modo ${regrasSelecionadas === 'casual' ? 'btn-azul' : 'btn-cinza'}`} onClick={() => setRegrasSelecionadas('casual')}>{t.casual}</button>
@@ -491,7 +492,7 @@ export default function Lobby(props) {
                             onClick={() => setRegrasSelecionadas('kaos_aleatorio')}
                             style={{ color: '#fff' }}
                           >
-                            Kaos Aleatório
+                            {t.kaosAleatorio}
                           </button>
                         </div>
 
@@ -501,7 +502,7 @@ export default function Lobby(props) {
                             onClick={() => setRegrasSelecionadas('boss')}
                             style={{ width: '100%', margin: 0, backgroundColor: regrasSelecionadas === 'boss' ? '#e74c3c' : '', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                           >
-                            <Skull size={18} weight="bold" /> CHEFÃO (1 vs Todos)
+                            <Skull size={18} weight="bold" /> {t.chefao}
                           </button>
                         )}
                       </div>
@@ -510,7 +511,7 @@ export default function Lobby(props) {
                     <div className="sala-config-divisor" />
 
                     <div style={{ flex: 1 }}>
-                      <h3 className="sala-config-titulo">Formato:</h3>
+                      <h3 className="sala-config-titulo">{t.formatoLabel}</h3>
                       <div className="modo-seletor-botoes" style={{ marginBottom: '5px', flexDirection: 'column', gap: '6px' }}>
                         <button
                           disabled={regrasSelecionadas === 'boss'}
@@ -1216,7 +1217,7 @@ export default function Lobby(props) {
         <div className="modal-overlay" style={{ zIndex: 1200, backdropFilter: 'blur(5px)' }}>
           <div className="modal-content" style={{ width: '92%', maxWidth: '640px', maxHeight: '85vh', overflowY: 'auto', textAlign: 'left', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
             <h2 style={{ textAlign: 'center', marginTop: 0, marginBottom: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-              <BookBookmark size={28} weight="bold" color="#3498db" /> Guia Rápido do KAOS
+              <BookBookmark size={28} weight="bold" color="#3498db" /> {t.guiaRapido}
             </h2>
 
             <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '18px', flexWrap: 'wrap' }}>
@@ -1225,21 +1226,21 @@ export default function Lobby(props) {
                 onClick={() => setAbaRegras('basico')}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
               >
-                <Cards size={16} weight="bold" /> Básico & Combos
+                <Cards size={16} weight="bold" /> {t.abaBasico}
               </button>
               <button
                 className={`btn btn-pequeno ${abaRegras === 'cartas' ? 'btn-roxo' : 'btn-cinza'}`}
                 onClick={() => setAbaRegras('cartas')}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
               >
-                <Lightning size={16} weight="bold" /> Cartas Especiais
+                <Lightning size={16} weight="bold" /> {t.abaCartas}
               </button>
               <button
                 className={`btn btn-pequeno ${abaRegras === 'modos' ? 'btn-verde' : 'btn-cinza'}`}
                 onClick={() => setAbaRegras('modos')}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}
               >
-                <Trophy size={16} weight="bold" /> Modos & Ranks
+                <Trophy size={16} weight="bold" /> {t.abaModos}
               </button>
             </div>
 
@@ -1313,16 +1314,19 @@ export default function Lobby(props) {
                   <strong>Casual & Kaos:</strong> O modo <strong>Casual</strong> usa apenas cartas clássicas. O modo <strong>Kaos</strong> libera +3, +6, Espiar, Igualar, Reinício e Escolher Número.
                 </div>
                 <div style={{ backgroundColor: '#eafaf1', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
-                  <strong>Kaos Aleatório:</strong> A cada <strong>50 segundos</strong> um evento global pausa a mesa (Chuva de Cartas, Troca-Troca, Queima de Estoque, etc.).
+                  <strong>Kaos Aleatório:</strong> A cada <strong>50 segundos</strong> um de <strong>8 eventos globais</strong> pausa a mesa: Mundo Invertido, Troca-Troca, Chuva de Cartas (+4), Balanceamento, Fique de Olho, Presente Kaótico (+2/+4), Queima de Estoque e <strong>Invisibilidade</strong> (ninguém vê as cartas nem a quantidade dos outros até o próximo evento).
                 </div>
                 <div style={{ backgroundColor: '#fff5f5', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
                   <strong>Chefão (1 vs Todos):</strong> Um jogador sorteado começa com 20 cartas e faz 2 jogadas por turno contra todos os outros.
                 </div>
                 <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
-                  <strong>Liga do Kaos:</strong> Torneio de 6 jogadores (Melhor de 3 ou 5) com pontuação de pódio (1000 / 700 / 500 pts) e Morte Súbita em caso de empate.
+                  <strong>Liga do Kaos:</strong> Torneio de 6 jogadores (Melhor de 3 ou 5) com pontuação de pódio (<strong>1000 / 700 / 500 pts</strong> no Solo e em Duplas) e Morte Súbita em caso de empate.
                 </div>
                 <div style={{ backgroundColor: '#f9f0ff', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
                   <strong>RanKaos (Temporadas Trimestrais):</strong> Fila competitiva de 4 jogadores (Solo ou Duplas). Vitória <strong>+100 pts</strong>, derrota <strong>-30 pts</strong> (-20 no Bronze) e abandono <strong>-80 pts</strong>. A cada 3 meses ocorre um <strong>Soft Reset</strong> (mantém 40% do Elo, até 1000 pts) preservando seu XP e Nível.
+                </div>
+                <div style={{ backgroundColor: '#f8f9fa', border: '3px solid #000', borderRadius: '14px', padding: '11px 14px' }}>
+                  <strong>Emojis & Cosméticos:</strong> Personalize cartas (frente e verso), moldura, avatar e <strong>6 slots de emojis Pop Art</strong> no Inventário usando fichas ganhas nas missões diárias (qualquer modo) e semanais.
                 </div>
               </div>
             )}
@@ -1330,6 +1334,60 @@ export default function Lobby(props) {
             <div style={{ textAlign: 'center', marginTop: '20px' }}>
               <button className="btn btn-vermelho" onClick={() => setModalRegrasAberto(false)} style={{ width: '100%', margin: 0 }}>{t.fechar}</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE POLÍTICA DE PRIVACIDADE (LGPD) */}
+      {modalPrivacidadeAberto && (
+        <div className="modal-overlay" style={{ zIndex: 1250, backdropFilter: 'blur(5px)' }}>
+          <div className="modal-content" style={{ width: '92%', maxWidth: '640px', maxHeight: '85vh', overflowY: 'auto', textAlign: 'left', padding: '24px', border: '6px solid #000', borderRadius: '25px', boxShadow: '8px 8px 0 #000' }}>
+            <h2 style={{ textAlign: 'center', marginTop: 0, marginBottom: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#2980b9' }}>
+              <ShieldCheck size={28} weight="fill" color="#2980b9" /> {t.privacidadeTitulo}
+            </h2>
+            <p style={{ textAlign: 'center', fontSize: '12px', fontWeight: 'bold', color: '#7f8c8d', margin: '0 0 16px 0' }}>
+              {t.privacidadeAtualizacao}
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', lineHeight: '1.48', color: '#2c3e50' }}>
+              <div style={{ backgroundColor: '#f4f9ff', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>1. Controlador e Base Legal:</strong> O <strong>KAOS</strong> é um jogo online independente, operado por <strong>Luiz Felipe Miranda Freitas</strong>, em conformidade com a <strong>LGPD (Lei nº 13.709/2018)</strong> e o <strong>Marco Civil da Internet (Lei nº 12.965/2014)</strong>. Não exibimos anúncios nem utilizamos cookies de rastreamento ou marketing.
+              </div>
+
+              <div style={{ backgroundColor: '#fffdf0', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>2. Dados coletados e finalidade:</strong>
+                <div style={{ marginTop: '4px' }}>• <strong>Convidados:</strong> apenas apelido temporário e seed de avatar em memória durante a sala.</div>
+                <div>• <strong>Login com Google (Firebase Auth):</strong> UID, nome exibido (até 12 caracteres) e foto de perfil. <strong>Não armazenamos sua senha nem seu e-mail no banco do jogo.</strong></div>
+                <div>• <strong>Progresso no Firestore:</strong> XP, nível, fichas, inventário, itens/emojis equipados, missões, vitórias, partidas jogadas, Elo, patente e histórico de temporadas.</div>
+                <div>• <strong>Ranking público:</strong> nome, foto, nível, patente, Elo e status VIP podem ser exibidos no Ranking da temporada.</div>
+                <div>• <strong>Endereço IP (somente em memória RAM):</strong> usado temporariamente durante a partida para prevenção anti-farm e integridade do RanKaos; não é salvo no banco de dados.</div>
+                <div>• <strong>Armazenamento local (<code>localStorage</code>):</strong> apenas a chave <code>kaos_sala_ativa</code> para permitir reconexão em caso de queda.</div>
+              </div>
+
+              <div style={{ backgroundColor: '#f8f9fa', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>3. Serviços de terceiros:</strong> Utilizamos <strong>Google Firebase</strong> (autenticação e banco de dados), <strong>Render</strong> (servidor em tempo real), <strong>Vercel</strong> (hospedagem da interface), <strong>DiceBear</strong> (geração de avatares SVG a partir de seed), <strong>Google Fonts</strong> e link externo para <strong>LivePix</strong> (doações voluntárias — não coletamos dados financeiros ou bancários).
+              </div>
+
+              <div style={{ backgroundColor: '#eafaf1', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>4. Direitos do titular (Art. 18 da LGPD):</strong> Você pode solicitar confirmação de tratamento, acesso, correção ou <strong>exclusão da sua conta e dados</strong> a qualquer momento pelo canal de contato do responsável: <strong>[INSIRA SEU E-MAIL DE CONTATO]</strong>. Ao sair da conta, o token local é revogado imediatamente.
+              </div>
+
+              <div style={{ backgroundColor: '#fff5f5', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>5. Público e conduta:</strong> Recomendado para maiores de <strong>12 anos</strong> (menores devem utilizar com ciência dos pais ou responsáveis — Art. 14 da LGPD e ECA). O jogo contém emojis humorísticos/irreverentes (ex.: dedo do meio). Não são permitidos nomes ofensivos, abuso ou trapaça.
+              </div>
+
+              <div style={{ backgroundColor: '#f9f0ff', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
+                <strong>6. Doações, Passe VIP e Propriedade Intelectual:</strong> Doações via <strong>LivePix</strong> são voluntárias e destinadas a manter o jogo online. Quando pagamentos do Passe VIP forem liberados, os termos de assinatura, cancelamento e direito de arrependimento (Art. 49 do CDC) serão exibidos antes da contratação. O KAOS é um projeto independente e não possui vínculo ou afiliação com marcas de terceiros.
+              </div>
+            </div>
+
+            <button
+              className="btn btn-azul"
+              onClick={() => setModalPrivacidadeAberto(false)}
+              style={{ marginTop: '18px', width: '100%', marginLeft: 0, marginRight: 0 }}
+            >
+              {t.fechar}
+            </button>
           </div>
         </div>
       )}

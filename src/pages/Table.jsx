@@ -347,7 +347,7 @@ export default function Table(props) {
           className="btn btn-azul"
           onClick={voltarAoLobbyPosPartida}
         >
-          {modoRanqueada ? 'Voltar ao Pré-Lobby' : t.voltarLobby}
+          {modoRanqueada ? t.voltarPreLobby : t.voltarLobby}
         </button>
       </div>
     );
@@ -377,25 +377,25 @@ export default function Table(props) {
 
         {regrasSelecionadas === 'kaos_aleatorio' && (
           <div className="hud-badge" style={{ backgroundColor: '#9b59b6', color: '#fff', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', fontWeight: 'bold', fontSize: '16px', boxShadow: '4px 4px 0 #000', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            Próximo Kaos: {eventoAleatorioAtivo ? 'AGORA!' : `${tempoEventoRestante}s`}
+            {t.proximoKaos}: {eventoAleatorioAtivo ? 'AGORA!' : `${tempoEventoRestante}s`}
           </div>
         )}
 
         {invisibilidadeAtiva && (
           <div className="hud-badge" style={{ backgroundColor: '#34495e', color: '#fff', padding: '8px 18px', borderRadius: '15px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', boxShadow: '4px 4px 0 #000', display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <EyeSlash size={18} weight="bold" /> Invisibilidade ativa
+            <EyeSlash size={18} weight="bold" /> {t.invisibilidadeAtiva}
           </div>
         )}
 
         {meuJogadorInfo?.isBoss && (
           <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#e74c3c', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Skull size={20} weight="bold" /> VOCÊ É O CHEFÃO
+            <Skull size={20} weight="bold" /> {t.voceChefao}
           </div>
         )}
 
         {meuJogadorInfo?.posicaoPodio && (
           <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#27ae60', padding: '8px 18px', borderRadius: '15px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Medal size={18} weight="fill" /> {meuJogadorInfo.posicaoPodio}º Lugar! Aguardando pódio...
+            <Medal size={18} weight="fill" /> {meuJogadorInfo.posicaoPodio}º Lugar! {t.aguardandoPodio}
           </div>
         )}
       </div>
@@ -432,7 +432,7 @@ export default function Table(props) {
               : jogadorDaVez ? `${t.vezDe} ${jogadorDaVez.nome.toUpperCase()} ${jogadorDaVez.isBoss ? `(JOGADA ${jogadaBossAtiva}/2)` : ''}` : t.aguarde}
           </div>
           <div className="tempo" style={{ color: turnoAtual === socket.id ? '#000' : '#ff7675', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
-            {eventoNoveAtivo || eventoAleatorioAtivo ? <span style={{ fontWeight: 'bold' }}>PAUSA</span> : <><Hourglass size={16} weight="bold" /> {tempoTurnoRestante}s</>}
+            {eventoNoveAtivo || eventoAleatorioAtivo ? <span style={{ fontWeight: 'bold' }}>{t.pausa}</span> : <><Hourglass size={16} weight="bold" /> {tempoTurnoRestante}s</>}
           </div>
         </div>
       </div>
@@ -634,7 +634,7 @@ export default function Table(props) {
                   transition={{ type: 'spring', stiffness: 480, damping: 18 }}
                 >
                   <span className="contador-compra-numero">+{comprasAcumuladas}</span>
-                  <span className="contador-compra-label">ACUMULADO</span>
+                  <span className="contador-compra-label">{t.acumulado}</span>
                 </motion.div>
               )}
             </AnimatePresence>
