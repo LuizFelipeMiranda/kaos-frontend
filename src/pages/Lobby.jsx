@@ -1369,7 +1369,7 @@ export default function Lobby(props) {
               </div>
 
               <div style={{ backgroundColor: '#eafaf1', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
-                <strong>4. Direitos do titular (Art. 18 da LGPD):</strong> Você pode solicitar confirmação de tratamento, acesso, correção ou <strong>exclusão da sua conta e dados</strong> a qualquer momento pelo canal de contato do responsável: <strong>[INSIRA SEU E-MAIL DE CONTATO]</strong>. Ao sair da conta, o token local é revogado imediatamente.
+                <strong>4. Direitos do titular (Art. 18 da LGPD):</strong> Você pode solicitar confirmação de tratamento, acesso, correção ou <strong>exclusão da sua conta e dados</strong> a qualquer momento pelo canal de contato do responsável: <strong>[kaoscardgame@gmail.com]</strong>. Ao sair da conta, o token local é revogado imediatamente.
               </div>
 
               <div style={{ backgroundColor: '#fff5f5', border: '3px solid #000', borderRadius: '14px', padding: '12px 14px' }}>
