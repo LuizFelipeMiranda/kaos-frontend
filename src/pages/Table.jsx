@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useState } from 'react';
 import { motion, AnimatePresence, useAnimationControls } from 'framer-motion';
 import {
-  HandPalm, Hourglass, Timer, Eye, Scales, Hash,
+  HandPalm, Hourglass, Timer, Eye, EyeSlash, Scales, Hash,
   Smiley, Skull, Medal, Trophy, Star, Sword, CaretLeft, CaretRight, Crown
 } from '@phosphor-icons/react';
 import { getCorCss, getPosicaoOponente } from '../utils/gameUtils';
@@ -59,7 +59,7 @@ export default function Table(props) {
     toggleSelecao, tentarJogarSelecionadas, comprasAcumuladas, comprarCarta, jaComprou,
     passarVez, cartaMesa, sentido, filaPassos, resolverPasso, maoEspiadaPrevia,
     setMaoEspiadaPrevia, vencedor, jogadorDaVez,
-    jogadaBossAtiva, eventoAleatorioAtivo, regrasSelecionadas, tempoEventoRestante,
+    jogadaBossAtiva, eventoAleatorioAtivo, invisibilidadeAtiva = false, regrasSelecionadas, tempoEventoRestante,
     modoLiga, nomeLiga, totalPartidas, partidaAtual, emDesempate, campeoesLiga,
     perfilUsuario, xpGanhoPartida,
     modoRanqueada, eloResultadoPartida, voltarAoLobbyPosPartida,
@@ -381,6 +381,12 @@ export default function Table(props) {
           </div>
         )}
 
+        {invisibilidadeAtiva && (
+          <div className="hud-badge" style={{ backgroundColor: '#34495e', color: '#fff', padding: '8px 18px', borderRadius: '15px', border: '3px solid #000', fontWeight: '900', fontSize: '15px', boxShadow: '4px 4px 0 #000', display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <EyeSlash size={18} weight="bold" /> Invisibilidade ativa
+          </div>
+        )}
+
         {meuJogadorInfo?.isBoss && (
           <div className="hud-badge" style={{ fontWeight: '900', color: '#fff', backgroundColor: '#e74c3c', padding: '8px 20px', borderRadius: '15px', border: '3px solid #000', boxShadow: '4px 4px 0 #000', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Skull size={20} weight="bold" /> VOCÊ É O CHEFÃO
@@ -492,18 +498,20 @@ export default function Table(props) {
                 </div>
               )}
 
-              <div className="cartas-oponente">
-                {Array.from({ length: Math.min(op.qtdCartas, isPortrait ? 6 : 10) }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className={`carta-verso ${op.temaVerso || 'verso_padrao'}`}
-                  >
-                    K
-                  </div>
-                ))}
-              </div>
+              {!invisibilidadeAtiva && (
+                <div className="cartas-oponente">
+                  {Array.from({ length: Math.min(op.qtdCartas ?? 0, isPortrait ? 6 : 10) }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className={`carta-verso ${op.temaVerso || 'verso_padrao'}`}
+                    >
+                      K
+                    </div>
+                  ))}
+                </div>
+              )}
 
-              <div className="oponente-nome-row">
+              <div className="oponente-nome-row" style={invisibilidadeAtiva ? { marginTop: '4px' } : undefined}>
                 <div
                   className="oponente-nome"
                   style={{
@@ -528,7 +536,7 @@ export default function Table(props) {
                   {op.nome}
                 </div>
 
-                {!op.posicaoPodio && (
+                {!op.posicaoPodio && !invisibilidadeAtiva && (
                   <span className="contador-cartas-oponente">
                     {op.qtdCartas}
                   </span>
@@ -714,7 +722,7 @@ export default function Table(props) {
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-azul" onClick={() => resolverPasso({ alvoTroca: j.id })} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
                   <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
-                  {j.nome} ({j.qtdCartas})
+                  {invisibilidadeAtiva ? j.nome : `${j.nome} (${j.qtdCartas})`}
                 </button>
               ))}
             </div>
@@ -730,7 +738,7 @@ export default function Table(props) {
               {oponentesOrdenados.filter(j => !j.posicaoPodio).map(j => (
                 <button key={j.id} className="btn btn-roxo" onClick={() => { socket.emit('espiar_cartas_alvo', { codigoSala: minhaSala, alvoId: j.id }); props.setPayloadJogada(prev => ({ ...prev, alvoTroca: j.id })); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
                   <img src={gerarUrlAvatar(j.avatar, j.avatarEstilo || 'avatar_padrao')} width="30" height="30" style={{ borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #000' }} alt="Avatar" />
-                  {j.nome} ({j.qtdCartas})
+                  {invisibilidadeAtiva ? j.nome : `${j.nome} (${j.qtdCartas})`}
                 </button>
               ))}
             </div>
